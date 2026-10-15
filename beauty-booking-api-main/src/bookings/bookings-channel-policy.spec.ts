@@ -7,8 +7,8 @@ jest.mock('./bookings.validation', () => ({
 }));
 
 function fixture(source: 'WALK_IN' | 'PHONE' | 'STAFF_CREATED') {
-  const allowed = { allowWalkIn: true, allowCounterBooking: true };
-  const currentBranch = { bookingPolicy: { ...allowed } };
+  const allowed = { bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true };
+  const currentBranch = { id: 'branch-1', ...allowed };
   const tx = {
     recurringBookingPlan: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
     branch: { findFirst: jest.fn().mockResolvedValue(currentBranch) },
@@ -19,7 +19,7 @@ function fixture(source: 'WALK_IN' | 'PHONE' | 'STAFF_CREATED') {
     branchServiceOffering: { findMany: jest.fn().mockResolvedValue([{ id: 'service-1', price: 100000, durationMinutes: 60 }]) },
     serviceDependency: { findMany: jest.fn().mockResolvedValue([]) },
     servicePriceRule: { findMany: jest.fn().mockResolvedValue([]) },
-    branch: { findFirst: jest.fn().mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicy: allowed }) },
+    branch: { findFirst: jest.fn().mockResolvedValue({ id: 'branch-1', businessId: 'business-1', ...allowed }) },
     branchHoliday: { findFirst: jest.fn().mockResolvedValue(null) },
     specialWorkingDay: { findFirst: jest.fn().mockResolvedValue(null) },
     staffProfile: { findMany: jest.fn().mockResolvedValue([{ id: 'staff-1', staffServices: [{ serviceId: 'service-1' }] }]) },
@@ -73,7 +73,7 @@ describe('Booking creation channel policy', () => {
     });
     it('authorized near-now counter still obeys disabled branch channel policy', async () => {
       const { service, request, prisma } = leadFixture();
-      prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicy: { allowWalkIn: false, allowCounterBooking: false } });
+      prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: false, bookingPolicyAllowCounterBooking: false });
       await expect(service.create({ ...request, appointmentDate: '2026-10-06T12:01:00Z' }, { authorizedCounter: true })).rejects.toBeInstanceOf(ConflictException);
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
@@ -143,7 +143,7 @@ describe('Booking creation channel policy', () => {
   });
   it.each(['WALK_IN', 'PHONE', 'STAFF_CREATED'] as const)('rejects direct service creation for disabled %s', async (source) => {
     const { service, request, prisma, tx } = fixture(source);
-    prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicy: { allowWalkIn: false, allowCounterBooking: false } });
+    prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: false, bookingPolicyAllowCounterBooking: false });
     await expect(service.create(request)).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(tx.booking.create).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('Booking creation channel policy', () => {
 
   it.each(['WALK_IN', 'PHONE', 'STAFF_CREATED'] as const)('rechecks %s when policy changes during quote/availability calculation', async (source) => {
     const { service, request, tx } = fixture(source);
-    tx.branch.findFirst.mockResolvedValue({ bookingPolicy: { allowWalkIn: false, allowCounterBooking: false } });
+    tx.branch.findFirst.mockResolvedValue({ bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: false, bookingPolicyAllowCounterBooking: false });
     await expect(service.create(request)).rejects.toBeInstanceOf(ConflictException);
     expect(tx.branch.findFirst).toHaveBeenCalled();
     expect(tx.booking.create).not.toHaveBeenCalled();
@@ -164,4 +164,48 @@ describe('Booking creation channel policy', () => {
     await expect(service.create(request)).rejects.toBeInstanceOf(ConflictException);
     expect(tx.booking.create).not.toHaveBeenCalled();
   });
+
+  it('selects merged channel and overbooking scalars before creation and again in the transaction', async () => {
+    const { service, request, prisma, tx } = fixture('PHONE');
+    tx.branch.findFirst.mockResolvedValue({ id: 'branch-1', bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: false, bookingPolicyAllowCounterBooking: false });
+    await expect(service.create(request)).rejects.toBeInstanceOf(ConflictException);
+    const policySelect = { bookingPolicyId: true, bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true, bookingPolicyOverbookingEnabled: true, bookingPolicyMaxOverbookedSlots: true };
+    expect(prisma.branch.findFirst).toHaveBeenCalledWith(expect.objectContaining({ select: expect.objectContaining(policySelect) }));
+    expect(tx.branch.findFirst).toHaveBeenCalledWith(expect.objectContaining({ select: { id: true, ...policySelect } }));
+    expect(prisma.branch.findFirst.mock.calls[0][0].select).not.toHaveProperty('bookingPolicy');
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps legacy channel fallback when the optional policy is absent', async () => {
+    const { service, request, prisma, tx } = fixture('PHONE');
+    prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicyId: null, bookingPolicyAllowWalkIn: null, bookingPolicyAllowCounterBooking: null } as any);
+    tx.branch.findFirst.mockResolvedValue({ id: 'branch-1', bookingPolicyId: null, bookingPolicyAllowWalkIn: null, bookingPolicyAllowCounterBooking: null } as any);
+    const queryRaw = jest.fn().mockRejectedValue(new Error('catalog reached'));
+    Object.assign(tx, { $queryRaw: queryRaw });
+    await expect(service.create(request)).rejects.toThrow('catalog reached');
+    expect(queryRaw).toHaveBeenCalled();
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('does not permit controlled overbooking when the optional policy is absent', async () => {
+    const { service, request, prisma } = fixture('PHONE');
+    prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicyId: null } as any);
+    await expect(service.create({ ...request, controlledOverbooking: true, overbookingReason: 'At capacity' }))
+      .rejects.toThrow('chưa bật chính sách overbooking');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('rechecks the merged overbooking switch when it changes during quoting', async () => {
+    const { service, request, prisma, tx } = fixture('PHONE');
+    const catalog = { id: 'service-1', price: 100000, durationMinutes: 60, businessServiceId: 'business-service-1', updatedAt: new Date('2026-10-01') };
+    prisma.branchServiceOffering.findMany.mockResolvedValue([catalog]);
+    prisma.branch.findFirst.mockResolvedValue({ id: 'branch-1', businessId: 'business-1', bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true, bookingPolicyOverbookingEnabled: true, bookingPolicyMaxOverbookedSlots: 2 } as any);
+    tx.branch.findFirst.mockResolvedValue({ id: 'branch-1', bookingPolicyId: 'policy-1', bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true, bookingPolicyOverbookingEnabled: false, bookingPolicyMaxOverbookedSlots: 2 } as any);
+    Object.assign(tx, { $queryRaw: jest.fn().mockResolvedValue([]), branchServiceOffering: { findMany: jest.fn().mockResolvedValue([catalog]) } });
+    await expect(service.create({ ...request, controlledOverbooking: true, overbookingReason: 'At capacity' }))
+      .rejects.toThrow('hiện không cho phép overbooking');
+    expect(tx.bookingService.findFirst).not.toHaveBeenCalled();
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
 });

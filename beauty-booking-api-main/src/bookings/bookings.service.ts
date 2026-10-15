@@ -1,5 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException, ConflictException, Optional, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { bookingPolicyFromBranch, bookingPolicySummarySelect } from '../branches/branch-settings.mapper';
+import { guestContactSnapshot } from './guest-contact-snapshot';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { SchedulerGateway } from '../scheduler/scheduler.gateway';
@@ -55,6 +57,12 @@ import { staffBookingView } from './staff-booking-view';
 import { assertMobileOwnerWithoutFinance } from './mobile-owner-finance-guard';
 import { emitCommittedBookingUpdate, emitCommittedBookingUpdates } from './booking-realtime';
 import { assertPendingHoldAllowsScheduling } from './pending-hold-guard';
+
+const BOOKING_BRANCH_POLICY_SELECT = {
+  ...bookingPolicySummarySelect,
+  bookingPolicyOverbookingEnabled: true,
+  bookingPolicyMaxOverbookedSlots: true,
+} as const satisfies Prisma.BranchSelect;
 
 type BookingTimelineItem = {
   id: string;
@@ -1110,29 +1118,23 @@ export class BookingsService {
         bookingConfirmationMode: true,
         staffAssignmentMode: true,
         pendingHoldMinutes: true,
-        bookingPolicy: {
-          select: {
-            overbookingEnabled: true,
-            maxOverbookedSlots: true,
-            allowWalkIn: true,
-            allowCounterBooking: true,
-          },
-        },
+        ...BOOKING_BRANCH_POLICY_SELECT,
       },
     });
     if (!branch) throw new BadRequestException('Chi nhánh không hoạt động');
+    const branchPolicy = bookingPolicyFromBranch(branch);
 
     // Channel switches are business rules, not just onboarding preferences.
     // Enforce them here so direct API calls and every caller of the booking
     // service follow the same policy. Online customer bookings are unaffected;
     // legacy records remain untouched because this check only runs on create.
     const source = data.source ?? 'ONLINE_WEB';
-    assertBookingChannelAllowed(source, branch.bookingPolicy);
+    assertBookingChannelAllowed(source, branchPolicy);
     const overbookingRequested = data.controlledOverbooking === true;
     if (overbookingRequested && data.staffId) {
       throw new BadRequestException('Overbooking không được dùng để bỏ qua xung đột cứng của nhân viên đã chọn');
     }
-    if (overbookingRequested && (!branch.bookingPolicy?.overbookingEnabled || (branch.bookingPolicy.maxOverbookedSlots ?? 0) < 1)) {
+    if (overbookingRequested && (!branchPolicy?.overbookingEnabled || (branchPolicy.maxOverbookedSlots ?? 0) < 1)) {
       throw new ConflictException('Chi nhánh chưa bật chính sách overbooking có kiểm soát');
     }
     if (overbookingRequested && !data.overbookingReason?.trim()) {
@@ -1275,13 +1277,13 @@ export class BookingsService {
             business: { status: { in: ['APPROVED', 'ACTIVE'] }, bookingRestrictedAt: null, deletedAt: null },
           },
           select: {
-            bookingPolicy: {
-              select: { allowWalkIn: true, allowCounterBooking: true, overbookingEnabled: true, maxOverbookedSlots: true },
-            },
+            id: true,
+            ...BOOKING_BRANCH_POLICY_SELECT,
           },
         });
         if (!currentBranch) throw new ConflictException('Chi nhánh hiện không nhận lịch hẹn');
-        assertBookingChannelAllowed(source, currentBranch.bookingPolicy);
+        const currentBranchPolicy = bookingPolicyFromBranch(currentBranch);
+        assertBookingChannelAllowed(source, currentBranchPolicy);
         // Lock the exact catalog rows that determined duration/eligibility.
         // Catalog writers take row locks on UPDATE; Serializable will abort or
         // serialize a concurrent archive instead of committing a stale slot.
@@ -1314,7 +1316,7 @@ export class BookingsService {
             return !planned || planned.durationMinutes !== current.durationMinutes || planned.updatedAt.getTime() !== current.updatedAt.getTime();
           })) throw new ConflictException('Biến thể dịch vụ vừa thay đổi; vui lòng chọn lại giờ');
         }
-        if (overbookingRequested && (!currentBranch.bookingPolicy?.overbookingEnabled || currentBranch.bookingPolicy.maxOverbookedSlots < 1)) {
+        if (overbookingRequested && (!currentBranchPolicy?.overbookingEnabled || currentBranchPolicy.maxOverbookedSlots < 1)) {
           throw new ConflictException('Chi nhánh hiện không cho phép overbooking có kiểm soát');
         }
         // Pick a concrete eligible staff and reserve that staff in the same
@@ -1365,7 +1367,7 @@ export class BookingsService {
               booking: { status: { in: [...BLOCKING_BOOKING_STATUSES] }, deletedAt: null },
             },
           });
-          const policyLimit = currentBranch.bookingPolicy?.maxOverbookedSlots ?? 0;
+          const policyLimit = currentBranchPolicy?.maxOverbookedSlots ?? 0;
           if (currentOverrides >= policyLimit) {
             throw new ConflictException(`Đã đạt giới hạn ${policyLimit} lịch overbooking trong khung giờ này`);
           }
@@ -1498,6 +1500,7 @@ export class BookingsService {
               ? new Date(Date.now() + (configuredBookingPolicy.pendingHoldMinutes ?? branch.pendingHoldMinutes) * 60_000)
               : null,
             note: data.note,
+            ...guestContactSnapshot(data.guestContact),
           } as any,
         });
 
@@ -1508,7 +1511,7 @@ export class BookingsService {
               branchId: data.branchId,
               actorId: statusChangedBy,
               reason: data.overbookingReason!.trim(),
-              policyLimit: currentBranch.bookingPolicy!.maxOverbookedSlots,
+              policyLimit: currentBranchPolicy!.maxOverbookedSlots,
               startAt: storedAppointment.appointmentStartTime,
               endAt: storedAppointment.appointmentEndTime,
             },
@@ -1522,7 +1525,7 @@ export class BookingsService {
               newData: {
                 branchId: data.branchId,
                 reason: data.overbookingReason!.trim(),
-                policyLimit: currentBranch.bookingPolicy!.maxOverbookedSlots,
+                policyLimit: currentBranchPolicy!.maxOverbookedSlots,
               },
             },
           });
@@ -1537,16 +1540,6 @@ export class BookingsService {
         // Keep dependent writes sequential on the transaction client. This
         // avoids queuing concurrent pg queries while a database slot guard is
         // rejecting another request for the same staff member.
-        if (data.guestContact) {
-          await tx.bookingContact.create({
-            data: {
-              bookingId: createdBase.id,
-              fullName: data.guestContact.fullName,
-              phone: data.guestContact.phone ?? null,
-              email: data.guestContact.email ?? null,
-            },
-          });
-        }
         await tx.bookingService.createMany({
           data: timeline.map((item) => ({
             bookingId: createdBase.id,
@@ -2035,11 +2028,11 @@ export class BookingsService {
         id: params.branchId, status: 'ACTIVE', deletedAt: null,
         business: { status: { in: ['APPROVED', 'ACTIVE'] }, bookingRestrictedAt: null, deletedAt: null },
       },
-      select: { id: true, bookingPolicy: { select: { allowWalkIn: true, allowCounterBooking: true } } },
+      select: { id: true, ...bookingPolicySummarySelect },
     });
     if (!branchReady) throw new BadRequestException('Chi nhánh chưa sẵn sàng nhận lịch.');
     if (leadContext?.authorizedCounter) {
-      assertBookingChannelAllowed(leadContext.source ?? 'STAFF_CREATED', branchReady.bookingPolicy);
+      assertBookingChannelAllowed(leadContext.source ?? 'STAFF_CREATED', bookingPolicyFromBranch(branchReady));
     }
 
     const services = await this.prisma.branchServiceOffering.findMany({

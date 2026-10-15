@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
@@ -550,8 +551,21 @@ async function main() {
       where: { userId: owners[i].userId, roleId: roleOwner.id },
       data: { businessId: b.id },
     });
-    await prisma.cancellationPolicy.create({
-      data: { businessId: b.id, freeCancelHours: 24, lateCancelFeePercent: 0, noShowFeePercent: 0, rescheduleAllowedHours: 2, updatedBy: adminUser.id, notes: "Chính sách hủy/đổi lịch; hệ thống không thu phí hủy hoặc no-show." },
+    const cancellationPolicyAt = new Date();
+    await prisma.business.update({
+      where: { id: b.id },
+      data: {
+        cancellationPolicyId: randomUUID(),
+        cancellationPolicyFreeCancelHours: 24,
+        cancellationPolicyLateCancelFeePercent: 0,
+        cancellationPolicyNoShowFeePercent: 0,
+        cancellationPolicyRescheduleAllowedHours: 2,
+        cancellationPolicyUpdatedBy: adminUser.id,
+        cancellationPolicyNotes: "Chính sách hủy/đổi lịch; hệ thống không thu phí hủy hoặc no-show.",
+        cancellationPolicyCreatedAt: cancellationPolicyAt,
+        cancellationPolicyUpdatedAt: cancellationPolicyAt,
+        updatedAt: b.updatedAt,
+      },
     });
     await prisma.businessReviewEvent.create({
       data: {

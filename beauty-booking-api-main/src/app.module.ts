@@ -19,6 +19,7 @@ import { PolicyGuard } from './common/guards/policy.guard';
 import { ScopeGuard } from './common/guards/scope.guard';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
 import { IdempotencyInterceptor } from './common/interceptors/idempotency.interceptor';
+import { MergedComponentResponseInterceptor } from './common/interceptors/merged-component-response.interceptor';
 import { BusinessModule } from './business/business.module';
 import { AdminModule } from './admin/admin.module';
 import { StaffModule } from './staff/staff.module';
@@ -80,6 +81,7 @@ import { SavedServicesModule } from './saved-services/saved-services.module';
     { provide: APP_GUARD, useClass: UserAwareThrottlerGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: ScopeGuard },
+    { provide: APP_INTERCEPTOR, useClass: MergedComponentResponseInterceptor },
     { provide: APP_GUARD, useClass: PolicyGuard },
     // AuditInterceptor fires for routes carrying the @Audited(...) meta.
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },

@@ -44,6 +44,7 @@ import {
   restrictToRoles,
 } from '../common/utils/multi-tenancy';
 import { PrismaService } from '../prisma/prisma.service';
+import { bookingPolicyFromBranch, bookingPolicySummarySelect } from '../branches/branch-settings.mapper';
 import { ChangeRequestsService } from './change-requests.service';
 import { VouchersService } from './vouchers.service';
 import { isPlatformRole } from '../common/utils/scope-helpers';
@@ -321,11 +322,11 @@ export class BookingsController {
     // customer. The service repeats this check as defence in depth, while
     // this early guard prevents rejected requests from leaving orphan users.
     if (!customerOnly) {
-      const policy = await this.prisma.branchBookingPolicy.findUnique({
-        where: { branchId: body.branchId },
-        select: { allowWalkIn: true, allowCounterBooking: true },
+      const branch = await this.prisma.branch.findUnique({
+        where: { id: body.branchId },
+        select: { id: true, ...bookingPolicySummarySelect },
       });
-      assertBookingChannelAllowed(requestedSource, policy);
+      assertBookingChannelAllowed(requestedSource, branch ? bookingPolicyFromBranch(branch) : null);
     }
     if (body.controlledOverbooking && !mayOverbook) {
       throw new ForbiddenException('Chỉ chủ doanh nghiệp được phép overbooking có kiểm soát');

@@ -1,3 +1,4 @@
+import { mapBranchSettings } from './branch-settings.mapper';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Branch, BranchOperationalStatus, BranchReviewStatus, BranchStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -131,7 +132,7 @@ export class BranchStateService {
         }
       }
       if (current.status === target.status && current.reviewStatus === target.reviewStatus && current.operationalStatus === target.operationalStatus) {
-        return { transitioned: true, alreadyApplied: true, branch: current, canonical: this.canonicalState(current) };
+        return { transitioned: true, alreadyApplied: true, branch: mapBranchSettings(current), canonical: this.canonicalState(current) };
       }
       const version = await tx.branchStateTransition.count({ where: { branchId } }) + 1;
       const updated = await tx.branch.update({
@@ -171,7 +172,7 @@ export class BranchStateService {
         },
       });
       if (onTransition) await onTransition(tx, current, updated);
-      return { transitioned: true, branch: updated, canonical: this.canonicalState(updated) };
+      return { transitioned: true, branch: mapBranchSettings(updated), canonical: this.canonicalState(updated) };
     }, { conflictMessage: 'Trạng thái chi nhánh vừa thay đổi; vui lòng tải lại' });
   }
 

@@ -137,7 +137,7 @@ function fixture(options: { item?: Partial<ItemState>; bookingStatus?: string; c
     },
     serviceVariant: { findUnique: jest.fn().mockResolvedValue({ bufferAfterMinutes: 10 }) },
     branch: { findFirst: jest.fn().mockResolvedValue({ id: 'branch', businessId: 'business',
-      bookingPolicy: { allowWalkIn: true, allowCounterBooking: true } }) },
+      bookingPolicyId: 'policy', bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true }) },
     branchServiceOffering: { findMany: jest.fn().mockResolvedValue([{ id: 'service', durationMinutes: 30,
       price: 100, businessServiceId: 'business-service', businessService: { canonicalServiceId: 'canonical' },
       updatedAt: plannedStart }]) },

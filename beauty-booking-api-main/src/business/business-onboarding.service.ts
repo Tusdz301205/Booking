@@ -1,3 +1,4 @@
+import { onboardingSummarySelect, branchOnboardingSummary, mapBranchSettings } from '../branches/branch-settings.mapper';
 import {
   BadRequestException,
   ConflictException,
@@ -808,9 +809,7 @@ export class BusinessOnboardingService {
             reviewStatus: true,
             operationalStatus: true,
             reviewNote: true,
-            onboardingProgress: {
-              select: { currentStep: true, completedSteps: true, updatedAt: true },
-            },
+            ...onboardingSummarySelect,
           },
         },
         reviewEvents: { orderBy: { createdAt: 'asc' }, include: { actor: { select: { fullName: true } } } },
@@ -847,7 +846,7 @@ export class BusinessOnboardingService {
         reviewEvents: document.reviewEvents,
       };
     });
-    return { ...business, legalDocuments, checklist: await this.checklist(business.id) };
+    return { ...business, branches: business.branches.map(branch => ({ ...mapBranchSettings(branch), onboardingProgress: branchOnboardingSummary(branch) })), legalDocuments, checklist: await this.checklist(business.id) };
   }
 
   private validOnboardingStep(value: number) {

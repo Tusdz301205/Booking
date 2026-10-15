@@ -7,16 +7,18 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { AuthUser } from '../common/decorators/current-user.decorator';
 import { auditLog } from '../common/utils/audit';
 import { can } from '../common/utils/policy';
+import { withSerializableTransaction } from '../common/utils/serializable-transaction';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CreateDataSubjectRequestDto,
   CreatePrivacyExportDto,
   MarketingPreferenceDto,
 } from './dto/privacy.dto';
+import { marketingSelect, marketingResponse } from './marketing-preference';
 import { SensitiveDataCipherService } from './sensitive-data-cipher.service';
 
 @Injectable()
@@ -51,16 +53,10 @@ export class PrivacyCenterService {
         },
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.marketingPreference.findUnique({
-        where: { customerId: customer.id },
-        select: {
-          emailMarketing: true,
-          smsMarketing: true,
-          pushMarketing: true,
-          personalizedPromotions: true,
-          updatedAt: true,
-        },
-      }),
+      this.prisma.customerProfile.findUnique({
+        where: { id: customer.id },
+        select: marketingSelect,
+      }).then(marketingResponse),
     ]);
     return {
       account: {
@@ -154,16 +150,10 @@ export class PrivacyCenterService {
     this.requirePermission(user, 'marketing_preference:manage:self');
     const customer = await this.customer(user);
     return (
-      (await this.prisma.marketingPreference.findUnique({
-        where: { customerId: customer.id },
-        select: {
-          emailMarketing: true,
-          smsMarketing: true,
-          pushMarketing: true,
-          personalizedPromotions: true,
-          updatedAt: true,
-        },
-      })) ?? {
+      (await this.prisma.customerProfile.findUnique({
+        where: { id: customer.id },
+        select: marketingSelect,
+      }).then(marketingResponse)) ?? {
         emailMarketing: false,
         smsMarketing: false,
         pushMarketing: false,
@@ -179,17 +169,28 @@ export class PrivacyCenterService {
   ) {
     this.requirePermission(user, 'marketing_preference:manage:self');
     const customer = await this.customer(user);
-    const result = await this.prisma.marketingPreference.upsert({
-      where: { customerId: customer.id },
-      create: { customerId: customer.id, ...input },
-      update: input,
-      select: {
-        emailMarketing: true,
-        smsMarketing: true,
-        pushMarketing: true,
-        personalizedPromotions: true,
-        updatedAt: true,
-      },
+    const result = await withSerializableTransaction(this.prisma, async (tx) => {
+      const before = await tx.customerProfile.findUniqueOrThrow({
+        where: { id: customer.id },
+        select: { ...marketingSelect, updatedAt: true },
+      });
+      const now = new Date();
+      const updated = await tx.customerProfile.update({
+        where: { id: customer.id },
+        data: {
+          marketingId: before.marketingId ?? randomUUID(),
+          marketingCreatedAt: before.marketingCreatedAt ?? now,
+          marketingUpdatedAt: now,
+          marketingEmail: input.emailMarketing,
+          marketingSms: input.smsMarketing,
+          marketingPush: input.pushMarketing,
+          marketingPersonalizedPromotions: input.personalizedPromotions,
+          // Consent changes have their own component timestamp.
+          updatedAt: before.updatedAt,
+        },
+        select: marketingSelect,
+      });
+      return marketingResponse(updated)!;
     });
     await auditLog(this.prisma, {
       userId: user.id,
@@ -486,16 +487,10 @@ export class PrivacyCenterService {
         },
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.marketingPreference.findUnique({
-        where: { customerId },
-        select: {
-          emailMarketing: true,
-          smsMarketing: true,
-          pushMarketing: true,
-          personalizedPromotions: true,
-          updatedAt: true,
-        },
-      }),
+      this.prisma.customerProfile.findUnique({
+        where: { id: customerId },
+        select: marketingSelect,
+      }).then(marketingResponse),
     ]);
     return {
       generatedAt: new Date().toISOString(),

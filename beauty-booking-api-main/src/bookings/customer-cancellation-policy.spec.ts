@@ -60,12 +60,12 @@ describe('Fixed four-hour customer cancellation', () => {
     expect(() => assertCustomerDirectCancellation(new Date('invalid'), now)).toThrow(BadRequestException);
   });
   test('legacy business/platform cutoff does not override four hours or introduce fees', async () => {
-    const prisma: any = { cancellationPolicy: { findUnique: jest.fn().mockResolvedValue({ freeCancelHours: 0, lateCancelFeePercent: 80 }) } };
+    const prisma: any = { business: { findUnique: jest.fn().mockResolvedValue({ cancellationPolicyId: 'policy-1', cancellationPolicyFreeCancelHours: 0, cancellationPolicyLateCancelFeePercent: 80 }) } };
     expect(await resolveCancellationPolicy(prisma, 'business-1', 1000, startAfter(fourHours - 1), now, 0))
       .toMatchObject({ policy: 'warn_late_cancel', feeAmount: 0, feePercent: 0 });
     expect(await resolveCancellationPolicy(prisma, 'business-1', 1000, startAfter(fourHours), now, 24))
       .toMatchObject({ policy: 'allowed', feeAmount: 0, feePercent: 0 });
-    expect(prisma.cancellationPolicy.findUnique).not.toHaveBeenCalled();
+    expect(prisma.business.findUnique).not.toHaveBeenCalled();
   });
   test('service cancels exactly four hours before start and releases items', async () => {
     const { service, tx } = fixture(startAfter(fourHours));

@@ -1,3 +1,4 @@
+import { mapBranchSettings, onboardingCreateData, bookingPolicyCreateData, onboardingFromBranch, bookingPolicyFromBranch, onboardingSummarySelect, bookingPolicySummarySelect, branchSettingsSummary } from './branch-settings.mapper';
 import {
   BadRequestException,
   ConflictException,
@@ -291,7 +292,7 @@ export class BranchesService {
       where = { ...where, id: { in: branchIds }, businessId: { in: currentBusinesses } };
     }
 
-    return this.prisma.branch.findMany({
+    const branches = await this.prisma.branch.findMany({
       where,
       select: {
         id: true,
@@ -302,15 +303,12 @@ export class BranchesService {
         status: true,
         reviewStatus: true,
         operationalStatus: true,
-        bookingPolicy: {
-          select: { allowWalkIn: true, allowCounterBooking: true },
-        },
-        onboardingProgress: {
-          select: { currentStep: true, completedSteps: true, updatedAt: true },
-        },
+        ...bookingPolicySummarySelect,
+        ...onboardingSummarySelect,
       },
       orderBy: { name: 'asc' },
     });
+    return branches.map(branchSettingsSummary);
   }
 
   /**
@@ -366,8 +364,6 @@ export class BranchesService {
             },
           },
         },
-        onboardingProgress: true,
-        bookingPolicy: true,
         documents: {
           where: { status: { not: 'ARCHIVED' } },
           orderBy: { createdAt: 'desc' },
@@ -397,7 +393,7 @@ export class BranchesService {
         reviewEvents: { orderBy: { createdAt: 'asc' } },
       },
     });
-    return branch ? { ...branch, readiness: await this.getReadiness(id) } : null;
+    return branch ? { ...mapBranchSettings(branch), onboardingProgress: onboardingFromBranch(branch), bookingPolicy: bookingPolicyFromBranch(branch), readiness: await this.getReadiness(id) } : null;
   }
 
   async findPublic(id: string) {
@@ -531,7 +527,7 @@ export class BranchesService {
       services: Array<{ id: string; name: string; description: string | null; price: number; duration: number; status: string }>;
     }>()).values()];
     return {
-      ...branch,
+      ...mapBranchSettings(branch),
       servicesByCategory,
       stats: {
         totalServices: branch.services.length,
@@ -790,17 +786,8 @@ export class BranchesService {
           status: 'PENDING',
           reviewStatus: 'DRAFT',
           operationalStatus: 'INACTIVE',
-          onboardingProgress: {
-            create: {
-              currentStep: 1,
-              completedSteps: [],
-              draftData: {
-                sameLegalEntity: true,
-                serviceMode: data.serviceMode ?? 'AT_LOCATION',
-              },
-            },
-          },
-          bookingPolicy: { create: {} },
+          ...onboardingCreateData({ draftData: { sameLegalEntity: true, serviceMode: data.serviceMode ?? 'AT_LOCATION' } }),
+          ...bookingPolicyCreateData(),
         },
       });
       if (actorId) {
@@ -820,7 +807,7 @@ export class BranchesService {
       }
       return branch;
     });
-    return { created: true, branch: created };
+    return { created: true, branch: mapBranchSettings(created) };
   }
 
   async getReadiness(id: string) {
@@ -837,7 +824,7 @@ export class BranchesService {
         phone: true,
         email: true,
         pendingHoldMinutes: true,
-        bookingPolicy: { select: { confirmedAt: true } },
+        bookingPolicyConfirmedAt: true,
         business: { select: { status: true, bookingRestrictedAt: true, bookingRestrictionReason: true } },
         _count: {
           select: {
@@ -884,7 +871,7 @@ export class BranchesService {
     if (!branch._count.services) reasons.push('Chưa có dịch vụ đang hoạt động');
     if (!branch._count.staff) reasons.push('Chưa có chuyên viên được bật nhận lịch');
     if (!branch._count.workingHours) reasons.push('Chưa cấu hình giờ mở cửa');
-    if (!branch.bookingPolicy?.confirmedAt) reasons.push('Chưa xác nhận chính sách đặt lịch');
+    if (!branch.bookingPolicyConfirmedAt) reasons.push('Chưa xác nhận chính sách đặt lịch');
     if (branch.pendingHoldMinutes < 5 || branch.pendingHoldMinutes > 1440) reasons.push('Thời gian giữ lịch PENDING không hợp lệ');
     if (branch.business.bookingRestrictedAt) reasons.push(branch.business.bookingRestrictionReason || 'Đang bị hạn chế nhận booking');
     for (const combo of branch.combos) {
@@ -944,7 +931,7 @@ export class BranchesService {
       });
       if (duplicate) throw new ConflictException('Địa chỉ này đã được dùng cho một chi nhánh khác.');
     }
-    return client.branch.update({
+    const updated = await client.branch.update({
       where: { id },
       data: {
         ...data,
@@ -957,6 +944,7 @@ export class BranchesService {
         excludedServiceAreas: data.excludedServiceAreas as Prisma.InputJsonValue,
       },
     });
+    return mapBranchSettings(updated);
   }
 
   async saveOnboarding(
@@ -976,7 +964,15 @@ export class BranchesService {
       }
     }
     return this.prisma.$transaction(async (tx) => {
-      if (input.branch) await this.update(id, input.branch, tx);
+      // Serialize component creation so concurrent saves retain the first ID/createdAt.
+      await tx.$queryRaw`SELECT id FROM branches WHERE id = ${id} FOR UPDATE`;
+      const current = await tx.branch.findUniqueOrThrow({ where: { id } });
+      const now = new Date();
+      let parentUpdatedAt = current.updatedAt;
+      if (input.branch) {
+        const updated = await this.update(id, input.branch, tx);
+        parentUpdatedAt = updated.updatedAt;
+      }
       if (input.workingHours) {
         await tx.branchWorkingHour.deleteMany({ where: { branchId: id } });
         if (input.workingHours.length) {
@@ -1008,29 +1004,47 @@ export class BranchesService {
           maxOverbookedSlots: policy.maxOverbookedSlots,
           confirmedAt: new Date(),
         };
-        await tx.branchBookingPolicy.upsert({
-          where: { branchId: id },
-          create: {
-            branchId: id,
-            ...policyData,
+        await tx.branch.update({
+          where: { id },
+          data: {
+            // Child-only writes previously left the parent timestamp unchanged.
+            updatedAt: parentUpdatedAt,
+            ...(current.bookingPolicyId == null
+              ? bookingPolicyCreateData(policyData, now)
+              : {
+                bookingPolicyLeadTimeMinutes: policyData.leadTimeMinutes,
+                bookingPolicyBookingHorizonDays: policyData.bookingHorizonDays,
+                bookingPolicyCancellationHours: policyData.cancellationHours,
+                bookingPolicyRescheduleHours: policyData.rescheduleHours,
+                bookingPolicyNoShowHandling: policyData.noShowHandling,
+                bookingPolicyEarlyCheckInMinutes: policyData.earlyCheckInMinutes,
+                bookingPolicyGracePeriodMinutes: policyData.gracePeriodMinutes,
+                bookingPolicyAllowWalkIn: policyData.allowWalkIn,
+                bookingPolicyAllowCounterBooking: policyData.allowCounterBooking,
+                bookingPolicyDefaultBufferMinutes: policyData.defaultBufferMinutes,
+                bookingPolicyOverbookingEnabled: policyData.overbookingEnabled,
+                bookingPolicyMaxOverbookedSlots: policyData.maxOverbookedSlots,
+                bookingPolicyConfirmedAt: policyData.confirmedAt,
+                bookingPolicyUpdatedAt: now,
+              }),
           },
-          update: policyData,
         });
       }
-      return tx.branchOnboardingProgress.upsert({
-        where: { branchId: id },
-        create: {
-          branchId: id,
-          currentStep: input.currentStep,
-          completedSteps: input.completedSteps ?? [],
-          draftData: input.draftData as Prisma.InputJsonValue,
-        },
-        update: {
-          currentStep: input.currentStep,
-          completedSteps: input.completedSteps ?? undefined,
-          draftData: input.draftData as Prisma.InputJsonValue,
+      const progress = await tx.branch.update({
+        where: { id },
+        data: {
+          updatedAt: parentUpdatedAt,
+          ...(current.onboardingId == null
+          ? onboardingCreateData({ currentStep: input.currentStep, completedSteps: input.completedSteps, draftData: input.draftData as Prisma.JsonObject }, now)
+          : {
+              onboardingCurrentStep: input.currentStep,
+              onboardingCompletedSteps: input.completedSteps,
+              onboardingDraftData: input.draftData as Prisma.InputJsonValue,
+              onboardingUpdatedAt: now,
+            }),
         },
       });
+      return onboardingFromBranch(progress);
     });
   }
 
@@ -1293,7 +1307,7 @@ export class BranchesService {
           })),
         });
       }
-      return updated;
+      return mapBranchSettings(updated);
     });
   }
 
@@ -1391,7 +1405,7 @@ export class BranchesService {
     if (!state.transitioned || !('branch' in state) || ('alreadyApplied' in state && state.alreadyApplied)) {
       throw new ConflictException('Không thể xét duyệt hồ sơ đã thay đổi');
     }
-    return state.branch;
+    return mapBranchSettings(state.branch);
   }
 
   async publish(id: string, actorId: string) {
@@ -1407,6 +1421,6 @@ export class BranchesService {
     }
     const state = await this.branchState.transition(id, 'PUBLISH', actorId, 'Owner bật nhận đặt lịch sau khi checklist đạt yêu cầu');
     if (!state.transitioned || !('branch' in state)) throw new ConflictException('Không thể đăng chi nhánh');
-    return state.branch;
+    return mapBranchSettings(state.branch);
   }
 }

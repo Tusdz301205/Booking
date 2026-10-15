@@ -12,8 +12,6 @@ export async function assertMobileOwnerWithoutFinance(tx: Prisma.TransactionClie
       { refs_VoucherRedemption_bookingId: { some: {} } },
       { refs_PromotionRedemption_bookingId: { some: {} } },
       { refs_PriceAdjustment_bookingId: { some: {} } },
-      { refs_LoyaltyTransaction_bookingId: { some: {} } },
-      { refs_Invoice_bookingId: { some: {} } },
     ] }, select: { id: true },
   });
   if (involved) throw new ConflictException({ code: 'MOBILE_FINANCE_REVIEW_REQUIRED',

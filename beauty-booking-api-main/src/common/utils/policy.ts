@@ -75,10 +75,13 @@ export async function resolveRescheduleCutoffHours(
   prisma: PrismaService,
   businessId: string,
 ): Promise<number> {
-  const policy = await prisma.cancellationPolicy.findUnique({
-    where: { businessId },
+  const business = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { cancellationPolicyId: true, cancellationPolicyRescheduleAllowedHours: true },
   });
-  return policy?.rescheduleAllowedHours ?? 1;
+  return business && business.cancellationPolicyId !== null
+    ? business.cancellationPolicyRescheduleAllowedHours
+    : 1;
 }
 
 // ============================================================

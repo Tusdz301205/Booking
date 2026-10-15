@@ -12,8 +12,7 @@ describe('Counter lead authorization', () => {
     scopes: [{ code: 'RECEPTIONIST', businessId: 'business', branchId: 'branch' }], sessionType: 'salon' } as AuthUser;
   function fixture() {
     const prisma = {
-      branch: { findUnique: jest.fn().mockResolvedValue({ businessId: 'business' }) },
-      branchBookingPolicy: { findUnique: jest.fn().mockResolvedValue({ allowWalkIn: true, allowCounterBooking: true }) },
+      branch: { findUnique: jest.fn().mockResolvedValue({ id: 'branch', businessId: 'business', bookingPolicyId: 'policy', bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true }) },
       customerProfile: { findUnique: jest.fn().mockResolvedValue({ id: 'customer-profile' }), findFirst: jest.fn().mockResolvedValue({ id: 'customer-profile' }) },
     };
     const service = { getAvailableSlots: jest.fn().mockResolvedValue({ slots: [] }), create: jest.fn().mockResolvedValue({ id: 'booking' }) };

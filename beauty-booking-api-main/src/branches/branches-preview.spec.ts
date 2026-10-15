@@ -18,6 +18,7 @@ describe('Public/preview branch projection', () => {
     expect(query.where).toMatchObject({ status: 'ACTIVE', reviewStatus: 'APPROVED', operationalStatus: 'ACTIVE' });
     expect(query.select.documents).toBeUndefined();
     expect(query.select.onboardingProgress).toBeUndefined();
+    expect(Object.keys(query.select).filter(key => key.startsWith('onboarding') || key.startsWith('bookingPolicy'))).toEqual([]);
     expect(query.select.images.where.media.visibility).toBe('PUBLIC');
   });
   test('owner preview reuses the projection without live-only filters or publishing writes', async () => {

@@ -93,7 +93,64 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 91
+        "x-source-line": 89
+      }
+    },
+    "/admin/booking-filter-services": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "AdminController_bookingFilterServices_get",
+        "summary": "booking Filter Services",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "PLATFORM_ADMIN"
+        ],
+        "x-permissions": [
+          "booking:read:platform"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (consult the controller for the exact success status and response schema)"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "src/admin/admin.controller.ts",
+        "x-source-line": 104
       }
     },
     "/admin/branch-directory": {
@@ -150,7 +207,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 179
+        "x-source-line": 216
       }
     },
     "/admin/business-directory": {
@@ -207,7 +264,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 106
+        "x-source-line": 135
       }
     },
     "/admin/compliance-queue": {
@@ -264,7 +321,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 264
+        "x-source-line": 312
       }
     },
     "/admin/finance-overview": {
@@ -321,7 +378,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 308
+        "x-source-line": 356
       }
     },
     "/admin/marketing-overview": {
@@ -378,7 +435,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 333
+        "x-source-line": 381
       }
     },
     "/admin/settings": {
@@ -435,7 +492,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 32
+        "x-source-line": 30
       },
       "patch": {
         "tags": [
@@ -501,7 +558,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 39
+        "x-source-line": 37
       }
     },
     "/admin/settings/reset": {
@@ -569,7 +626,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 47
+        "x-source-line": 45
       }
     },
     "/admin/trust-actions": {
@@ -626,7 +683,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 71
+        "x-source-line": 69
       },
       "post": {
         "tags": [
@@ -692,7 +749,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 78
+        "x-source-line": 76
       }
     },
     "/admin/trust-snapshots": {
@@ -749,7 +806,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 57
+        "x-source-line": 55
       }
     },
     "/admin/trust-snapshots/rebuild": {
@@ -817,7 +874,7 @@
           }
         },
         "x-source": "src/admin/admin.controller.ts",
-        "x-source-line": 64
+        "x-source-line": 62
       }
     },
     "/auth/change-password": {
@@ -1475,7 +1532,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 303
+        "x-source-line": 304
       },
       "get": {
         "tags": [
@@ -1537,7 +1594,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 485
+        "x-source-line": 481
       }
     },
     "/bookings/{id}": {
@@ -1611,7 +1668,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1006
+        "x-source-line": 1008
       },
       "put": {
         "tags": [
@@ -1711,7 +1768,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1057
+        "x-source-line": 1059
       }
     },
     "/bookings/{id}/assign": {
@@ -1791,7 +1848,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1267
+        "x-source-line": 1269
       }
     },
     "/bookings/{id}/change-requests": {
@@ -1889,7 +1946,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1350
+        "x-source-line": 1352
       }
     },
     "/bookings/{id}/checkin": {
@@ -1969,7 +2026,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1463
+        "x-source-line": 1465
       }
     },
     "/bookings/{id}/force-cancel-preview": {
@@ -2036,7 +2093,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1189
+        "x-source-line": 1191
       }
     },
     "/bookings/{id}/items": {
@@ -2136,7 +2193,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1280
+        "x-source-line": 1282
       }
     },
     "/bookings/{id}/items/{itemId}": {
@@ -2226,7 +2283,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1309
+        "x-source-line": 1311
       }
     },
     "/bookings/{id}/items/{itemId}/actual-time": {
@@ -2309,7 +2366,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 236
+        "x-source-line": 237
       },
       "get": {
         "tags": [
@@ -2379,7 +2436,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 243
+        "x-source-line": 244
       }
     },
     "/bookings/{id}/move": {
@@ -2459,7 +2516,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1233
+        "x-source-line": 1235
       }
     },
     "/bookings/{id}/refund": {
@@ -2557,7 +2614,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1435
+        "x-source-line": 1437
       }
     },
     "/bookings/{id}/resize": {
@@ -2636,7 +2693,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1253
+        "x-source-line": 1255
       }
     },
     "/bookings/{id}/status": {
@@ -2743,7 +2800,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1136
+        "x-source-line": 1138
       }
     },
     "/bookings/actual-time-grants": {
@@ -2808,7 +2865,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 221
+        "x-source-line": 222
       }
     },
     "/bookings/actual-time-grants/{grantId}/revoke": {
@@ -2883,7 +2940,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 228
+        "x-source-line": 229
       }
     },
     "/bookings/available-slots": {
@@ -2909,7 +2966,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 814
+        "x-source-line": 816
       }
     },
     "/bookings/by-branch/{branchId}": {
@@ -2980,7 +3037,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 961
+        "x-source-line": 963
       }
     },
     "/bookings/by-category": {
@@ -3040,7 +3097,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 948
+        "x-source-line": 950
       }
     },
     "/bookings/by-customer/{userId}": {
@@ -3113,7 +3170,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 972
+        "x-source-line": 974
       }
     },
     "/bookings/change-requests/{reqId}/approve": {
@@ -3215,7 +3272,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1373
+        "x-source-line": 1375
       }
     },
     "/bookings/change-requests/{reqId}/reject": {
@@ -3295,7 +3352,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1392
+        "x-source-line": 1394
       }
     },
     "/bookings/change-requests/pending": {
@@ -3354,7 +3411,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 1410
+        "x-source-line": 1412
       }
     },
     "/bookings/counter-slots": {
@@ -3413,7 +3470,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 841
+        "x-source-line": 843
       }
     },
     "/bookings/guest": {
@@ -3503,7 +3560,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 265
+        "x-source-line": 266
       }
     },
     "/bookings/my-appointments": {
@@ -3809,7 +3866,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 375
+        "x-source-line": 371
       }
     },
     "/bookings/salon-queue": {
@@ -3869,7 +3926,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 725
+        "x-source-line": 727
       }
     },
     "/bookings/salon-violations": {
@@ -3928,7 +3985,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 766
+        "x-source-line": 768
       }
     },
     "/bookings/scheduler": {
@@ -3990,7 +4047,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 895
+        "x-source-line": 897
       }
     },
     "/bookings/scheduler/batch": {
@@ -4052,7 +4109,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 871
+        "x-source-line": 873
       }
     },
     "/bookings/self-booking-policy": {
@@ -4109,7 +4166,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 251
+        "x-source-line": 252
       }
     },
     "/bookings/stats": {
@@ -4169,7 +4226,7 @@
           }
         },
         "x-source": "src/bookings/bookings.controller.ts",
-        "x-source-line": 926
+        "x-source-line": 928
       }
     },
     "/branches": {
@@ -4215,7 +4272,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 59
+        "x-source-line": 56
       },
       "post": {
         "tags": [
@@ -4281,7 +4338,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 174
+        "x-source-line": 171
       }
     },
     "/branches/{id}": {
@@ -4317,7 +4374,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 136
+        "x-source-line": 133
       },
       "patch": {
         "tags": [
@@ -4402,7 +4459,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 338
+        "x-source-line": 335
       }
     },
     "/branches/{id}/copy-services": {
@@ -4480,7 +4537,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 199
+        "x-source-line": 196
       }
     },
     "/branches/{id}/documents": {
@@ -4558,7 +4615,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 214
+        "x-source-line": 211
       }
     },
     "/branches/{id}/documents/{documentId}": {
@@ -4633,7 +4690,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 236
+        "x-source-line": 233
       }
     },
     "/branches/{id}/onboarding": {
@@ -4712,7 +4769,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 186
+        "x-source-line": 183
       }
     },
     "/branches/{id}/preview": {
@@ -4779,7 +4836,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 111
+        "x-source-line": 108
       }
     },
     "/branches/{id}/publish": {
@@ -4857,7 +4914,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 285
+        "x-source-line": 282
       }
     },
     "/branches/{id}/review": {
@@ -4935,7 +4992,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 261
+        "x-source-line": 258
       }
     },
     "/branches/{id}/reviews": {
@@ -4971,7 +5028,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 127
+        "x-source-line": 124
       }
     },
     "/branches/{id}/services": {
@@ -5007,7 +5064,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 118
+        "x-source-line": 115
       }
     },
     "/branches/{id}/status": {
@@ -5085,7 +5142,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 148
+        "x-source-line": 145
       }
     },
     "/branches/{id}/submit": {
@@ -5164,7 +5221,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 249
+        "x-source-line": 246
       }
     },
     "/branches/{id}/transition": {
@@ -5244,7 +5301,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 297
+        "x-source-line": 294
       }
     },
     "/branches/accessible": {
@@ -5306,7 +5363,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 96
+        "x-source-line": 93
       }
     },
     "/branches/accessible/{id}": {
@@ -5378,7 +5435,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 103
+        "x-source-line": 100
       }
     },
     "/branches/locations/districts": {
@@ -5404,7 +5461,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 90
+        "x-source-line": 87
       }
     },
     "/branches/manage": {
@@ -5461,7 +5518,7 @@
           }
         },
         "x-source": "src/branches/branches.controller.ts",
-        "x-source-line": 77
+        "x-source-line": 74
       }
     },
     "/business/{businessId}/cancellation-policy": {
@@ -5530,7 +5587,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 206
+        "x-source-line": 209
       },
       "patch": {
         "tags": [
@@ -5606,7 +5663,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 219
+        "x-source-line": 222
       }
     },
     "/business/{businessId}/detail": {
@@ -5673,7 +5730,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 93
+        "x-source-line": 94
       }
     },
     "/business/{businessId}/members": {
@@ -5740,7 +5797,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 191
+        "x-source-line": 194
       }
     },
     "/business/{businessId}/onboarding": {
@@ -5818,7 +5875,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 58
+        "x-source-line": 59
       }
     },
     "/business/{businessId}/review": {
@@ -5896,7 +5953,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 81
+        "x-source-line": 82
       }
     },
     "/business/{businessId}/submit": {
@@ -5974,7 +6031,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 70
+        "x-source-line": 71
       }
     },
     "/business/mobile-context": {
@@ -6032,7 +6089,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 44
+        "x-source-line": 45
       }
     },
     "/business/onboarding/config": {
@@ -6089,7 +6146,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 37
+        "x-source-line": 38
       }
     },
     "/business/onboarding/draft": {
@@ -6157,7 +6214,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 29
+        "x-source-line": 30
       }
     },
     "/business/onboarding/mine": {
@@ -6215,7 +6272,7 @@
           }
         },
         "x-source": "src/business/business.controller.ts",
-        "x-source-line": 51
+        "x-source-line": 52
       }
     },
     "/combos": {
@@ -10955,7 +11012,7 @@
           }
         },
         "x-source": "src/promotions/promotions.controller.ts",
-        "x-source-line": 44
+        "x-source-line": 41
       },
       "post": {
         "tags": [
@@ -11023,7 +11080,7 @@
           }
         },
         "x-source": "src/promotions/promotions.controller.ts",
-        "x-source-line": 78
+        "x-source-line": 81
       }
     },
     "/promotions/{id}": {
@@ -11103,7 +11160,7 @@
           }
         },
         "x-source": "src/promotions/promotions.controller.ts",
-        "x-source-line": 132
+        "x-source-line": 135
       },
       "delete": {
         "tags": [
@@ -11170,7 +11227,43 @@
           }
         },
         "x-source": "src/promotions/promotions.controller.ts",
-        "x-source-line": 148
+        "x-source-line": 151
+      }
+    },
+    "/promotions/branch/{branchId}": {
+      "get": {
+        "tags": [
+          "promotions"
+        ],
+        "operationId": "PromotionsController_getPublicForBranch_get",
+        "summary": "get Public For Branch",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (consult the controller for the exact success status and response schema)"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "src/promotions/promotions.controller.ts",
+        "x-source-line": 69
       }
     },
     "/promotions/service/{serviceId}": {
@@ -11206,7 +11299,7 @@
           }
         },
         "x-source": "src/promotions/promotions.controller.ts",
-        "x-source-line": 66
+        "x-source-line": 63
       }
     },
     "/recurring": {
@@ -12236,7 +12329,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 106
+        "x-source-line": 107
       }
     },
     "/reviews/{id}/appeals": {
@@ -12316,7 +12409,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 204
+        "x-source-line": 203
       }
     },
     "/reviews/{id}/moderate": {
@@ -12394,7 +12487,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 189
+        "x-source-line": 187
       }
     },
     "/reviews/{id}/reply": {
@@ -12472,7 +12565,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 163
+        "x-source-line": 160
       }
     },
     "/reviews/{id}/report": {
@@ -12552,7 +12645,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 147
+        "x-source-line": 143
       }
     },
     "/reviews/appeals/{appealId}": {
@@ -12666,7 +12759,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 41
+        "x-source-line": 42
       }
     },
     "/reviews/manage": {
@@ -12725,7 +12818,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 59
+        "x-source-line": 60
       }
     },
     "/reviews/public/staff/{staffId}": {
@@ -12761,7 +12854,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 90
+        "x-source-line": 91
       }
     },
     "/reviews/service/{serviceId}": {
@@ -12797,7 +12890,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 96
+        "x-source-line": 97
       }
     },
     "/reviews/staff/{staffId}": {
@@ -12868,7 +12961,7 @@
           }
         },
         "x-source": "src/reviews/reviews.controller.ts",
-        "x-source-line": 74
+        "x-source-line": 75
       }
     },
     "/saved-services": {
@@ -13180,7 +13273,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 152
+        "x-source-line": 158
       },
       "post": {
         "tags": [
@@ -13246,7 +13339,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 362
+        "x-source-line": 414
       }
     },
     "/services/{id}": {
@@ -13282,7 +13375,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 355
+        "x-source-line": 407
       },
       "patch": {
         "tags": [
@@ -13358,7 +13451,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 372
+        "x-source-line": 424
       },
       "delete": {
         "tags": [
@@ -13423,7 +13516,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 395
+        "x-source-line": 447
       }
     },
     "/services/{id}/dependencies": {
@@ -13501,7 +13594,149 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 327
+        "x-source-line": 344
+      }
+    },
+    "/services/{id}/dependencies/{dependencyId}": {
+      "delete": {
+        "tags": [
+          "services"
+        ],
+        "operationId": "ServicesController_removeDependency_delete",
+        "summary": "remove Dependency",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "BUSINESS_OWNER"
+        ],
+        "x-permissions": [
+          "business_service:update:tenant"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dependencyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (consult the controller for the exact success status and response schema)"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "src/services/services.controller.ts",
+        "x-source-line": 391
+      }
+    },
+    "/services/{id}/options/manage": {
+      "get": {
+        "tags": [
+          "services"
+        ],
+        "operationId": "ServicesController_optionsForManagement_get",
+        "summary": "options For Management",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "BUSINESS_OWNER"
+        ],
+        "x-permissions": [
+          "business_service:update:tenant"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success (consult the controller for the exact success status and response schema)"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "src/services/services.controller.ts",
+        "x-source-line": 301
       }
     },
     "/services/{id}/price-rules": {
@@ -13579,7 +13814,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 341
+        "x-source-line": 358
       }
     },
     "/services/{id}/variants": {
@@ -13615,7 +13850,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 289
+        "x-source-line": 295
       },
       "post": {
         "tags": [
@@ -13691,7 +13926,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 295
+        "x-source-line": 312
       }
     },
     "/services/admin-curated/all": {
@@ -13748,7 +13983,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 282
+        "x-source-line": 288
       }
     },
     "/services/canonical": {
@@ -13774,7 +14009,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 98
+        "x-source-line": 104
       },
       "post": {
         "tags": [
@@ -13840,7 +14075,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 111
+        "x-source-line": 117
       }
     },
     "/services/canonical/{id}": {
@@ -13918,7 +14153,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 119
+        "x-source-line": 125
       }
     },
     "/services/canonical/manage": {
@@ -13975,7 +14210,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 104
+        "x-source-line": 110
       }
     },
     "/services/catalog": {
@@ -14043,7 +14278,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 187
+        "x-source-line": 193
       }
     },
     "/services/catalog/{id}": {
@@ -14121,7 +14356,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 197
+        "x-source-line": 203
       },
       "delete": {
         "tags": [
@@ -14186,7 +14421,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 214
+        "x-source-line": 220
       }
     },
     "/services/catalog/{id}/branches/{branchId}/{action}": {
@@ -14280,7 +14515,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 227
+        "x-source-line": 233
       }
     },
     "/services/categories": {
@@ -14306,7 +14541,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 128
+        "x-source-line": 134
       },
       "post": {
         "tags": [
@@ -14372,7 +14607,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 143
+        "x-source-line": 149
       }
     },
     "/services/categories/manage": {
@@ -14429,7 +14664,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 134
+        "x-source-line": 140
       }
     },
     "/services/manage": {
@@ -14486,7 +14721,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 162
+        "x-source-line": 168
       }
     },
     "/services/offerings/{id}/pricing": {
@@ -14564,7 +14799,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 265
+        "x-source-line": 271
       }
     },
     "/services/offerings/{id}/status": {
@@ -14642,7 +14877,85 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 248
+        "x-source-line": 254
+      }
+    },
+    "/services/price-rules/{ruleId}": {
+      "patch": {
+        "tags": [
+          "services"
+        ],
+        "operationId": "ServicesController_updatePriceRuleActive_patch",
+        "summary": "update Price Rule Active",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-roles": [
+          "BUSINESS_OWNER"
+        ],
+        "x-permissions": [
+          "branch_service_offering:pricing:tenant"
+        ],
+        "parameters": [
+          {
+            "name": "ruleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success (consult the controller for the exact success status and response schema)"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "src/services/services.controller.ts",
+        "x-source-line": 372
       }
     },
     "/services/search": {
@@ -14668,7 +14981,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 70
+        "x-source-line": 76
       }
     },
     "/services/variants/{variantId}": {
@@ -14746,7 +15059,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 309
+        "x-source-line": 326
       }
     },
     "/services/workspace/manage": {
@@ -14803,7 +15116,7 @@
           }
         },
         "x-source": "src/services/services.controller.ts",
-        "x-source-line": 176
+        "x-source-line": 182
       }
     },
     "/staff": {
@@ -14864,7 +15177,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 193
+        "x-source-line": 190
       },
       "post": {
         "tags": [
@@ -14930,7 +15243,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 233
+        "x-source-line": 230
       }
     },
     "/staff/{id}": {
@@ -15003,7 +15316,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 212
+        "x-source-line": 209
       },
       "patch": {
         "tags": [
@@ -15079,7 +15392,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 261
+        "x-source-line": 258
       },
       "delete": {
         "tags": [
@@ -15144,7 +15457,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 308
+        "x-source-line": 305
       }
     },
     "/staff/{id}/branch-assignments": {
@@ -15222,7 +15535,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 282
+        "x-source-line": 279
       }
     },
     "/staff/{id}/commission": {
@@ -15293,7 +15606,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 409
+        "x-source-line": 406
       }
     },
     "/staff/{id}/offboarding-impact": {
@@ -15361,7 +15674,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 322
+        "x-source-line": 319
       }
     },
     "/staff/{id}/services": {
@@ -15434,7 +15747,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 368
+        "x-source-line": 365
       },
       "patch": {
         "tags": [
@@ -15510,7 +15823,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 383
+        "x-source-line": 380
       }
     },
     "/staff/branches/{branchId}/holidays": {
@@ -15588,7 +15901,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 334
+        "x-source-line": 331
       }
     },
     "/staff/branches/{branchId}/special-days": {
@@ -15666,7 +15979,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 347
+        "x-source-line": 344
       }
     },
     "/staff/invitations": {
@@ -15734,7 +16047,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 80
+        "x-source-line": 77
       },
       "get": {
         "tags": [
@@ -15790,7 +16103,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 93
+        "x-source-line": 90
       }
     },
     "/staff/invitations/{invitationId}": {
@@ -15857,7 +16170,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 153
+        "x-source-line": 150
       }
     },
     "/staff/invitations/{invitationId}/email": {
@@ -15935,7 +16248,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 141
+        "x-source-line": 138
       }
     },
     "/staff/invitations/{invitationId}/resend": {
@@ -16013,7 +16326,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 130
+        "x-source-line": 127
       }
     },
     "/staff/invitations/accept": {
@@ -16050,7 +16363,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 114
+        "x-source-line": 111
       }
     },
     "/staff/invitations/accept-existing": {
@@ -16113,7 +16426,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 122
+        "x-source-line": 119
       }
     },
     "/staff/invitations/context": {
@@ -16139,7 +16452,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 107
+        "x-source-line": 104
       }
     },
     "/staff/me": {
@@ -16198,7 +16511,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 181
+        "x-source-line": 178
       }
     },
     "/staff/public": {
@@ -16224,7 +16537,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 168
+        "x-source-line": 165
       }
     },
     "/staff/public/{id}": {
@@ -16260,7 +16573,7 @@
           }
         },
         "x-source": "src/staff/staff.controller.ts",
-        "x-source-line": 175
+        "x-source-line": 172
       }
     },
     "/users": {
@@ -16317,7 +16630,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 55
+        "x-source-line": 52
       }
     },
     "/users/{id}": {
@@ -16389,7 +16702,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 90
+        "x-source-line": 87
       }
     },
     "/users/{id}/permissions": {
@@ -16456,7 +16769,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 129
+        "x-source-line": 126
       },
       "post": {
         "tags": [
@@ -16532,7 +16845,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 136
+        "x-source-line": 133
       }
     },
     "/users/{id}/permissions/{permissionCode}": {
@@ -16607,7 +16920,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 152
+        "x-source-line": 149
       }
     },
     "/users/{id}/roles": {
@@ -16687,7 +17000,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 168
+        "x-source-line": 165
       }
     },
     "/users/{id}/roles/{roleCode}": {
@@ -16764,7 +17077,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 185
+        "x-source-line": 182
       }
     },
     "/users/{id}/suspend": {
@@ -16842,7 +17155,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 117
+        "x-source-line": 114
       }
     },
     "/users/{id}/suspension-impact": {
@@ -16909,7 +17222,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 110
+        "x-source-line": 107
       }
     },
     "/users/me/profile": {
@@ -16970,7 +17283,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 35
+        "x-source-line": 32
       },
       "patch": {
         "tags": [
@@ -17040,7 +17353,7 @@
           }
         },
         "x-source": "src/users/users.controller.ts",
-        "x-source-line": 42
+        "x-source-line": 39
       }
     },
     "/vouchers": {
@@ -17100,7 +17413,7 @@
           }
         },
         "x-source": "src/promotions/vouchers.controller.ts",
-        "x-source-line": 45
+        "x-source-line": 42
       },
       "post": {
         "tags": [
@@ -17168,7 +17481,7 @@
           }
         },
         "x-source": "src/promotions/vouchers.controller.ts",
-        "x-source-line": 56
+        "x-source-line": 53
       }
     },
     "/vouchers/{id}": {
@@ -17248,7 +17561,7 @@
           }
         },
         "x-source": "src/promotions/vouchers.controller.ts",
-        "x-source-line": 82
+        "x-source-line": 79
       },
       "delete": {
         "tags": [
@@ -17315,7 +17628,7 @@
           }
         },
         "x-source": "src/promotions/vouchers.controller.ts",
-        "x-source-line": 117
+        "x-source-line": 114
       }
     },
     "/vouchers/{id}/grant": {
@@ -17415,7 +17728,7 @@
           }
         },
         "x-source": "src/promotions/vouchers.controller.ts",
-        "x-source-line": 98
+        "x-source-line": 95
       }
     },
     "/vouchers/mine": {
@@ -17472,7 +17785,7 @@
           }
         },
         "x-source": "src/promotions/vouchers.controller.ts",
-        "x-source-line": 34
+        "x-source-line": 31
       }
     }
   },

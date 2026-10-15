@@ -27,7 +27,7 @@ describe('BookingsController authenticated customer checkout', () => {
       create: jest.fn().mockResolvedValue({ id: 'booking-1' }),
     };
     const prisma = {
-      branchBookingPolicy: { findUnique: jest.fn().mockResolvedValue({ allowWalkIn: true, allowCounterBooking: true }) },
+      branch: { findUnique: jest.fn().mockResolvedValue({ id: 'branch', bookingPolicyId: 'policy', bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true }) },
       user: { create: jest.fn() },
       customerProfile: {
         findUnique: jest.fn().mockResolvedValue(profile),
@@ -61,10 +61,20 @@ describe('BookingsController authenticated customer checkout', () => {
 
   it.each(['WALK_IN', 'PHONE', 'STAFF_CREATED'] as const)('rejects disabled channel %s before creating a guest', async (source) => {
     const { controller, bookingsService, prisma } = buildController();
-    prisma.branchBookingPolicy.findUnique.mockResolvedValue({ allowWalkIn: false, allowCounterBooking: false });
+    prisma.branch.findUnique.mockResolvedValue({ id: 'branch', bookingPolicyId: 'policy', bookingPolicyAllowWalkIn: false, bookingPolicyAllowCounterBooking: false });
     await expect(controller.create({ ...counterRequest, source }, counterUser)).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.user.create).not.toHaveBeenCalled();
     expect(bookingsService.create).not.toHaveBeenCalled();
+  });
+
+
+  it('reads merged channel scalars and preserves fallback for an absent component', async () => {
+    const { controller, bookingsService, prisma } = buildController();
+    prisma.branch.findUnique.mockResolvedValue({ id: 'branch-1', bookingPolicyId: null, bookingPolicyAllowWalkIn: null, bookingPolicyAllowCounterBooking: null } as any);
+    await controller.create({ ...counterRequest, source: 'WALK_IN' }, counterUser);
+    expect(prisma.branch.findUnique).toHaveBeenCalledWith({ where: { id: 'branch-1' }, select: { id: true, bookingPolicyId: true, bookingPolicyAllowWalkIn: true, bookingPolicyAllowCounterBooking: true } });
+    expect(bookingsService.create).toHaveBeenCalledWith(expect.objectContaining({ source: 'WALK_IN' }), { authorizedCounter: true }, expect.objectContaining({ fullName: counterRequest.guestName }));
+    expect(prisma.user.create).not.toHaveBeenCalled();
   });
 
   it('customer booking uses the authenticated profile and online source regardless of client fields', async () => {

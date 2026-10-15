@@ -69,10 +69,6 @@ model User {
   refs_ReviewModerationEvent_actorId ReviewModerationEvent[] @relation("Audit_ReviewModerationEvent_actorId")
   refs_ReviewAppeal_appellantId ReviewAppeal[] @relation("Audit_ReviewAppeal_appellantId")
   refs_ReviewAppeal_reviewedBy ReviewAppeal[] @relation("Audit_ReviewAppeal_reviewedBy")
-  refs_LoyaltyRule_createdBy LoyaltyRule[] @relation("Audit_LoyaltyRule_createdBy")
-  refs_LoyaltyTransaction_createdBy LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_createdBy")
-  refs_Invoice_createdBy Invoice[] @relation("Audit_Invoice_createdBy")
-  refs_InvoiceEvent_actorId InvoiceEvent[] @relation("Audit_InvoiceEvent_actorId")
   refs_OwnershipTransfer_newOwnerUserId OwnershipTransfer[] @relation("Audit_OwnershipTransfer_newOwnerUserId")
   refs_OwnershipTransfer_requestedBy OwnershipTransfer[] @relation("Audit_OwnershipTransfer_requestedBy")
   refs_OwnershipTransfer_approvedBy OwnershipTransfer[] @relation("Audit_OwnershipTransfer_approvedBy")
@@ -238,6 +234,14 @@ model UserRole {
 }
 
 model CustomerProfile {
+  marketingId String? @unique @map("marketing_id")
+  marketingEmail Boolean @default(false) @map("marketing_email")
+  marketingSms Boolean @default(false) @map("marketing_sms")
+  marketingPush Boolean @default(false) @map("marketing_push")
+  marketingPersonalizedPromotions Boolean @default(false) @map("marketing_personalized_promotions")
+  marketingCreatedAt DateTime?  @map("marketing_created_at")
+  marketingUpdatedAt DateTime?  @map("marketing_updated_at")
+
   bookingPolicies CustomerBookingPolicy[]
   bookingViolations BookingViolationEvent[]
   id                      String                      @id @default(uuid())
@@ -254,35 +258,15 @@ model CustomerProfile {
   recurringPlans          RecurringBookingPlan[]
   reviews                 Review[]
   dataSubjectRequests     DataSubjectRequest[]
-  marketingPreference     MarketingPreference?
   privacyExportPackages   PrivacyExportPackage[]
   packagePurchases        PackagePurchase[]
   savedServices           CustomerSavedService[]
-  invoiceRequests         InvoiceInformationRequest[]
 
   @@map("customer_profiles")
   refs_PriceAdjustment_customerId PriceAdjustment[] @relation("Audit_PriceAdjustment_customerId")
   refs_PromotionRedemption_customerId PromotionRedemption[] @relation("Audit_PromotionRedemption_customerId")
   refs_VoucherRedemption_customerId VoucherRedemption[] @relation("Audit_VoucherRedemption_customerId")
-  refs_WaitlistEntry_customerId WaitlistEntry[] @relation("Audit_WaitlistEntry_customerId")
-  refs_LoyaltyAccount_customerId LoyaltyAccount[] @relation("Audit_LoyaltyAccount_customerId")
-  refs_LoyaltyTransaction_customerId LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_customerId")
   refs_CustomerBusinessSegment_customerId CustomerBusinessSegment[] @relation("Audit_CustomerBusinessSegment_customerId")
-}
-
-/// Immutable contact snapshot for a guest or walk-in booking. A phone number
-/// here is contact data only; it never proves ownership of a registered User.
-model BookingContact {
-  id        String   @id @default(uuid())
-  bookingId String   @unique @map("booking_id")
-  fullName  String   @map("full_name")
-  phone     String?
-  email     String?
-  createdAt DateTime @default(now()) @map("created_at")
-  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-
-  @@index([phone])
-  @@map("booking_contacts")
 }
 
 model BusinessOwnerProfile {
@@ -337,7 +321,6 @@ model StaffProfile {
   @@index([branchId, status, isBookable, publicVisible])
   @@map("staff_profiles")
   refs_OperationalImpactItem_replacementStaffId OperationalImpactItem[] @relation("Audit_OperationalImpactItem_replacementStaffId")
-  refs_WaitlistEntry_staffId WaitlistEntry[] @relation("Audit_WaitlistEntry_staffId")
 }
 
 model DeviceToken {
@@ -378,6 +361,16 @@ model District {
 }
 
 model Business {
+  cancellationPolicyId String? @unique @map("cancellation_policy_id")
+  cancellationPolicyFreeCancelHours Int @default(2) @map("cancellation_policy_free_cancel_hours")
+  cancellationPolicyLateCancelFeePercent Int @default(0) @map("cancellation_policy_late_cancel_fee_percent")
+  cancellationPolicyNoShowFeePercent Int @default(0) @map("cancellation_policy_no_show_fee_percent")
+  cancellationPolicyRescheduleAllowedHours Int @default(1) @map("cancellation_policy_reschedule_allowed_hours")
+  cancellationPolicyNotes String?  @map("cancellation_policy_notes")
+  cancellationPolicyUpdatedBy String?  @map("cancellation_policy_updated_by")
+  cancellationPolicyCreatedAt DateTime?  @map("cancellation_policy_created_at")
+  cancellationPolicyUpdatedAt DateTime?  @map("cancellation_policy_updated_at")
+
   actualTimeGrants BookingActualTimeGrant[]
   customerBookingPolicies CustomerBookingPolicy[]
   bookingViolations BookingViolationEvent[]
@@ -407,7 +400,6 @@ model Business {
   images                    BusinessImage[]
   logoMedia                 MediaFile?                   @relation("BusinessLogo", fields: [logoMediaId], references: [id])
   owner                     BusinessOwnerProfile         @relation(fields: [ownerId], references: [id])
-  cancellationPolicy        CancellationPolicy?
   promotionLinks            PromotionBusiness[]
   members                   SalonMember[]
   trustSnapshot             SalonTrustSnapshot?
@@ -433,18 +425,12 @@ model Business {
   platformStatements        PlatformStatement[]
   treatmentPackages         TreatmentPackage[]
   packagePurchases          PackagePurchase[]
-  invoiceRequests           InvoiceInformationRequest[]
 
   @@index([ownerId])
   @@index([status])
   @@index([name])
   @@map("businesses")
   refs_OperationalImpactCase_businessId OperationalImpactCase[] @relation("Audit_OperationalImpactCase_businessId")
-  refs_WaitlistEntry_businessId WaitlistEntry[] @relation("Audit_WaitlistEntry_businessId")
-  refs_LoyaltyRule_businessId LoyaltyRule[] @relation("Audit_LoyaltyRule_businessId")
-  refs_LoyaltyAccount_businessId LoyaltyAccount[] @relation("Audit_LoyaltyAccount_businessId")
-  refs_LoyaltyTransaction_businessId LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_businessId")
-  refs_Invoice_businessId Invoice[] @relation("Audit_Invoice_businessId")
   refs_OwnershipTransfer_businessId OwnershipTransfer[] @relation("Audit_OwnershipTransfer_businessId")
   refs_OwnershipHistory_businessId OwnershipHistory[] @relation("Audit_OwnershipHistory_businessId")
   refs_LegalEntityVersion_businessId LegalEntityVersion[] @relation("Audit_LegalEntityVersion_businessId")
@@ -453,6 +439,30 @@ model Business {
 }
 
 model Branch {
+  onboardingId String? @unique @map("onboarding_id")
+  onboardingCurrentStep Int? @map("onboarding_current_step")
+  onboardingCompletedSteps Json? @map("onboarding_completed_steps")
+  onboardingDraftData Json? @map("onboarding_draft_data")
+  onboardingCreatedAt DateTime? @map("onboarding_created_at")
+  onboardingUpdatedAt DateTime? @map("onboarding_updated_at")
+  bookingPolicyId String? @unique @map("booking_policy_id")
+  bookingPolicyLeadTimeMinutes Int? @map("booking_policy_lead_time_minutes")
+  bookingPolicyBookingHorizonDays Int? @map("booking_policy_booking_horizon_days")
+  bookingPolicyCancellationHours Int? @map("booking_policy_cancellation_hours")
+  bookingPolicyRescheduleHours Int? @map("booking_policy_reschedule_hours")
+  bookingPolicyNoShowHandling String? @map("booking_policy_no_show_handling")
+  bookingPolicyEarlyCheckInMinutes Int? @map("booking_policy_early_check_in_minutes")
+  bookingPolicyGracePeriodMinutes Int? @map("booking_policy_grace_period_minutes")
+  bookingPolicyAllowWalkIn Boolean? @map("booking_policy_allow_walk_in")
+  bookingPolicyAllowCounterBooking Boolean? @map("booking_policy_allow_counter_booking")
+  bookingPolicyDefaultBufferMinutes Int? @map("booking_policy_default_buffer_minutes")
+  bookingPolicyOverbookingEnabled Boolean? @map("booking_policy_overbooking_enabled")
+  bookingPolicyMaxOverbookedSlots Int? @map("booking_policy_max_overbooked_slots")
+  bookingPolicyDepositPolicy Json? @map("booking_policy_deposit_policy")
+  bookingPolicyConfirmedAt DateTime? @map("booking_policy_confirmed_at")
+  bookingPolicyCreatedAt DateTime? @map("booking_policy_created_at")
+  bookingPolicyUpdatedAt DateTime? @map("booking_policy_updated_at")
+
   actualTimeGrants BookingActualTimeGrant[]
   id                        String                       @id @default(uuid())
   businessId                String                       @map("business_id")
@@ -506,8 +516,6 @@ model Branch {
   holidays                  BranchHoliday[]
   specialDays               SpecialWorkingDay[]
   trustActions              TrustAction[]
-  onboardingProgress        BranchOnboardingProgress?
-  bookingPolicy             BranchBookingPolicy?
   documents                 BranchDocument[]
   reviewRequests            BranchReviewRequest[]
   reviewEvents              BranchReviewEvent[]
@@ -522,7 +530,6 @@ model Branch {
   platformFeeAdjustments    PlatformFeeAdjustment[]
   treatmentPackages         TreatmentPackage[]
   packagePurchases          PackagePurchase[]
-  invoiceRequests           InvoiceInformationRequest[]
   voucherBranchScopes       VoucherBranchScope[]
 
   @@index([businessId])
@@ -539,9 +546,6 @@ model Branch {
   refs_VoucherRedemption_branchId VoucherRedemption[] @relation("Audit_VoucherRedemption_branchId")
   refs_OperationalImpactCase_branchId OperationalImpactCase[] @relation("Audit_OperationalImpactCase_branchId")
   refs_OperationalImpactItem_replacementBranchId OperationalImpactItem[] @relation("Audit_OperationalImpactItem_replacementBranchId")
-  refs_WaitlistEntry_branchId WaitlistEntry[] @relation("Audit_WaitlistEntry_branchId")
-  refs_LoyaltyRule_branchId LoyaltyRule[] @relation("Audit_LoyaltyRule_branchId")
-  refs_Invoice_branchId Invoice[] @relation("Audit_Invoice_branchId")
 }
 
 model BranchWorkingHour {
@@ -555,43 +559,6 @@ model BranchWorkingHour {
 
   @@unique([branchId, dayOfWeek])
   @@map("branch_working_hours")
-}
-
-model BranchOnboardingProgress {
-  id             String   @id @default(uuid())
-  branchId       String   @unique @map("branch_id")
-  currentStep    Int      @default(1) @map("current_step")
-  completedSteps Json     @default("[]") @map("completed_steps")
-  draftData      Json?    @map("draft_data")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-  branch         Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
-
-  @@map("branch_onboarding_progress")
-}
-
-model BranchBookingPolicy {
-  id                   String    @id @default(uuid())
-  branchId             String    @unique @map("branch_id")
-  leadTimeMinutes      Int       @default(0) @map("lead_time_minutes")
-  bookingHorizonDays   Int       @default(90) @map("booking_horizon_days")
-  cancellationHours    Int       @default(24) @map("cancellation_hours")
-  rescheduleHours      Int       @default(12) @map("reschedule_hours")
-  noShowHandling       String?   @map("no_show_handling")
-  earlyCheckInMinutes  Int       @default(0) @map("early_check_in_minutes")
-  gracePeriodMinutes   Int       @default(10) @map("grace_period_minutes")
-  allowWalkIn          Boolean   @default(true) @map("allow_walk_in")
-  allowCounterBooking  Boolean   @default(true) @map("allow_counter_booking")
-  defaultBufferMinutes Int       @default(0) @map("default_buffer_minutes")
-  overbookingEnabled   Boolean   @default(false) @map("overbooking_enabled")
-  maxOverbookedSlots   Int       @default(0) @map("max_overbooked_slots")
-  depositPolicy        Json?     @map("deposit_policy")
-  confirmedAt          DateTime? @map("confirmed_at")
-  createdAt            DateTime  @default(now()) @map("created_at")
-  updatedAt            DateTime  @updatedAt @map("updated_at")
-  branch               Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
-
-  @@map("branch_booking_policies")
 }
 
 model OverbookingOverride {
@@ -875,7 +842,6 @@ model BranchServiceOffering {
   refs_ServicePriceRule_serviceId ServicePriceRule[] @relation("Audit_ServicePriceRule_serviceId")
   refs_ServiceDependency_serviceId ServiceDependency[] @relation("Audit_ServiceDependency_serviceId")
   refs_ServiceDependency_requiredServiceId ServiceDependency[] @relation("Audit_ServiceDependency_requiredServiceId")
-  refs_WaitlistEntry_serviceId WaitlistEntry[] @relation("Audit_WaitlistEntry_serviceId")
 }
 
 model StaffService {
@@ -1018,6 +984,14 @@ model PromotionCombo {
 }
 
 model Booking {
+  // Guest details are a booking snapshot, never an account ownership proof.
+  guestContactId        String?   @unique @map("guest_contact_id")
+  guestContactFullName  String?   @map("guest_contact_full_name")
+  guestContactPhone     String?   @map("guest_contact_phone")
+  guestContactEmail     String?   @map("guest_contact_email")
+  guestContactCreatedAt DateTime? @map("guest_contact_created_at")
+  @@index([guestContactPhone])
+
   violationEvents BookingViolationEvent[]
   id                        String                      @id @default(uuid())
   customerId                String                      @map("customer_id")
@@ -1056,7 +1030,6 @@ model Booking {
   notificationOutboxes      NotificationOutbox[]
   payments                  Payment[]
   review                    Review?
-  contact                   BookingContact?
   pricingSnapshot           PricingSnapshot?
   paymentPolicySnapshot     PaymentPolicySnapshot?
   paymentIntents            PaymentIntent[]
@@ -1065,7 +1038,6 @@ model Booking {
   platformFeeEntry          PlatformFeeEntry?
   packageEntitlements       PackageSessionEntitlement[]
   overbookingOverride       OverbookingOverride?
-  invoiceRequests           InvoiceInformationRequest[]
 
   @@index([customerId])
   @@index([branchId])
@@ -1078,9 +1050,6 @@ model Booking {
   refs_VoucherRedemption_bookingId VoucherRedemption[] @relation("Audit_VoucherRedemption_bookingId")
   refs_BookingServiceAdjustment_bookingId BookingServiceAdjustment[] @relation("Audit_BookingServiceAdjustment_bookingId")
   refs_OperationalImpactItem_bookingId OperationalImpactItem[] @relation("Audit_OperationalImpactItem_bookingId")
-  refs_WaitlistEntry_bookingId WaitlistEntry? @relation("Audit_WaitlistEntry_bookingId")
-  refs_LoyaltyTransaction_bookingId LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_bookingId")
-  refs_Invoice_bookingId Invoice[] @relation("Audit_Invoice_bookingId")
   @@index([branchId, appointmentDate, status])
 }
 
@@ -1124,7 +1093,6 @@ model BookingService {
   @@index([staffId])
   @@map("booking_services")
   refs_BookingServiceAdjustment_bookingServiceId BookingServiceAdjustment[] @relation("Audit_BookingServiceAdjustment_bookingServiceId")
-  refs_InvoiceLine_bookingServiceId InvoiceLine[] @relation("Audit_InvoiceLine_bookingServiceId")
 }
 
 enum ActualTimingStatus {
@@ -1241,7 +1209,6 @@ model Payment {
   @@index([bookingId])
   @@index([status])
   @@map("payments")
-  refs_Invoice_paymentId Invoice[] @relation("Audit_Invoice_paymentId")
   @@index([createdAt])
 }
 
@@ -1271,7 +1238,6 @@ model RefundRequest {
   @@index([paymentId, status])
   @@index([requestedBy])
   @@map("refund_requests")
-  refs_LoyaltyTransaction_refundRequestId LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_refundRequestId")
 }
 
 /// Immutable price evidence captured when a booking is created. Service prices
@@ -1797,24 +1763,6 @@ model SalonMember {
   @@index([businessId])
   @@index([branchId])
   @@map("salon_members")
-}
-
-model CancellationPolicy {
-  id                     String   @id @default(uuid())
-  businessId             String   @unique @map("business_id")
-  freeCancelHours        Int      @default(2) @map("free_cancel_hours")
-  // Retained for backwards-compatible reads of legacy records; fees are no
-  // longer part of the active cancellation/no-show workflow.
-  lateCancelFeePercent   Int      @default(0) @map("late_cancel_fee_percent")
-  noShowFeePercent       Int      @default(0) @map("no_show_fee_percent")
-  rescheduleAllowedHours Int      @default(1) @map("reschedule_allowed_hours")
-  notes                  String?
-  updatedBy              String?  @map("updated_by")
-  createdAt              DateTime @default(now()) @map("created_at")
-  updatedAt              DateTime @updatedAt @map("updated_at")
-  business               Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-
-  @@map("cancellation_policies")
 }
 
 model Voucher {
@@ -2431,38 +2379,6 @@ model OperationalImpactItem {
   ref_resolvedBy User? @relation("Audit_OperationalImpactItem_resolvedBy", fields: [resolvedBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
 }
 
-model WaitlistEntry {
-  id             String         @id @default(uuid())
-  customerId     String         @map("customer_id")
-  businessId     String         @map("business_id")
-  branchId       String         @map("branch_id")
-  serviceId      String         @map("service_id")
-  staffId        String?        @map("staff_id")
-  windowStart    DateTime       @map("window_start")
-  windowEnd      DateTime       @map("window_end")
-  status         WaitlistStatus @default(WAITING)
-  offeredStartAt DateTime?      @map("offered_start_at")
-  offerExpiresAt DateTime?      @map("offer_expires_at")
-  offerTokenHash String?        @unique @map("offer_token_hash")
-  offerSlotKey   String?        @unique @map("offer_slot_key")
-  bookingId      String?        @unique @map("booking_id")
-  acceptedAt     DateTime?      @map("accepted_at")
-  cancelledAt    DateTime?      @map("cancelled_at")
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
-
-  @@index([branchId, serviceId, status, createdAt])
-  @@index([customerId, status])
-  @@index([offerExpiresAt, status])
-  @@map("waitlist_entries")
-  ref_customerId CustomerProfile @relation("Audit_WaitlistEntry_customerId", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_businessId Business @relation("Audit_WaitlistEntry_businessId", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_branchId Branch @relation("Audit_WaitlistEntry_branchId", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_serviceId BranchServiceOffering @relation("Audit_WaitlistEntry_serviceId", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_staffId StaffProfile? @relation("Audit_WaitlistEntry_staffId", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_bookingId Booking? @relation("Audit_WaitlistEntry_bookingId", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-}
-
 model ReviewModerationEvent {
   id             String                 @id @default(uuid())
   reviewId       String                 @map("review_id")
@@ -2500,182 +2416,6 @@ model ReviewAppeal {
   ref_reviewId Review @relation("Audit_ReviewAppeal_reviewId", fields: [reviewId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   ref_appellantId User @relation("Audit_ReviewAppeal_appellantId", fields: [appellantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   ref_reviewedBy User? @relation("Audit_ReviewAppeal_reviewedBy", fields: [reviewedBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
-}
-
-model LoyaltyRule {
-  id                      String    @id @default(uuid())
-  businessId              String    @map("business_id")
-  branchId                String?   @map("branch_id")
-  version                 Int
-  earnPointsPerAmount     Int       @map("earn_points_per_amount")
-  earnAmountUnit          Decimal   @map("earn_amount_unit") @db.Decimal(12, 2)
-  redemptionValuePerPoint Decimal   @map("redemption_value_per_point") @db.Decimal(12, 2)
-  expiresAfterDays        Int?      @map("expires_after_days")
-  active                  Boolean   @default(true)
-  validFrom               DateTime  @map("valid_from")
-  validTo                 DateTime? @map("valid_to")
-  createdBy               String    @map("created_by")
-  createdAt               DateTime  @default(now()) @map("created_at")
-
-  @@unique([businessId, branchId, version])
-  @@index([businessId, active, validFrom])
-  @@map("loyalty_rules")
-  ref_businessId Business @relation("Audit_LoyaltyRule_businessId", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_branchId Branch? @relation("Audit_LoyaltyRule_branchId", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_createdBy User @relation("Audit_LoyaltyRule_createdBy", fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
-}
-
-model LoyaltyAccount {
-  id         String   @id @default(uuid())
-  businessId String   @map("business_id")
-  customerId String   @map("customer_id")
-  balance    Int      @default(0)
-  version    Int      @default(0)
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
-
-  @@unique([businessId, customerId])
-  @@index([customerId, updatedAt])
-  @@map("loyalty_accounts")
-  ref_businessId Business @relation("Audit_LoyaltyAccount_businessId", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_customerId CustomerProfile @relation("Audit_LoyaltyAccount_customerId", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  refs_LoyaltyTransaction_accountId LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_accountId")
-}
-
-model LoyaltyTransaction {
-  id              String                 @id @default(uuid())
-  accountId       String                 @map("account_id")
-  businessId      String                 @map("business_id")
-  customerId      String                 @map("customer_id")
-  bookingId       String?                @map("booking_id")
-  refundRequestId String?                @map("refund_request_id")
-  type            LoyaltyTransactionType
-  points          Int
-  balanceAfter    Int                    @map("balance_after")
-  idempotencyKey  String                 @unique @map("idempotency_key")
-  ruleSnapshot    Json?                  @map("rule_snapshot")
-  expiresAt       DateTime?              @map("expires_at")
-  reversalOfId    String?                @map("reversal_of_id")
-  reason          String?
-  createdBy       String?                @map("created_by")
-  createdAt       DateTime               @default(now()) @map("created_at")
-
-  @@index([accountId, createdAt])
-  @@index([businessId, customerId, createdAt])
-  @@index([expiresAt, type])
-  @@map("loyalty_transactions")
-  ref_accountId LoyaltyAccount @relation("Audit_LoyaltyTransaction_accountId", fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_businessId Business @relation("Audit_LoyaltyTransaction_businessId", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_customerId CustomerProfile @relation("Audit_LoyaltyTransaction_customerId", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_bookingId Booking? @relation("Audit_LoyaltyTransaction_bookingId", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_refundRequestId RefundRequest? @relation("Audit_LoyaltyTransaction_refundRequestId", fields: [refundRequestId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_reversalOfId LoyaltyTransaction? @relation("Audit_LoyaltyTransaction_reversalOfId", fields: [reversalOfId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  refs_LoyaltyTransaction_reversalOfId LoyaltyTransaction[] @relation("Audit_LoyaltyTransaction_reversalOfId")
-  ref_createdBy User? @relation("Audit_LoyaltyTransaction_createdBy", fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
-}
-
-model Invoice {
-  id                 String                     @id @default(uuid())
-  businessId         String                     @map("business_id")
-  branchId           String                     @map("branch_id")
-  bookingId          String?                    @map("booking_id")
-  paymentId          String?                    @map("payment_id")
-  invoiceNumber      String                     @map("invoice_number")
-  status             InvoiceStatus              @default(DRAFT)
-  currency           String                     @default("VND")
-  subtotalAmount     Decimal                    @map("subtotal_amount") @db.Decimal(12, 2)
-  discountAmount     Decimal                    @default(0) @map("discount_amount") @db.Decimal(12, 2)
-  taxAmount          Decimal                    @default(0) @map("tax_amount") @db.Decimal(12, 2)
-  totalAmount        Decimal                    @map("total_amount") @db.Decimal(12, 2)
-  taxInclusive       Boolean                    @default(true) @map("tax_inclusive")
-  taxRate            Decimal                    @default(0) @map("tax_rate") @db.Decimal(5, 2)
-  buyerSnapshot      Json?                      @map("buyer_snapshot")
-  sellerSnapshot     Json                       @map("seller_snapshot")
-  version            Int                        @default(1)
-  replacesInvoiceId  String?                    @unique @map("replaces_invoice_id")
-  issuedAt           DateTime?                  @map("issued_at")
-  cancelledAt        DateTime?                  @map("cancelled_at")
-  createdBy          String                     @map("created_by")
-  createdAt          DateTime                   @default(now()) @map("created_at")
-  updatedAt          DateTime                   @updatedAt @map("updated_at")
-  replacesInvoice    Invoice?                   @relation("InvoiceReplacement", fields: [replacesInvoiceId], references: [id], onDelete: Restrict)
-  replacement        Invoice?                   @relation("InvoiceReplacement")
-  informationRequest InvoiceInformationRequest?
-
-  @@unique([businessId, invoiceNumber])
-  @@index([branchId, status, createdAt])
-  @@index([bookingId])
-  @@map("invoices")
-  ref_businessId Business @relation("Audit_Invoice_businessId", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_branchId Branch @relation("Audit_Invoice_branchId", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_bookingId Booking? @relation("Audit_Invoice_bookingId", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_paymentId Payment? @relation("Audit_Invoice_paymentId", fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_createdBy User @relation("Audit_Invoice_createdBy", fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  refs_InvoiceLine_invoiceId InvoiceLine[] @relation("Audit_InvoiceLine_invoiceId")
-  refs_InvoiceEvent_invoiceId InvoiceEvent[] @relation("Audit_InvoiceEvent_invoiceId")
-}
-
-model InvoiceInformationRequest {
-  id             String               @id @default(uuid())
-  bookingId      String               @map("booking_id")
-  customerId     String               @map("customer_id")
-  businessId     String               @map("business_id")
-  branchId       String               @map("branch_id")
-  invoiceId      String?              @unique @map("invoice_id")
-  status         InvoiceRequestStatus @default(PENDING)
-  buyerSnapshot  Json                 @map("buyer_snapshot")
-  customerNote   String?              @map("customer_note")
-  resolutionNote String?              @map("resolution_note")
-  resolvedBy     String?              @map("resolved_by")
-  resolvedAt     DateTime?            @map("resolved_at")
-  openKey        String?              @unique @map("open_key")
-  idempotencyKey String               @unique @map("idempotency_key")
-  createdAt      DateTime             @default(now()) @map("created_at")
-  updatedAt      DateTime             @updatedAt @map("updated_at")
-  booking        Booking              @relation(fields: [bookingId], references: [id], onDelete: Restrict)
-  customer       CustomerProfile      @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  business       Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  branch         Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  invoice        Invoice?             @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
-
-  @@index([customerId, createdAt])
-  @@index([businessId, status, createdAt])
-  @@index([branchId, status, createdAt])
-  @@map("invoice_information_requests")
-}
-
-model InvoiceLine {
-  id               String   @id @default(uuid())
-  invoiceId        String   @map("invoice_id")
-  bookingServiceId String?  @map("booking_service_id")
-  description      String
-  quantity         Int      @default(1)
-  unitPrice        Decimal  @map("unit_price") @db.Decimal(12, 2)
-  discountAmount   Decimal  @default(0) @map("discount_amount") @db.Decimal(12, 2)
-  taxRate          Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
-  taxAmount        Decimal  @default(0) @map("tax_amount") @db.Decimal(12, 2)
-  lineTotal        Decimal  @map("line_total") @db.Decimal(12, 2)
-  createdAt        DateTime @default(now()) @map("created_at")
-
-  @@index([invoiceId])
-  @@map("invoice_lines")
-  ref_invoiceId Invoice @relation("Audit_InvoiceLine_invoiceId", fields: [invoiceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_bookingServiceId BookingService? @relation("Audit_InvoiceLine_bookingServiceId", fields: [bookingServiceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-}
-
-model InvoiceEvent {
-  id        String   @id @default(uuid())
-  invoiceId String   @map("invoice_id")
-  actorId   String   @map("actor_id")
-  action    String
-  reason    String?
-  snapshot  Json
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@index([invoiceId, createdAt])
-  @@map("invoice_events")
-  ref_invoiceId Invoice @relation("Audit_InvoiceEvent_invoiceId", fields: [invoiceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  ref_actorId User @relation("Audit_InvoiceEvent_actorId", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 }
 
 model OwnershipTransfer {
@@ -2842,20 +2582,6 @@ model CustomerBusinessSegment {
   ref_assignedBy User? @relation("Audit_CustomerBusinessSegment_assignedBy", fields: [assignedBy], references: [id], onDelete: Restrict, onUpdate: Cascade)
 }
 
-model MarketingPreference {
-  id                     String          @id @default(uuid())
-  customerId             String          @unique @map("customer_id")
-  emailMarketing         Boolean         @default(false) @map("email_marketing")
-  smsMarketing           Boolean         @default(false) @map("sms_marketing")
-  pushMarketing          Boolean         @default(false) @map("push_marketing")
-  personalizedPromotions Boolean         @default(false) @map("personalized_promotions")
-  updatedAt              DateTime        @updatedAt @map("updated_at")
-  createdAt              DateTime        @default(now()) @map("created_at")
-  customer               CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
-  @@map("marketing_preferences")
-}
-
 model PrivacyExportPackage {
   id                String             @id @default(uuid())
   customerId        String             @map("customer_id")
@@ -2963,14 +2689,6 @@ enum ImpactItemStatus {
   FAILED
 }
 
-enum WaitlistStatus {
-  WAITING
-  OFFERED
-  ACCEPTED
-  EXPIRED
-  CANCELLED
-}
-
 enum ReviewModerationAction {
   REPORT
   QUARANTINE
@@ -2986,29 +2704,6 @@ enum ReviewAppealStatus {
   PENDING
   APPROVED
   REJECTED
-}
-
-enum LoyaltyTransactionType {
-  EARN
-  REDEEM
-  EXPIRE
-  REVERSE
-  REFUND_ADJUSTMENT
-  MANUAL_ADJUSTMENT
-}
-
-enum InvoiceStatus {
-  DRAFT
-  ISSUED
-  CANCELLED
-  ADJUSTED
-}
-
-enum InvoiceRequestStatus {
-  PENDING
-  FULFILLED
-  REJECTED
-  CANCELLED
 }
 
 enum OwnershipTransferStatus {

@@ -105,7 +105,7 @@ describe('ChangeRequestsService expiration and concurrency', () => {
       bookingViolationEvent: { findUnique: jest.fn().mockResolvedValue(null) },
       $queryRaw: jest.fn().mockResolvedValue([]),
       appointmentChangeRequest: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
-      cancellationPolicy: { findUnique: jest.fn().mockResolvedValue(null) },
+      business: { findUnique: jest.fn().mockResolvedValue({ cancellationPolicyId: null, cancellationPolicyRescheduleAllowedHours: 1 }) },
       booking: {
         findUnique: jest.fn().mockResolvedValue(booking),
         update: jest.fn(async ({ data }) => ({ ...booking, ...data, bookingServices: items.map((item) => ({ ...item })) })),
@@ -175,7 +175,7 @@ describe('ChangeRequestsService committed invalidations', () => {
         create: jest.fn().mockResolvedValue(request),
       },
       bookingViolationEvent: { findUnique: jest.fn().mockResolvedValue(null) },
-      cancellationPolicy: { findUnique: jest.fn().mockResolvedValue(null) },
+      business: { findUnique: jest.fn().mockResolvedValue({ cancellationPolicyId: null, cancellationPolicyRescheduleAllowedHours: 1 }) },
       booking: {
         findUniqueOrThrow:jest.fn().mockResolvedValue({branchId:'branch-1',branch:{businessId:'business-1'}}),
         findUnique: jest.fn().mockResolvedValue(booking),
@@ -186,7 +186,7 @@ describe('ChangeRequestsService committed invalidations', () => {
     };
     const prisma: any = {
       appointmentChangeRequest: { findUnique: jest.fn().mockResolvedValue(request), updateMany: jest.fn(async () => { committed = true; return { count: 1 }; }) },
-      cancellationPolicy: tx.cancellationPolicy,
+      business: tx.business,
       booking: { findUnique: jest.fn(async ({ where }) => {
         expect(committed).toBe(true);
         return { ...booking, id: where.id };

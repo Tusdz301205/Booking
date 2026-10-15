@@ -1,4 +1,5 @@
 import {
+  resolveRescheduleCutoffHours,
   can,
   cannot,
   canOnResource,
@@ -261,5 +262,18 @@ describe('role / permission catalog helpers', () => {
         expect(PERMISSIONS.find((entry) => entry.code === p)).toBeDefined();
       }
     }
+  });
+});
+
+
+describe('Merged reschedule cutoff', () => {
+  test.each([0, 1, 24, 168])('uses the stored cutoff %i including zero', async hours => {
+    const prisma = { business: { findUnique: jest.fn().mockResolvedValue({ cancellationPolicyId: 'policy-1', cancellationPolicyRescheduleAllowedHours: hours }) } };
+    expect(await resolveRescheduleCutoffHours(prisma as any, 'business-1')).toBe(hours);
+    expect(prisma.business.findUnique).toHaveBeenCalledWith({ where: { id: 'business-1' }, select: { cancellationPolicyId: true, cancellationPolicyRescheduleAllowedHours: true } });
+  });
+  test.each([null, { cancellationPolicyId: null, cancellationPolicyRescheduleAllowedHours: 24 }])('defaults to one hour for missing component: %j', async business => {
+    const prisma = { business: { findUnique: jest.fn().mockResolvedValue(business) } };
+    expect(await resolveRescheduleCutoffHours(prisma as any, 'business-1')).toBe(1);
   });
 });

@@ -9,7 +9,8 @@ describe('Owner mobile finance constraint', () => {
     expect(query.where.OR).toEqual(expect.arrayContaining([
       { payments: { some: {} } }, { paymentTransactions: { some: {} } }, { paymentIntents: { some: {} } },
       { packageEntitlements: { some: {} } }, { refs_VoucherRedemption_bookingId: { some: {} } },
-      { refs_LoyaltyTransaction_bookingId: { some: {} } },
+      { financialLedgerEntries: { some: {} } }, { refs_PromotionRedemption_bookingId: { some: {} } },
+      { refs_PriceAdjustment_bookingId: { some: {} } },
     ]));
     expect(query.select).toEqual({ id: true });
   });

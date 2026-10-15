@@ -1,0 +1,20 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+const crypto=require('node:crypto');
+process.loadEnvFile('.env');
+const url=new URL(process.env.DATABASE_URL);
+if(!['localhost','127.0.0.1','::1','[::1]'].includes(url.hostname))throw new Error('Local database only');
+const out=path.resolve('../report-output/database-simplification');
+const file=path.join(out,'glowbook-before-simplification.dump');
+if(fs.existsSync(file))throw new Error('Existing backup must not be overwritten');
+const env={...process.env,PGHOST:url.hostname,PGPORT:url.port||'5432',PGUSER:decodeURIComponent(url.username),PGPASSWORD:decodeURIComponent(url.password),PGDATABASE:decodeURIComponent(url.pathname.slice(1))};
+const bin='C:/Program Files/PostgreSQL/18/bin/';
+const result=spawnSync(bin+'pg_dump.exe',['--format=custom','--file',file,'--no-owner','--no-privileges'],{env,encoding:'utf8',windowsHide:true});
+if(result.status!==0){console.log('Backup failed');process.exit(1);}
+const check=spawnSync(bin+'pg_restore.exe',['--list',file],{encoding:'utf8',windowsHide:true});
+if(check.status!==0)throw new Error('Backup list verification failed');
+fs.writeFileSync(path.join(out,'backup-toc.txt'),check.stdout);
+const info={file,size:fs.statSync(file).size,sha256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),createdAt:new Date().toISOString(),database:env.PGDATABASE};
+fs.writeFileSync(path.join(out,'backup.json'),JSON.stringify(info,null,2));
+console.log(JSON.stringify(info));

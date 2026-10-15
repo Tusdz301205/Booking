@@ -20,21 +20,29 @@ const validateBody = (body: unknown) => policyPipe.transform(body, {
 });
 
 function setup() {
-  const policy = {
-    id: 'policy-1',
-    businessId: 'business-1',
-    freeCancelHours: 2,
-    rescheduleAllowedHours: 1,
-    notes: null,
-    lateCancelFeePercent: 50,
-    noShowFeePercent: 100,
+  let business = {
+    id: 'business-1', updatedAt: new Date('2025-01-01'),
+    cancellationPolicyId: 'policy-1',
+    cancellationPolicyFreeCancelHours: 2,
+    cancellationPolicyRescheduleAllowedHours: 1,
+    cancellationPolicyNotes: null,
+    cancellationPolicyLateCancelFeePercent: 50,
+    cancellationPolicyNoShowFeePercent: 100,
+    cancellationPolicyUpdatedBy: 'historical-owner',
+    cancellationPolicyCreatedAt: new Date('2025-02-01'),
+    cancellationPolicyUpdatedAt: new Date('2025-03-01'),
   };
   const prisma = {
-    cancellationPolicy: {
-      findUnique: jest.fn().mockResolvedValue(policy),
-      create: jest.fn().mockResolvedValue(policy),
-      upsert: jest.fn().mockImplementation(async ({ update }) => ({ ...policy, ...update })),
+    business: {
+      findUniqueOrThrow: jest.fn().mockImplementation(async () => ({ ...business })),
+      updateMany: jest.fn().mockImplementation(async ({ data }) => {
+        if (business.cancellationPolicyId) return { count: 0 };
+        business = { ...business, ...data };
+        return { count: 1 };
+      }),
+      update: jest.fn().mockImplementation(async ({ data }) => (business = { ...business, ...data })),
     },
+    $transaction: jest.fn().mockImplementation(async (run) => run(prisma)),
     auditLog: { create: jest.fn().mockResolvedValue({}) },
   };
   return { prisma, service: new CancellationPoliciesService(prisma as any) };
@@ -45,8 +53,8 @@ async function expectRejectedWithoutPersistence(body: unknown) {
   const { service, prisma } = setup();
   await expect(service.update('business-1', 'owner-1', body as any))
     .rejects.toBeInstanceOf(BadRequestException);
-  expect(prisma.cancellationPolicy.findUnique).not.toHaveBeenCalled();
-  expect(prisma.cancellationPolicy.upsert).not.toHaveBeenCalled();
+  expect(prisma.business.findUniqueOrThrow).not.toHaveBeenCalled();
+  expect(prisma.business.update).not.toHaveBeenCalled();
   expect(prisma.auditLog.create).not.toHaveBeenCalled();
 }
 
@@ -78,11 +86,10 @@ describe('Cancellation policy validation', () => {
       const body = await validateBody({ [field]: value });
       const { service, prisma } = setup();
       await service.update('business-1', 'owner-1', body);
-      expect(prisma.cancellationPolicy.upsert).toHaveBeenCalledWith({
-        where: { businessId: 'business-1' },
-        create: { businessId: 'business-1', [field]: value },
-        update: { [field]: value },
-      });
+      expect(prisma.business.update).toHaveBeenCalledWith(expect.objectContaining({
+        where: { id: 'business-1' },
+        data: expect.objectContaining({ [field === 'freeCancelHours' ? 'cancellationPolicyFreeCancelHours' : 'cancellationPolicyRescheduleAllowedHours']: value }),
+      }));
     });
   });
 
@@ -117,11 +124,9 @@ describe('Cancellation policy validation', () => {
       const body = await validateBody({ notes });
       const { service, prisma } = setup();
       await service.update('business-1', 'owner-1', body);
-      expect(prisma.cancellationPolicy.upsert).toHaveBeenCalledWith({
-        where: { businessId: 'business-1' },
-        create: { businessId: 'business-1', notes },
-        update: { notes },
-      });
+      expect(prisma.business.update).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ cancellationPolicyNotes: notes }),
+      }));
     },
   );
 
@@ -129,8 +134,8 @@ describe('Cancellation policy validation', () => {
     const { service, prisma } = setup();
     await expect(service.update('business-1', 'owner-1', body as any))
       .rejects.toBeInstanceOf(BadRequestException);
-    expect(prisma.cancellationPolicy.findUnique).not.toHaveBeenCalled();
-    expect(prisma.cancellationPolicy.upsert).not.toHaveBeenCalled();
+    expect(prisma.business.findUniqueOrThrow).not.toHaveBeenCalled();
+    expect(prisma.business.update).not.toHaveBeenCalled();
   });
 
   it('keeps omitted fields unchanged, retains legacy fee data privately, and audits the actor', async () => {
@@ -139,12 +144,12 @@ describe('Cancellation policy validation', () => {
     expect(after).toEqual({
       id: 'policy-1', businessId: 'business-1', freeCancelHours: 4,
       rescheduleAllowedHours: 1, notes: null,
+      updatedBy: 'historical-owner', createdAt: new Date('2025-02-01'), updatedAt: expect.any(Date),
     });
-    expect(prisma.cancellationPolicy.upsert).toHaveBeenCalledWith({
-      where: { businessId: 'business-1' },
-      create: { businessId: 'business-1', freeCancelHours: 4 },
-      update: { freeCancelHours: 4 },
-    });
+    expect(prisma.business.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'business-1' },
+      data: { cancellationPolicyFreeCancelHours: 4, cancellationPolicyUpdatedAt: expect.any(Date), updatedAt: new Date('2025-01-01') },
+    }));
     expect(prisma.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ userId: 'owner-1', entityId: 'policy-1', action: 'POLICY_OVERRIDE' }),
     });
@@ -159,7 +164,63 @@ describe('Cancellation policy validation', () => {
   it('projects the fixed cutoff without rewriting historical policy rows', async () => {
     const { service, prisma } = setup();
     expect(await service.getOrCreate('business-1')).toMatchObject({ freeCancelHours: 4 });
-    expect(prisma.cancellationPolicy.upsert).not.toHaveBeenCalled();
-    expect(prisma.cancellationPolicy.create).not.toHaveBeenCalled();
+    expect(prisma.business.update).not.toHaveBeenCalled();
+    expect(prisma.business.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('Merged policy component', () => {
+  it('preserves nested identity and timestamps on reads without exposing parent scalars', async () => {
+    const { service, prisma } = setup();
+    const result = await service.getOrCreate('business-1');
+    expect(result).toEqual({
+      id: 'policy-1', businessId: 'business-1', freeCancelHours: 4,
+      rescheduleAllowedHours: 1, notes: null, updatedBy: 'historical-owner',
+      createdAt: new Date('2025-02-01'), updatedAt: new Date('2025-03-01'),
+    });
+    expect(prisma.business.updateMany).not.toHaveBeenCalled();
+    expect(result).not.toHaveProperty('cancellationPolicyId');
+  });
+
+  it('initializes an absent component exactly once with its own identity and defaults', async () => {
+    const { service, prisma } = setup();
+    await prisma.business.update({ data: { cancellationPolicyId: null, cancellationPolicyCreatedAt: null, cancellationPolicyUpdatedAt: null } });
+    const first = await service.getOrCreate('business-1');
+    const second = await service.getOrCreate('business-1');
+    expect(first).toEqual(second);
+    expect(first).toMatchObject({ id: expect.any(String), businessId: 'business-1', freeCancelHours: 4, rescheduleAllowedHours: 1, createdAt: expect.any(Date), updatedAt: expect.any(Date) });
+    expect(first.id).not.toBe('business-1');
+    expect(prisma.business.updateMany).toHaveBeenCalledTimes(1);
+    expect(prisma.business.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'business-1', cancellationPolicyId: null } }));
+  });
+
+  it('keeps historical fields in audit data while updating rescheduling independently', async () => {
+    const { service, prisma } = setup();
+    const result = await service.update('business-1', 'owner-1', { rescheduleAllowedHours: 0 });
+    expect(result.rescheduleAllowedHours).toBe(0);
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+      oldData: expect.objectContaining({ id: 'policy-1', freeCancelHours: 2, lateCancelFeePercent: 50, noShowFeePercent: 100, updatedAt: new Date('2025-03-01') }),
+      newData: expect.objectContaining({ id: 'policy-1', rescheduleAllowedHours: 0, lateCancelFeePercent: 50, updatedBy: 'historical-owner' }),
+    }) });
+  });
+});
+
+
+describe('Policy component timestamp edge cases', () => {
+  it('does not advance the component timestamp on an empty patch', async () => {
+    const { service, prisma } = setup();
+    const before = await service.getOrCreate('business-1');
+    expect(await service.update('business-1', 'owner-1', {})).toEqual(before);
+    expect(prisma.business.update).not.toHaveBeenCalled();
+  });
+
+  it('uses legacy create defaults and equal component timestamps on first update', async () => {
+    const { service, prisma } = setup();
+    await prisma.business.update({ data: { cancellationPolicyId: null } });
+    const after = await service.update('business-1', 'owner-1', { notes: 'first policy' });
+    expect(after).toMatchObject({ freeCancelHours: 4, rescheduleAllowedHours: 1, notes: 'first policy', updatedBy: null });
+    expect(after.createdAt).toEqual(after.updatedAt);
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ oldData: null, newData: expect.objectContaining({ freeCancelHours: 2, lateCancelFeePercent: 0, noShowFeePercent: 0 }) }) });
   });
 });

@@ -90,7 +90,7 @@ function fixture() {
     },
     branchServiceOffering: { findFirst: jest.fn().mockResolvedValue({ id: 'service', price: 100, durationMinutes: 60,
       businessServiceId: 'business-service', businessService: { canonicalServiceId: 'canonical' } }) },
-    cancellationPolicy: { findUnique: jest.fn().mockResolvedValue(null) },
+    business: { findUnique: jest.fn().mockResolvedValue({ cancellationPolicyId: null, cancellationPolicyRescheduleAllowedHours: 1 }) },
     staffProfile: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn().mockResolvedValue({ id: 'staff' }) },
     userRole: { findMany: jest.fn().mockResolvedValue([]) },
     bookingServiceAdjustment: { count: jest.fn().mockResolvedValue(0), create: write(() => ({ id: 'adjustment' })) },

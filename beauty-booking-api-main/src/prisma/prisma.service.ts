@@ -15,7 +15,29 @@ export class PrismaService
     extends PrismaClient
     implements OnModuleInit, OnModuleDestroy {
     constructor() {
-        super({ adapter });
+        super({ adapter, omit: {
+            // These were previously stored in an unselected child relation.
+            // Keep merged guest details out of default booking/API queries.
+            booking: {
+                guestContactId: true,
+                guestContactFullName: true,
+                guestContactPhone: true,
+                guestContactEmail: true,
+                guestContactCreatedAt: true,
+            },
+            customerProfile: {
+                marketingId: true, marketingEmail: true, marketingSms: true,
+                marketingPush: true, marketingPersonalizedPromotions: true,
+                marketingCreatedAt: true, marketingUpdatedAt: true,
+            },
+            business: {
+                cancellationPolicyId: true, cancellationPolicyFreeCancelHours: true,
+                cancellationPolicyLateCancelFeePercent: true, cancellationPolicyNoShowFeePercent: true,
+                cancellationPolicyRescheduleAllowedHours: true, cancellationPolicyNotes: true,
+                cancellationPolicyUpdatedBy: true, cancellationPolicyCreatedAt: true,
+                cancellationPolicyUpdatedAt: true,
+            },
+        } });
     }
 
     async onModuleInit() {
