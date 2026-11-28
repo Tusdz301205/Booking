@@ -1,181 +1,119 @@
 import { API_BASE_URL } from '../config/api';
-import type { ApiAuthResponse } from '../types/api';
+import type { CustomerSession } from '../types/auth';
+import { customerCan, customerSession, CustomerSessionError, renewedCustomerSession } from '../utils/customerSession';
+import { ApiError, SessionChangedError, responseError, retryAfter } from '../utils/requestError';
+import { withRequestDeadline } from '../utils/requestDeadline';
+export { ApiError, SessionChangedError } from '../utils/requestError';
 
-type QueryValue = string | number | boolean | null | undefined;
-
-let accessToken: string | null = null;
-let refreshToken: string | null = null;
-let refreshPromise: Promise<string | null> | null = null;
-let sessionGeneration = 0;
-const tokenListeners = new Set<(token: string | null) => void>();
-
-export const getApiAccessToken = () => accessToken;
-export const getApiSessionGeneration = () => sessionGeneration;
-export function subscribeApiAccessToken(listener: (token: string | null) => void) {
-  tokenListeners.add(listener);
-  return () => { tokenListeners.delete(listener); };
+export type SessionLease = Readonly<{ generation: number; userId: string | null; sessionId: string | null }>;
+type RefreshHandler = (session: CustomerSession, lease: SessionLease) => Promise<CustomerSession>;
+let generation = 0, session: CustomerSession | null = null, refreshHandler: RefreshHandler | null = null;
+let refreshFlight: { generation: number; promise: Promise<void> } | null = null;
+const listeners = new Set<() => void>();
+export const getApiSession = () => session;
+export const getApiSessionGeneration = () => generation;
+export const captureApiSession = (): SessionLease => Object.freeze({ generation, userId: session?.user.id ?? null, sessionId: session?.sessionId ?? null });
+export const isApiSessionCurrent = (lease: SessionLease): boolean => lease.generation === generation && lease.userId === (session?.user.id ?? null) && lease.sessionId === (session?.sessionId ?? null);
+export function assertApiSessionCurrent(lease: SessionLease): void { if (!isApiSessionCurrent(lease)) throw new SessionChangedError(); }
+export function subscribeApiSession(listener: () => void): () => void { listeners.add(listener); return () => { listeners.delete(listener); }; }
+function notify(): void { for (const listener of listeners) listener(); }
+export function replaceApiSession(value: unknown, expected?: SessionLease): CustomerSession {
+  if (expected) assertApiSessionCurrent(expected);
+  const next = customerSession(value); generation += 1; refreshFlight = null; session = next; notify(); return next;
 }
-function publishToken() {
-  for (const listener of tokenListeners) listener(accessToken);
+export function clearApiSession(expected?: SessionLease): boolean {
+  if (expected && !isApiSessionCurrent(expected)) return false;
+  generation += 1; refreshFlight = null; session = null; notify(); return true;
 }
-let unauthorizedHandler: (() => void) | null = null;
-let sessionRefreshHandler: ((session: ApiAuthResponse) => void) | null = null;
-
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly payload?: unknown,
-  ) {
-    super(message);
-    this.name = 'ApiError';
-  }
+export function setApiRefreshHandler(handler: RefreshHandler): () => void {
+  refreshHandler = handler; return () => { if (refreshHandler === handler) refreshHandler = null; };
 }
-
-export function setApiAccessToken(token: string | null) {
-  // External session replacement/logout fences any in-flight refresh.
-  sessionGeneration += 1;
-  refreshPromise = null;
-  accessToken = token;
-  publishToken();
-}
-
-export function setApiRefreshToken(token: string | null) {
-  refreshToken = token;
-}
-
-export function setApiUnauthorizedHandler(handler: (() => void) | null) {
-  unauthorizedHandler = handler;
-}
-
-export function setApiSessionRefreshHandler(handler: ((session: ApiAuthResponse) => void) | null) {
-  sessionRefreshHandler = handler;
-}
-
-export function withQuery(path: string, query: object): string {
-  const params = Object.entries(query as Record<string, QueryValue>)
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
-    .join('&');
-  return params ? `${path}?${params}` : path;
-}
-
-function errorMessage(payload: unknown, fallback: string): string {
-  if (!payload || typeof payload !== 'object') return fallback;
-  const message = (payload as { message?: unknown }).message;
-  if (Array.isArray(message)) return message.join('\n');
-  return typeof message === 'string' ? message : fallback;
-}
-
-async function parseResponse(response: Response): Promise<unknown> {
-  let text: string;
-  try { text = await response.text(); }
-  catch (error) { throw new ApiError('Kết nối bị gián đoạn khi nhận phản hồi.', 0, error); }
-  if (!text) return undefined;
+function target(path: string): string {
   try {
-    return JSON.parse(text);
-  } catch {
-    return text;
-  }
+    // React Native's URL implementation does not normalize dot segments.
+    for (const part of path.split('?')[0].split('/')) {
+      const decoded = decodeURIComponent(part);
+      if (decoded === '.' || decoded === '..' || /[\\/]/.test(decoded)) throw new Error();
+    }
+    const base = new URL(API_BASE_URL), url = new URL(API_BASE_URL + path);
+    if (!/^https?:$/.test(base.protocol) || base.username || base.password || base.search || base.hash || !path.startsWith('/') || path.startsWith('//') || /[\\#\s]/.test(path) || url.origin !== base.origin || !url.pathname.startsWith(base.pathname.replace(/\/$/, '') + '/')) throw new Error();
+    return url.href;
+  } catch { throw new ApiError('Địa chỉ yêu cầu không hợp lệ.', 400); }
 }
-
-export async function refreshAccessToken(): Promise<string | null> {
-  if (refreshPromise) return refreshPromise;
-  if (!refreshToken) {
-    setApiAccessToken(null);
-    unauthorizedHandler?.();
-    return null;
-  }
-  const generation = sessionGeneration;
-  const capturedRefreshToken = refreshToken;
-  const pending = (async () => {
+async function send<T>(path: string, init: RequestInit, proof?: { accessToken: string | null; lease: SessionLease; responseType?: 'json' | 'blob' }): Promise<T> {
+  const current = () => { if (proof) assertApiSessionCurrent(proof.lease); };
+  current(); const url = target(path), headers = new Headers(init.headers);
+  headers.delete('Authorization'); headers.delete('Cookie'); headers.delete('Proxy-Authorization');
+  if (proof?.accessToken) headers.set('Authorization', `Bearer ${proof.accessToken}`);
+  if (init.body && !headers.has('Content-Type') && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
+  // Resources supplying a signal own their cancellation/deadline. Preserve
+  // that exact signal; standalone calls receive a bounded default lifetime.
+  const execute = async (signal?: AbortSignal | null): Promise<T> => {
     let response: Response;
+    try { response = await fetch(url, { ...init, signal, credentials: 'omit', headers }); }
+    catch { current(); throw new ApiError('Không kết nối được. Hãy kiểm tra mạng rồi thử lại.', 0); }
+    current();
+    if (response.ok && proof?.responseType === 'blob') { const blob = await response.blob(); current(); return blob as T; }
+    let raw: string;
+    try { raw = await response.text(); }
+    catch { current(); throw new ApiError('Kết nối bị gián đoạn khi nhận phản hồi.', 0); }
+    current(); let payload: unknown;
+    try { payload = raw ? JSON.parse(raw) : undefined; }
+    catch { if (response.ok) throw new ApiError('Chưa đọc được phản hồi. Vui lòng thử lại.', 502); }
+    if (!response.ok) throw responseError(response.status, payload, retryAfter(response.headers.get('Retry-After')));
+    return payload as T;
+  };
+  if (init.signal) return execute(init.signal);
+  try { return await withRequestDeadline(execute); }
+  catch (error) { current(); throw error; }
+}
+// Anonymous catalog reads intentionally do not acquire a private session lease.
+export const publicRequest = <T>(path: string, init: RequestInit = {}): Promise<T> => send<T>(path, init);
+export const credentialRequest = <T>(path: string, init: RequestInit, lease: SessionLease): Promise<T> => send<T>(path, init, { accessToken: null, lease });
+// Used for login/refresh context proof before its candidate session is published.
+export const sessionProofRequest = <T>(path: string, init: RequestInit, accessToken: string, lease: SessionLease): Promise<T> => send<T>(path, init, { accessToken, lease });
+async function refresh(lease: SessionLease): Promise<void> {
+  assertApiSessionCurrent(lease);
+  if (refreshFlight?.generation === generation) return refreshFlight.promise;
+  if (!session || !refreshHandler) { clearApiSession(lease); throw new ApiError('Vui lòng đăng nhập lại để tiếp tục.', 401); }
+  const previous = session, handler = refreshHandler;
+  const promise = (async () => {
     try {
-      response = await fetch(`${API_BASE_URL}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          refreshToken: capturedRefreshToken,
-          refreshTokenTransport: 'BODY',
-        }),
-      });
+      const next = await handler(previous, lease); assertApiSessionCurrent(lease);
+      session = renewedCustomerSession(next, next, previous); notify();
     } catch (error) {
-      throw new ApiError('Chưa kết nối được để tiếp tục. Vui lòng thử lại.', 0, error);
+      assertApiSessionCurrent(lease);
+      if (error instanceof CustomerSessionError || error instanceof ApiError && [401, 403].includes(error.status)) clearApiSession(lease);
+      throw error;
     }
-    const payload = await parseResponse(response) as ApiAuthResponse | undefined;
-    if (generation !== sessionGeneration) return null;
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        setApiRefreshToken(null);
-        setApiAccessToken(null);
-        unauthorizedHandler?.();
-        return null;
-      }
-      throw new ApiError('Chưa thể tiếp tục. Vui lòng thử lại.', response.status, payload);
-    }
-    if (!payload?.accessToken || !payload.user) {
-      throw new ApiError('Chưa xác minh được phiên đăng nhập. Vui lòng thử lại.', 502, payload);
-    }
-    // Rotation keeps the session generation; callers in this session may retry.
-    accessToken = payload.accessToken;
-    refreshToken = payload.refreshToken ?? capturedRefreshToken;
-    sessionRefreshHandler?.(payload);
-    publishToken();
-    return accessToken;
-  });
-  refreshPromise = pending();
-  const flight = refreshPromise;
-  try { return await flight; }
-  finally { if (refreshPromise === flight) refreshPromise = null; }
+  })();
+  const flight = { generation, promise }; refreshFlight = flight;
+  try { await promise; } finally { if (refreshFlight === flight) refreshFlight = null; }
 }
-
-export async function apiRequest<T>(
-  path: string,
-  init: RequestInit = {},
-  retryOnUnauthorized = true,
-): Promise<T> {
-  if (!API_BASE_URL) throw new ApiError('Ứng dụng chưa thể kết nối. Vui lòng liên hệ hỗ trợ.', 0);
-  const generation = sessionGeneration;
-  const sentToken = accessToken;
-  const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  if ((init.method ?? 'GET').toUpperCase() === 'POST' && !headers.has('Idempotency-Key')) {
-    headers.set('Idempotency-Key', createIdempotencyKey('mobile'));
+export async function apiRequest<T>(path: string, init: RequestInit = {}, capability = 'account.self', responseType: 'json' | 'blob' = 'json'): Promise<T> {
+  const request = { ...init, headers: new Headers(init.headers) };
+  const lease = captureApiSession();
+  const current = () => { assertApiSessionCurrent(lease); if (request.signal?.aborted) throw new ApiError('Yêu cầu đã dừng.', 0); };
+  const permitted = () => { current(); if (!session || !customerCan(session, capability)) throw new ApiError('Vui lòng đăng nhập bằng tài khoản khách hàng.', 403); };
+  permitted(); const initialSession = session!, initialToken = initialSession.accessToken;
+  try { const result = await send<T>(path, request, { accessToken: initialToken, lease, responseType }); current(); return result; }
+  catch (error) {
+    current();
+    if (!(error instanceof ApiError) || error.status !== 401 || path.startsWith('/auth/') || request.body != null && typeof request.body !== 'string') throw error;
+    // A refresh can sign the same JWT within one second; compare publications.
+    try { if (session === initialSession) await refresh(lease); }
+    catch (refreshError) { current(); throw refreshError; }
+    permitted();
+    const retrySession = session!;
+    try { const result = await send<T>(path, request, { accessToken: retrySession.accessToken, lease, responseType }); current(); return result; }
+    catch (retryError) {
+      current();
+      if (retryError instanceof ApiError && retryError.status === 401 && session === retrySession) clearApiSession(lease);
+      throw retryError;
+    }
   }
-  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...init,
-      credentials: 'include',
-      headers,
-    });
-  } catch (error) {
-    throw new ApiError(
-      'Không kết nối được. Hãy kiểm tra mạng rồi thử lại.',
-      0,
-      error,
-    );
-  }
-
-  if (generation !== sessionGeneration) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401);
-  if (response.status === 401 && retryOnUnauthorized && !path.startsWith('/auth/')) {
-    const token = sentToken !== accessToken && accessToken ? accessToken : await refreshAccessToken();
-    if (generation !== sessionGeneration) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401);
-    // Reuse the original generated idempotency key as well as explicit keys/body.
-    if (token) return apiRequest<T>(path, { ...init, headers }, false);
-  }
-
-  const payload = await parseResponse(response);
-  if (generation !== sessionGeneration) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401);
-  if (!response.ok) {
-    throw new ApiError(errorMessage(payload, `Yêu cầu chưa được xử lý (mã ${response.status}). Vui lòng thử lại.`), response.status, payload);
-  }
-  return payload as T;
 }
-
-export function createIdempotencyKey(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+export function withQuery(path: string, query: Record<string, string | number | boolean | null | undefined>): string {
+  const params = new URLSearchParams(); for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
+  return params.size ? path + '?' + params.toString() : path;
 }

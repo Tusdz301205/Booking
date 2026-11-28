@@ -1,0 +1,13 @@
+/* Brand mark + wordmark, shared by public, auth, customer and workspace shells. */
+.bb-brand { min-width: 0; display: inline-flex; align-items: center; gap: .65rem; color: inherit; }
+.bb-brand-mark { flex: none; display: block; object-fit: contain; filter: drop-shadow(0 4px 10px rgb(238 94 116 / .18)); }
+.bb-brand__text { min-width: 0; display: grid; gap: .12rem; line-height: 1.1; }
+.bb-brand-wordmark { display: block; width: clamp(6.9rem, 10vw, 8.2rem); line-height: 0; }
+.bb-brand-wordmark img { display: block; width: 100%; height: auto; object-fit: contain; }
+.bb-brand__text small { overflow: hidden; padding-top: .12em; color: var(--color-muted); font-size: .62rem; font-weight: 700; line-height: 1.5; letter-spacing: .14em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.bb-brand--on-dark .bb-brand__text small { color: var(--color-on-dark-muted); }
+
+@media (max-width: 420px) {
+  .bb-brand { gap: .5rem; }
+  .bb-brand-wordmark { width: 6.5rem; }
+}

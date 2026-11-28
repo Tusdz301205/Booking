@@ -1,68 +1,67 @@
-import React, { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-
-import { AccountStackParamList } from '../navigation/AccountStack';
-import { RootTabParamList } from '../navigation/RootTabs';
+import React, { useEffect, useRef } from 'react';
+import { AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import type { NavigationProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { AccountStackParamList, SearchTabParamList } from '../navigation/customerTypes';
+import type { AuthStackParamList } from '../navigation/authTypes';
 import { colors, layout, radius, space, type } from '../theme';
-import { useFavorites } from '../context/FavoritesContext';
-import { formatCurrency } from '../data/catalogModels';
-import { EmptyState, IconButton, LoadingState, Notice, ScreenHeader, StatusPill } from '../ui';
+import { useSavedServices } from '../hooks/useSavedServices';
+import { useAuth } from '../context/AuthContext';
+import { captureApiSession, getApiSession, isApiSessionCurrent } from '../api/client';
+import { customerCan } from '../utils/customerSession';
+import { formatCatalogPrice } from '../utils/catalogPrice';
+import { detailErrorMessage } from '../components/DetailPageStatus';
+import { AppButton, EmptyState, IconButton, LoadingState, Notice, ScreenHeader, StatusPill } from '../ui';
 
-type Props = CompositeScreenProps<
-  NativeStackScreenProps<AccountStackParamList, 'Favorites'>,
-  BottomTabScreenProps<RootTabParamList>
->;
-
-/** Saved items are services (branch service offerings), not salons or combos. */
+type Props = NativeStackScreenProps<AccountStackParamList, 'Favorites'>;
+/** Saved items are Services, never salons or combos. */
 export default function FavoritesScreen({ navigation }: Props) {
-  const { savedItems, toggleFavorite, isLoading, error, reload } = useFavorites();
-
-  useFocusEffect(useCallback(() => {
-    void reload();
-  }, [reload]));
-
-  return (
-    <View style={styles.screen}>
-      <ScreenHeader title="Dịch vụ đã lưu" onBack={() => navigation.goBack()} />
-      {isLoading && savedItems.length === 0 ? <LoadingState message="Đang tải dịch vụ đã lưu…" /> : error && savedItems.length === 0 ? (
-        <EmptyState icon="cloud-offline-outline" title="Không tải được dịch vụ đã lưu" message={error} actionLabel="Thử lại" onAction={() => void reload()} />
-      ) : (
-        <FlatList
-          data={savedItems}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.content}
-          ListHeaderComponent={error ? <Notice tone="warning" message={`Danh sách có thể chưa mới nhất: ${error}`} style={styles.notice} /> : null}
-          ListEmptyComponent={<EmptyState icon="heart-outline" title="Chưa có dịch vụ đã lưu" message="Chạm biểu tượng trái tim ở một dịch vụ để lưu lại." actionLabel="Tìm dịch vụ" onAction={() => navigation.navigate('TimKiem')} />}
+  const auth = useAuth(), focused = useIsFocused(), enabled = auth.phase === 'AUTHENTICATED' && auth.isLoggedIn;
+  const flow = useSavedServices(enabled, focused), error = flow.error ?? flow.moreError;
+  const lifetime = useRef({ active: true, focused, epoch: 0 }); lifetime.current.focused = focused; const epoch = lifetime.current.epoch;
+  useEffect(() => { lifetime.current.active = true; const subscription = AppState.isAvailable === false ? undefined : AppState.addEventListener('change', () => { lifetime.current.epoch++; });
+    return () => { lifetime.current.active = false; subscription?.remove(); };
+  }, []);
+  const login = () => { if (flow.currentView()) navigation.getParent<NativeStackNavigationProp<AuthStackParamList>>()?.navigate('Login', { returnTo: 'previous' }); };
+  const recoverLogin = async () => { if (!flow.currentView()) return;
+    try { const pending = auth.logout(), signedOut = captureApiSession(); await pending;
+      if (lifetime.current.active && lifetime.current.focused && lifetime.current.epoch === epoch && AppState.currentState === 'active' && isApiSessionCurrent(signedOut) && getApiSession() === null)
+        navigation.getParent<NativeStackNavigationProp<AuthStackParamList>>()?.navigate('Login', { returnTo: 'previous' });
+    } catch { /* AuthContext exposes recovery. */ }
+  };
+  const grantExpired = enabled && !customerCan(getApiSession(), 'customer.saved');
+  return <View style={styles.screen}>
+    <ScreenHeader title="Dịch vụ đã lưu" onBack={() => { if (flow.currentView()) navigation.goBack(); }} />
+    {!focused || AppState.currentState !== 'active' ? null : !enabled || flow.phase === 'SUSPENDED' ? auth.phase === 'GUEST' ?
+      <EmptyState icon="person-circle-outline" title="Đăng nhập để xem dịch vụ đã lưu" actionLabel="Đăng nhập" onAction={login} /> : grantExpired ?
+        <Notice tone="warning" title="Phiên khách hàng cần xác minh lại" message="Quyền xem dịch vụ đã lưu đã hết hạn." actionLabel="Đăng nhập lại" onAction={recoverLogin} /> :
+        <Notice tone={auth.phase === 'RECOVERY' ? 'warning' : 'info'} title="Chưa thể xem dịch vụ đã lưu" message={auth.error || 'Đang xác minh phiên đăng nhập.'} actionLabel={auth.canRetry ? 'Thử lại phiên' : undefined}
+          onAction={() => { if (flow.currentView()) void auth.retryRestore().catch(() => {}); }} /> :
+      flow.busy && flow.items.length === 0 ? <LoadingState message="Đang tải dịch vụ đã lưu…" /> : error ?
+        <EmptyState icon="cloud-offline-outline" title="Không tải được dịch vụ đã lưu" message={detailErrorMessage(error)} actionLabel="Thử lại" onAction={flow.reload} /> :
+        <FlatList data={flow.items} keyExtractor={item => item.id} contentContainerStyle={styles.content} refreshing={flow.phase === 'LOADING'} onRefresh={flow.reload}
+          ListHeaderComponent={flow.warning ? <Notice tone="warning" message={flow.warning} style={styles.notice} actionLabel="Tải lại" onAction={flow.reload} /> : null}
+          ListEmptyComponent={<EmptyState icon="heart-outline" title="Chưa có dịch vụ đã lưu" message="Chạm biểu tượng trái tim ở một dịch vụ để lưu lại." actionLabel="Tìm dịch vụ"
+            onAction={() => { if (flow.currentView()) navigation.getParent<NavigationProp<SearchTabParamList>>()?.navigate('TimKiem'); }} />}
           renderItem={({ item }) => {
-            const name = item.offering?.name || 'Dịch vụ không còn hiển thị';
-            return (
-              <View style={styles.card}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${name}${item.offering ? `, ${item.offering.branch.name}` : ''}. ${item.available ? 'Xem cơ sở' : 'Tạm không khả dụng'}`}
-                  disabled={!item.offering}
-                  onPress={() => item.offering && navigation.navigate('DiaDiem', { screen: 'VenueDetail', params: { venueId: item.offering.branchId, serviceId: item.offering.id } })}
-                  style={({ pressed }) => [styles.cardMain, pressed && { backgroundColor: colors.surfacePressed }]}
-                >
-                  <Text style={styles.name}>{name}</Text>
-                  <Text style={styles.meta}>{item.offering?.branch.name || 'Cơ sở đã cập nhật'}</Text>
-                  <View style={styles.footer}>
-                    <Text style={styles.price}>{item.offering ? formatCurrency(Number(item.offering.price)) : 'Chưa có giá'}</Text>
-                    <StatusPill label={item.available ? 'Đang nhận lịch' : 'Tạm không khả dụng'} tone={item.available ? 'success' : 'neutral'} icon={item.available ? 'checkmark-circle-outline' : 'pause-circle-outline'} />
-                  </View>
-                </Pressable>
-                <IconButton icon="heart" label={`Bỏ lưu ${name}`} color={colors.primary} onPress={() => void toggleFavorite(item.branchServiceOfferingId)} style={styles.remove} />
-              </View>
-            );
+            const entry = flow.entryFor(item), available = flow.canOpen(item), unavailable = entry?.phase === 'UNAVAILABLE', name = unavailable ? 'Dịch vụ không còn hiển thị' : item.service.name;
+            const pending = flow.busy || !entry || entry.phase === 'LOADING' || entry.phase === 'MUTATING' || entry.phase === 'UNCERTAIN' || entry.isRefreshing;
+            return <View style={styles.card}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${name}${unavailable ? '' : `, ${item.branch.name}`}. ${available ? 'Xem cơ sở' : 'Tạm không khả dụng'}`}
+                disabled={!available} onPress={() => { if (flow.canOpen(item)) navigation.getParent<NavigationProp<SearchTabParamList>>()?.navigate('DiaDiem', { screen: 'VenueDetail', params: { venueId: item.service.branchId, serviceId: item.serviceId } }); }}
+                style={({ pressed }) => [styles.cardMain, pressed && { backgroundColor: colors.surfacePressed }]}>
+                <Text style={styles.name}>{name}</Text><Text style={styles.meta}>{unavailable ? 'Cơ sở đã cập nhật' : item.branch.name}</Text>
+                <View style={styles.footer}><Text style={styles.price}>{unavailable ? 'Chưa có giá' : formatCatalogPrice(item.service.price)}</Text>
+                  <StatusPill label={available ? 'Đang nhận lịch' : pending ? 'Đang kiểm tra…' : 'Tạm không khả dụng'} tone={available ? 'success' : 'neutral'} icon={available ? 'checkmark-circle-outline' : 'pause-circle-outline'} />
+                </View>
+              </Pressable>
+              <IconButton icon={entry?.phase === 'ERROR' ? 'refresh-outline' : 'heart'} label={entry?.phase === 'ERROR' ? `Thử lại trạng thái lưu ${name}` : `Bỏ lưu ${name}`} color={colors.primary} disabled={pending}
+                onPress={() => { void flow.remove(item); }} style={styles.remove} />
+            </View>;
           }}
-        />
-      )}
-    </View>
-  );
+          ListFooterComponent={flow.hasMore ? <AppButton variant="ghost" label={flow.busy ? 'Đang tải…' : 'Xem thêm'} disabled={flow.busy} loading={flow.busy} onPress={flow.loadMore} /> : null} />}
+  </View>;
 }
 
 const styles = StyleSheet.create({

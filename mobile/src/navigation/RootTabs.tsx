@@ -1,29 +1,25 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { NavigatorScreenParams } from '@react-navigation/native';
-import HomeStack, { HomeStackParamList } from './HomeStack';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { AccountStackParamList, SearchTabParamList } from './customerTypes';
+import HomeStack from './HomeStack';
+import HoatDongStack from './HoatDongStack';
+import AccountStack from './AccountStack';
+import ChatStack from './ChatStack';
 import SearchScreen from '../screens/SearchScreen';
-import AccountStack, { AccountStackParamList } from './AccountStack';
-import HoatDongStack, { HoatDongStackParamList } from './HoatDongStack';
 import CustomTabBar from './CustomTabBar';
 import CustomerProviders from '../context/CustomerProviders';
 
-export type RootTabParamList = {
-  DiaDiem: NavigatorScreenParams<HomeStackParamList> | undefined;
-  TimKiem: { initialQuery?: string; canonicalServiceId?: string } | undefined;
-  LichHen: NavigatorScreenParams<HoatDongStackParamList> | undefined;
+export type RootTabParamList = SearchTabParamList & {
   TaiKhoan: NavigatorScreenParams<AccountStackParamList> | undefined;
 };
-
 const Tab = createBottomTabNavigator<RootTabParamList>();
-
 export default function RootTabs() {
-  return (
-    <CustomerProviders><Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <CustomTabBar {...props} />}>
-      <Tab.Screen name="DiaDiem" component={HomeStack} />
-      <Tab.Screen name="TimKiem" component={SearchScreen} />
-      <Tab.Screen name="LichHen" component={HoatDongStack} />
-      <Tab.Screen name="TaiKhoan" component={AccountStack} />
-    </Tab.Navigator></CustomerProviders>
-  );
+  return <CustomerProviders><Tab.Navigator screenOptions={{ headerShown: false }} tabBar={props => <CustomTabBar {...props} />}>
+    <Tab.Screen name="DiaDiem" component={HomeStack} />
+    <Tab.Screen name="TimKiem" component={SearchScreen} />
+    <Tab.Screen name="LichHen" component={HoatDongStack} />
+    <Tab.Screen name="TinNhan" component={ChatStack} />
+    <Tab.Screen name="TaiKhoan" component={AccountStack} />
+  </Tab.Navigator></CustomerProviders>;
 }

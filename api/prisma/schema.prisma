@@ -1,0 +1,1916 @@
+// P01 initial schema. SQL invariants are enforced by versioned initial-validation migrations.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleCode {
+  CUSTOMER
+  BUSINESS_OWNER
+  RECEPTIONIST
+  PLATFORM_ADMIN
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum ApprovalStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum LegalEntityType {
+  ENTERPRISE
+  HOUSEHOLD_BUSINESS
+}
+
+enum BranchRegistrationType {
+  BUSINESS_LOCATION
+  ENTERPRISE_BRANCH
+  EXISTING_REGISTERED_ADDRESS
+}
+
+enum BranchChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ResourceStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum HolidayMode {
+  CLOSED
+  OVERRIDE
+}
+
+enum ConfirmationMode {
+  MANUAL
+  AUTO
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  REJECTED
+  EXPIRED
+}
+
+enum ChangeRequestType {
+  RESCHEDULE
+  CANCEL
+}
+
+enum ChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum ViolationType {
+  NO_SHOW
+  LATE_CANCELLATION
+}
+
+enum RecurrenceFrequency {
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+}
+
+enum RecurringStaffMode {
+  SAME_STAFF
+  ANY_AVAILABLE
+}
+
+enum RecurringPlanStatus {
+  CREATING
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum MediaPurpose {
+  REVIEW_PHOTO
+  PROMOTIONAL
+  RESULT
+  LEGAL_DOCUMENT
+  CONSENT_PROOF
+  AVATAR
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum ImageType {
+  PROMOTIONAL
+  RESULT
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  FAILED
+}
+
+enum DocumentStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum DiscountType {
+  FIXED
+  PERCENT
+}
+
+enum PromotionTargetMode {
+  ALL
+  SELECTED
+}
+
+model User {
+  pushDevices PushDevice[]
+  requestedWithdrawals BusinessWithdrawal[] @relation("WithdrawalRequester")
+  reviewedWithdrawals BusinessWithdrawal[] @relation("WithdrawalReviewer")
+  withdrawalEvents WithdrawalEvent[]
+  walletTransfers WalletTransfer[]
+  chatMessages                           ChatMessage[]
+  chatAttachments                        ChatAttachment[]
+  id                                     String                     @id @default(uuid()) @db.Uuid
+  email                                  String                     @unique
+  googleSubject                          String?                    @unique @map("google_subject")
+  phone                                  String?                    @unique
+  passwordHash                           String                     @map("password_hash")
+  fullName                               String                     @map("full_name")
+  isActive                               Boolean                    @default(true) @map("is_active")
+  isEmailVerified                        Boolean                    @default(false) @map("is_email_verified")
+  isPhoneVerified                        Boolean                    @default(false) @map("is_phone_verified")
+  dateOfBirth                            DateTime?                  @map("date_of_birth") @db.Date
+  address                                String?
+  deletedAt                              DateTime?                  @map("deleted_at") @db.Timestamptz(3)
+  createdAt                              DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                              DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  account_token_user                     AccountToken[]             @relation("AccountToken_user")
+  passwordResetCodes                     PasswordResetCode[]
+  user_session_user                      UserSession[]              @relation("UserSession_user")
+  user_role_user                         UserRole[]                 @relation("UserRole_user")
+  user_role_grantedBy                    UserRole[]                 @relation("UserRole_grantedBy")
+  customer_profile_user                  CustomerProfile?           @relation("CustomerProfile_user")
+  business_owner_profile_user            BusinessOwnerProfile?      @relation("BusinessOwnerProfile_user")
+  business_reviewedBy                    Business[]                 @relation("Business_reviewedBy")
+  branch_reviewedBy                      Branch[]                   @relation("Branch_reviewedBy")
+  staff_time_off_recordedBy              StaffTimeOff[]             @relation("StaffTimeOff_recordedBy")
+  booking_commandActor                   Booking[]                  @relation("Booking_commandActor")
+  booking_status_history_actor           BookingStatusHistory[]     @relation("BookingStatusHistory_actor")
+  appointment_change_request_requestedBy AppointmentChangeRequest[] @relation("AppointmentChangeRequest_requestedBy")
+  appointment_change_request_reviewedBy  AppointmentChangeRequest[] @relation("AppointmentChangeRequest_reviewedBy")
+  booking_violation_event_recordedBy     BookingViolationEvent[]    @relation("BookingViolationEvent_recordedBy")
+  booking_violation_event_voidedBy       BookingViolationEvent[]    @relation("BookingViolationEvent_voidedBy")
+  recurring_booking_plan_commandActor    RecurringBookingPlan[]     @relation("RecurringBookingPlan_commandActor")
+  media_file_uploader                    MediaFile[]                @relation("MediaFile_uploader")
+  avatarMediaId                          String?                    @map("avatar_media_id") @db.Uuid
+  avatarMedia                            MediaFile?                 @relation("User_avatarMedia", fields: [avatarMediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  service_image_consentCapturedBy        ServiceImage[]             @relation("ServiceImage_consentCapturedBy")
+  service_image_publishedBy              ServiceImage[]             @relation("ServiceImage_publishedBy")
+  notification_user                      Notification[]             @relation("Notification_user")
+  notification_outbox_user               NotificationOutbox[]       @relation("NotificationOutbox_user")
+  audit_log_actor                        AuditLog[]                 @relation("AuditLog_actor")
+  business_document_reviewedBy           BusinessDocument[]         @relation("BusinessDocument_reviewedBy")
+  branch_document_reviewedBy             BranchDocument[]           @relation("BranchDocument_reviewedBy")
+  branch_change_requestedBy              BranchChangeRequest[]      @relation("BranchChangeRequest_requestedBy")
+  branch_change_reviewedBy               BranchChangeRequest[]      @relation("BranchChangeRequest_reviewedBy")
+
+  @@index([avatarMediaId])
+  @@map("users")
+}
+
+// Pending registrations cannot reserve a User identity before email ownership is proved.
+model RegistrationChallenge {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String
+  emailHash    String    @map("email_hash")
+  fullName     String    @map("full_name")
+  passwordHash String    @map("password_hash")
+  accountType  String    @map("account_type")
+  codeHash     String    @map("code_hash")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts     Int       @default(0)
+  consumedAt   DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([emailHash, createdAt])
+  @@index([expiresAt])
+  @@map("registration_challenges")
+}
+
+model SecurityBudget {
+  id        String   @id
+  attempts  Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("security_budgets")
+}
+
+model PasswordResetCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  emailHash  String    @map("email_hash")
+  userId     String?   @map("user_id") @db.Uuid
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([emailHash, createdAt])
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_codes")
+}
+
+model AccountToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  type       TokenType
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId     String    @map("user_id") @db.Uuid
+  user       User      @relation("AccountToken_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("account_tokens")
+}
+
+model UserSession {
+  pushDevices PushDevice[]
+  id               String    @id @default(uuid()) @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  rotationVersion  Int       @default(0) @map("rotation_version")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId           String    @map("user_id") @db.Uuid
+  user             User      @relation("UserSession_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model Role {
+  id             String     @id @default(uuid()) @db.Uuid
+  code           RoleCode   @unique
+  name           String
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user_role_role UserRole[] @relation("UserRole_role")
+
+  @@map("roles")
+}
+
+model UserRole {
+  id          String    @id @default(uuid()) @db.Uuid
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId      String    @map("user_id") @db.Uuid
+  user        User      @relation("UserRole_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  roleId      String    @map("role_id") @db.Uuid
+  role        Role      @relation("UserRole_role", fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  businessId  String?   @map("business_id") @db.Uuid
+  business    Business? @relation("UserRole_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId    String?   @map("branch_id") @db.Uuid
+  branch      Branch?   @relation("UserRole_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  grantedById String?   @map("granted_by_id") @db.Uuid
+  grantedBy   User?     @relation("UserRole_grantedBy", fields: [grantedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId, expiresAt])
+  @@index([businessId, branchId, roleId])
+  @@index([userId])
+  @@index([roleId])
+  @@index([businessId])
+  @@index([branchId])
+  @@index([grantedById])
+  @@map("user_roles")
+}
+
+model CustomerProfile {
+  waitlistEntries WaitlistEntry[]
+  wallets Wallet[]
+  chatConversations                ChatConversation[]
+  id                               String                  @id @default(uuid()) @db.Uuid
+  address                          String?
+  note                             String?
+  deletedAt                        DateTime?               @map("deleted_at") @db.Timestamptz(3)
+  createdAt                        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId                           String                  @unique @map("user_id") @db.Uuid
+  user                             User                    @relation("CustomerProfile_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking_customer                 Booking[]               @relation("Booking_customer")
+  booking_violation_event_customer BookingViolationEvent[] @relation("BookingViolationEvent_customer")
+  customer_booking_policy_customer CustomerBookingPolicy[] @relation("CustomerBookingPolicy_customer")
+  recurring_booking_plan_customer  RecurringBookingPlan[]  @relation("RecurringBookingPlan_customer")
+  service_image_consentSubject     ServiceImage[]          @relation("ServiceImage_consentSubject")
+  review_customer                  Review[]                @relation("Review_customer")
+  customer_saved_service_customer  CustomerSavedService[]  @relation("CustomerSavedService_customer")
+
+  @@map("customer_profiles")
+}
+
+model BusinessOwnerProfile {
+  id                String     @id @default(uuid()) @db.Uuid
+  companyName       String?    @map("company_name")
+  taxCode           String?    @map("tax_code")
+  identityReference String?    @map("identity_reference")
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId            String     @unique @map("user_id") @db.Uuid
+  user              User       @relation("BusinessOwnerProfile_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  business_owner    Business[] @relation("Business_owner")
+
+  @@map("business_owner_profiles")
+}
+
+model Province {
+  id                String     @id @default(uuid()) @db.Uuid
+  code              String     @unique
+  name              String
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  district_province District[] @relation("District_province")
+  ward_province     Ward[]     @relation("Ward_province")
+
+  @@map("provinces")
+}
+
+model District {
+  id              String   @id @default(uuid()) @db.Uuid
+  code            String
+  name            String
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  provinceId      String   @map("province_id") @db.Uuid
+  province        Province @relation("District_province", fields: [provinceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branch_district Branch[] @relation("Branch_district")
+
+  @@unique([provinceId, code])
+  @@index([provinceId])
+  @@map("districts")
+}
+
+model Ward {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String
+  name         String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  provinceId   String   @map("province_id") @db.Uuid
+  province     Province @relation("Ward_province", fields: [provinceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branch_ward  Branch[] @relation("Branch_ward")
+
+  @@unique([provinceId, code])
+  @@index([provinceId])
+  @@map("wards")
+}
+
+model Business {
+  provinceCode String? @map("province_code")
+  provinceName String? @map("province_name")
+  wardCode String? @map("ward_code")
+  wardName String? @map("ward_name")
+  addressDetail String? @map("address_detail")
+  withdrawals BusinessWithdrawal[]
+  settlementAccounts BusinessBankAccount[]
+  payables BusinessPayable[]
+  settlements SimSettlement[]
+  paymentConnections PaymentConnection[]
+  id                               String                  @id @default(uuid()) @db.Uuid
+  name                             String
+  serviceFocus                     String?                 @map("service_focus")
+  legalEntityType                  LegalEntityType?        @map("legal_entity_type")
+  legalName                        String?                 @map("legal_name")
+  registrationNumber               String?                 @map("registration_number")
+  registeredAddress                String?                 @map("registered_address")
+  slug                             String                  @unique
+  description                      String?
+  contactEmail                     String?                 @map("contact_email")
+  contactPhone                     String?                 @map("contact_phone")
+  status                           ApprovalStatus          @default(DRAFT)
+  reviewedAt                       DateTime?               @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote                       String?                 @map("review_note")
+  deletedAt                        DateTime?               @map("deleted_at") @db.Timestamptz(3)
+  createdAt                        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                        DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user_role_business               UserRole[]              @relation("UserRole_business")
+  ownerId                          String                  @map("owner_id") @db.Uuid
+  owner                            BusinessOwnerProfile    @relation("Business_owner", fields: [ownerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewedById                     String?                 @map("reviewed_by_id") @db.Uuid
+  reviewedBy                       User?                   @relation("Business_reviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branch_business                  Branch[]                @relation("Branch_business")
+  service_category_business        ServiceCategory[]       @relation("ServiceCategory_business")
+  booking_violation_event_business BookingViolationEvent[] @relation("BookingViolationEvent_business")
+  customer_booking_policy_business CustomerBookingPolicy[] @relation("CustomerBookingPolicy_business")
+  media_file_business              MediaFile[]             @relation("MediaFile_business")
+  logoMediaId                      String?                 @map("logo_media_id") @db.Uuid
+  logoMedia                        MediaFile?              @relation("Business_logoMedia", fields: [logoMediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  business_image_business          BusinessImage[]         @relation("BusinessImage_business")
+  audit_log_business               AuditLog[]              @relation("AuditLog_business")
+  business_document_business       BusinessDocument[]      @relation("BusinessDocument_business")
+  promotion_business               Promotion[]             @relation("Promotion_business")
+
+  @@index([ownerId, status])
+  @@index([status])
+  @@index([ownerId])
+  @@index([reviewedById])
+  @@index([logoMediaId])
+  @@map("businesses")
+}
+
+model Branch {
+  waitlistEntries WaitlistEntry[]
+  provinceCode String? @map("province_code")
+  provinceName String? @map("province_name")
+  wardCode String? @map("ward_code")
+  wardName String? @map("ward_name")
+  addressDetail String? @map("address_detail")
+  chatConversations             ChatConversation[]
+  id                            String                 @id @default(uuid()) @db.Uuid
+  name                          String
+  address                       String
+  contactPhone                  String?                @map("contact_phone")
+  description                   String?
+  registrationType              BranchRegistrationType? @map("registration_type")
+  timezone                      String                 @default("Asia/Ho_Chi_Minh")
+  status                        ApprovalStatus         @default(DRAFT)
+  reviewedAt                    DateTime?              @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote                    String?                @map("review_note")
+  deletedAt                     DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  createdAt                     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user_role_branch              UserRole[]             @relation("UserRole_branch")
+  businessId                    String                 @map("business_id") @db.Uuid
+  business                      Business               @relation("Branch_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  wardId                        String?                @map("ward_id") @db.Uuid
+  ward                          Ward?                  @relation("Branch_ward", fields: [wardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  districtId                    String?                @map("district_id") @db.Uuid
+  district                      District?              @relation("Branch_district", fields: [districtId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewedById                  String?                @map("reviewed_by_id") @db.Uuid
+  reviewedBy                    User?                  @relation("Branch_reviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branch_working_hour_branch    BranchWorkingHour[]    @relation("BranchWorkingHour_branch")
+  branch_holiday_branch         BranchHoliday[]        @relation("BranchHoliday_branch")
+  branch_booking_policy_branch  BranchBookingPolicy?   @relation("BranchBookingPolicy_branch")
+  staff_profile_branch          StaffProfile[]         @relation("StaffProfile_branch")
+  service_branch                Service[]              @relation("Service_branch")
+  combo_branch                  Combo[]                @relation("Combo_branch")
+  booking_branch                Booking[]              @relation("Booking_branch")
+  recurring_booking_plan_branch RecurringBookingPlan[] @relation("RecurringBookingPlan_branch")
+  media_file_branch             MediaFile[]            @relation("MediaFile_branch")
+  branch_image_branch           BranchImage[]          @relation("BranchImage_branch")
+  audit_log_branch              AuditLog[]             @relation("AuditLog_branch")
+  branch_document_branch        BranchDocument[]       @relation("BranchDocument_branch")
+  branch_change_request_branch  BranchChangeRequest[]  @relation("BranchChangeRequest_branch")
+  promotion_branch              Promotion[]            @relation("Promotion_branch")
+
+  @@unique([id, businessId])
+  @@index([businessId, status, deletedAt])
+  @@index([districtId, status])
+  @@index([businessId])
+  @@index([wardId])
+  @@index([districtId])
+  @@index([reviewedById])
+  @@map("branches")
+}
+
+// A proposed revision is independent from the live approved Branch.
+// SQL migration enforces a single PENDING request per branch.
+model BranchChangeRequest {
+  id               String             @id @default(uuid()) @db.Uuid
+  branchId         String             @map("branch_id") @db.Uuid
+  branch           Branch             @relation("BranchChangeRequest_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId          String             @map("media_id") @db.Uuid
+  media            MediaFile          @relation("BranchChangeRequest_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  previousMediaId  String?            @map("previous_media_id") @db.Uuid
+  previousMedia    MediaFile?         @relation("BranchChangeRequest_previousMedia", fields: [previousMediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestedById    String             @map("requested_by_id") @db.Uuid
+  requestedBy      User               @relation("BranchChangeRequest_requestedBy", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewedById     String?            @map("reviewed_by_id") @db.Uuid
+  reviewedBy       User?              @relation("BranchChangeRequest_reviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status           BranchChangeStatus @default(PENDING)
+  version          Int                @default(0)
+  baseSnapshot     Json               @map("base_snapshot")
+  proposedSnapshot Json               @map("proposed_snapshot")
+  reason           String?
+  submittedAt      DateTime           @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  reviewedAt       DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote       String?            @map("review_note")
+  appliedAt        DateTime?          @map("applied_at") @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([branchId, status, submittedAt])
+  @@index([status, submittedAt, id])
+  @@index([mediaId])
+  @@index([previousMediaId])
+  @@index([requestedById])
+  @@index([reviewedById])
+  @@map("branch_change_requests")
+}
+
+model BranchWorkingHour {
+  id          String   @id @default(uuid()) @db.Uuid
+  dayOfWeek   Int      @map("day_of_week")
+  openMinute  Int?     @map("open_minute")
+  closeMinute Int?     @map("close_minute")
+  isOff       Boolean  @default(false) @map("is_off")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId    String   @map("branch_id") @db.Uuid
+  branch      Branch   @relation("BranchWorkingHour_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([branchId, dayOfWeek])
+  @@index([branchId])
+  @@map("branch_working_hours")
+}
+
+model BranchHoliday {
+  id          String      @id @default(uuid()) @db.Uuid
+  date        DateTime    @db.Date
+  mode        HolidayMode
+  openMinute  Int?        @map("open_minute")
+  closeMinute Int?        @map("close_minute")
+  reason      String?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId    String      @map("branch_id") @db.Uuid
+  branch      Branch      @relation("BranchHoliday_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([branchId, date])
+  @@index([branchId])
+  @@map("branch_holidays")
+}
+
+model BranchBookingPolicy {
+  id                   String           @id @default(uuid()) @db.Uuid
+  leadTimeMinutes      Int              @default(60) @map("lead_time_minutes")
+  bookingHorizonDays   Int              @default(90) @map("booking_horizon_days")
+  pendingHoldMinutes   Int              @default(15) @map("pending_hold_minutes")
+  cancellationHours    Int              @default(2) @map("cancellation_hours")
+  rescheduleHours      Int              @default(1) @map("reschedule_hours")
+  earlyCheckInMinutes  Int              @default(30) @map("early_check_in_minutes")
+  noShowGraceMinutes   Int              @default(15) @map("no_show_grace_minutes")
+  defaultBufferMinutes Int              @default(0) @map("default_buffer_minutes")
+  confirmationMode     ConfirmationMode @default(MANUAL) @map("confirmation_mode")
+  maxFutureBookings    Int              @default(12) @map("max_future_bookings")
+  maxPendingBookings   Int              @default(3) @map("max_pending_bookings")
+  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId             String           @unique @map("branch_id") @db.Uuid
+  branch               Branch           @relation("BranchBookingPolicy_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("branch_booking_policies")
+}
+
+model StaffProfile {
+  id                                       String                     @id @default(uuid()) @db.Uuid
+  name                                     String
+  bio                                      String?
+  isBookable                               Boolean                    @default(false) @map("is_bookable")
+  publicVisible                            Boolean                    @default(true) @map("public_visible")
+  status                                   ResourceStatus             @default(ACTIVE)
+  deletedAt                                DateTime?                  @map("deleted_at") @db.Timestamptz(3)
+  createdAt                                DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                                DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId                                 String                     @map("branch_id") @db.Uuid
+  branch                                   Branch                     @relation("StaffProfile_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  staff_working_hour_staff                 StaffWorkingHour[]         @relation("StaffWorkingHour_staff")
+  staff_time_off_staff                     StaffTimeOff[]             @relation("StaffTimeOff_staff")
+  staff_service_staff                      StaffService[]             @relation("StaffService_staff")
+  booking_service_staff                    BookingService[]           @relation("BookingService_staff")
+  appointment_change_request_proposedStaff AppointmentChangeRequest[] @relation("AppointmentChangeRequest_proposedStaff")
+  recurring_booking_plan_staff             RecurringBookingPlan[]     @relation("RecurringBookingPlan_staff")
+  staff_image_staff                        StaffImage[]               @relation("StaffImage_staff")
+  review_service_rating_staff              ReviewServiceRating[]      @relation("ReviewServiceRating_staff")
+
+  @@unique([id, branchId])
+  @@index([branchId, status, isBookable, publicVisible])
+  @@index([branchId])
+  @@map("staff_profiles")
+}
+
+model StaffWorkingHour {
+  id          String       @id @default(uuid()) @db.Uuid
+  dayOfWeek   Int          @map("day_of_week")
+  startMinute Int?         @map("start_minute")
+  endMinute   Int?         @map("end_minute")
+  isOff       Boolean      @default(false) @map("is_off")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staffId     String       @map("staff_id") @db.Uuid
+  staff       StaffProfile @relation("StaffWorkingHour_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([staffId, dayOfWeek])
+  @@index([staffId])
+  @@map("staff_working_hours")
+}
+
+model StaffTimeOff {
+  id           String       @id @default(uuid()) @db.Uuid
+  startsAt     DateTime     @map("starts_at") @db.Timestamptz(3)
+  endsAt       DateTime     @map("ends_at") @db.Timestamptz(3)
+  reason       String?
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staffId      String       @map("staff_id") @db.Uuid
+  staff        StaffProfile @relation("StaffTimeOff_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedById String?      @map("recorded_by_id") @db.Uuid
+  recordedBy   User?        @relation("StaffTimeOff_recordedBy", fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([staffId, startsAt, endsAt])
+  @@index([staffId])
+  @@index([recordedById])
+  @@map("staff_time_offs")
+}
+
+model StaffService {
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staffId   String       @map("staff_id") @db.Uuid
+  staff     StaffProfile @relation("StaffService_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  serviceId String       @map("service_id") @db.Uuid
+  service   Service      @relation("StaffService_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([staffId, serviceId])
+  @@index([staffId])
+  @@index([serviceId])
+  @@map("staff_services")
+}
+
+model ServiceCategory {
+  coverMediaId                     String?          @map("cover_media_id") @db.Uuid
+  coverMedia                       MediaFile?       @relation("ServiceCategory_coverMedia", fields: [coverMediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  id                               String           @id @default(uuid()) @db.Uuid
+  name                             String
+  slug                             String
+  deletedAt                        DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdAt                        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  businessId                       String           @map("business_id") @db.Uuid
+  business                         Business         @relation("ServiceCategory_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  service_category                 Service[]        @relation("Service_category")
+  booking_service_categorySnapshot BookingService[] @relation("BookingService_categorySnapshot")
+
+  @@unique([businessId, slug])
+  @@index([coverMediaId])
+  @@index([businessId, deletedAt])
+  @@index([businessId])
+  @@map("service_categories")
+}
+
+model Service {
+  id                             String                 @id @default(uuid()) @db.Uuid
+  name                           String
+  description                    String?
+  price                          Decimal                @db.Decimal(14, 2)
+  durationMinutes                Int                    @map("duration_minutes")
+  status                         ResourceStatus         @default(ACTIVE)
+  isBookable                     Boolean                @default(true) @map("is_bookable")
+  deletedAt                      DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  createdAt                      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staff_service_service          StaffService[]         @relation("StaffService_service")
+  branchId                       String                 @map("branch_id") @db.Uuid
+  branch                         Branch                 @relation("Service_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  categoryId                     String                 @map("category_id") @db.Uuid
+  category                       ServiceCategory        @relation("Service_category", fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  service_variant_service        ServiceVariant[]       @relation("ServiceVariant_service")
+  combo_service_service          ComboService[]         @relation("ComboService_service")
+  booking_service_service        BookingService[]       @relation("BookingService_service")
+  service_image_service          ServiceImage[]         @relation("ServiceImage_service")
+  customer_saved_service_service CustomerSavedService[] @relation("CustomerSavedService_service")
+  promotion_service_service      PromotionService[]     @relation("PromotionService_service")
+
+  @@unique([id, branchId])
+  @@index([branchId, status, deletedAt])
+  @@index([price])
+  @@index([branchId])
+  @@index([categoryId])
+  @@map("services")
+}
+
+model ServiceVariant {
+  id                      String           @id @default(uuid()) @db.Uuid
+  code                    String
+  name                    String
+  price                   Decimal          @db.Decimal(14, 2)
+  durationMinutes         Int              @map("duration_minutes")
+  active                  Boolean          @default(true)
+  deletedAt               DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  serviceId               String           @map("service_id") @db.Uuid
+  service                 Service          @relation("ServiceVariant_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  combo_service_variant   ComboService[]   @relation("ComboService_variant")
+  booking_service_variant BookingService[] @relation("BookingService_variant")
+
+  @@unique([serviceId, code])
+  @@unique([id, serviceId])
+  @@index([serviceId])
+  @@map("service_variants")
+}
+
+model Combo {
+  id                           String                 @id @default(uuid()) @db.Uuid
+  name                         String
+  description                  String?
+  price                        Decimal                @db.Decimal(14, 2)
+  active                       Boolean                @default(true)
+  deletedAt                    DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  createdAt                    DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                    DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId                     String                 @map("branch_id") @db.Uuid
+  branch                       Branch                 @relation("Combo_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  combo_service_combo          ComboService[]         @relation("ComboService_combo")
+  booking_combo                Booking[]              @relation("Booking_combo")
+  booking_service_combo        BookingService[]       @relation("BookingService_combo")
+  recurring_booking_plan_combo RecurringBookingPlan[] @relation("RecurringBookingPlan_combo")
+  combo_image_combo            ComboImage[]           @relation("ComboImage_combo")
+  promotion_combo_combo        PromotionCombo[]       @relation("PromotionCombo_combo")
+
+  @@unique([id, branchId])
+  @@index([branchId, active])
+  @@index([branchId])
+  @@map("combos")
+}
+
+model ComboService {
+  quantity  Int             @default(1)
+  sortOrder Int             @map("sort_order")
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  comboId   String          @map("combo_id") @db.Uuid
+  combo     Combo           @relation("ComboService_combo", fields: [comboId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  serviceId String          @map("service_id") @db.Uuid
+  service   Service         @relation("ComboService_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  variantId String?         @map("variant_id") @db.Uuid
+  variant   ServiceVariant? @relation("ComboService_variant", fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([comboId, serviceId])
+  @@unique([comboId, sortOrder])
+  @@index([comboId])
+  @@index([serviceId])
+  @@index([variantId])
+  @@map("combo_services")
+}
+
+model Booking {
+  waitlistOffer WaitlistOffer?
+  deposit BookingDeposit?
+  chatMessages                       ChatMessage[]
+  reviewPhotos                       ReviewPhoto[]
+  id                                 String                     @id @default(uuid()) @db.Uuid
+  bookingCode                        String                     @unique @map("booking_code")
+  startAt                            DateTime                   @map("start_at") @db.Timestamptz(3)
+  endAt                              DateTime                   @map("end_at") @db.Timestamptz(3)
+  status                             BookingStatus              @default(PENDING)
+  pendingExpiresAt                   DateTime?                  @map("pending_expires_at") @db.Timestamptz(3)
+  totalOriginalAmount                Decimal                    @map("total_original_amount") @db.Decimal(14, 2)
+  totalDiscountAmount                Decimal                    @map("total_discount_amount") @db.Decimal(14, 2)
+  totalEstimatedAmount               Decimal                    @map("total_estimated_amount") @db.Decimal(14, 2)
+  occurrenceOrdinal                  Int?                       @map("occurrence_ordinal")
+  keyHash                            String?                    @map("key_hash")
+  requestFingerprint                 String?                    @map("request_fingerprint")
+  resultVersion                      Int                        @default(1) @map("result_version")
+  version                            Int                        @default(0)
+  note                               String?
+  deletedAt                          DateTime?                  @map("deleted_at") @db.Timestamptz(3)
+  createdAt                          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customerId                         String                     @map("customer_id") @db.Uuid
+  customer                           CustomerProfile            @relation("Booking_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId                           String                     @map("branch_id") @db.Uuid
+  branch                             Branch                     @relation("Booking_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchLocationSnapshot             Json?                      @map("branch_location_snapshot")
+  comboId                            String?                    @map("combo_id") @db.Uuid
+  combo                              Combo?                     @relation("Booking_combo", fields: [comboId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recurringPlanId                    String?                    @map("recurring_plan_id") @db.Uuid
+  recurringPlan                      RecurringBookingPlan?      @relation("Booking_recurringPlan", fields: [recurringPlanId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  commandActorId                     String?                    @map("command_actor_id") @db.Uuid
+  commandActor                       User?                      @relation("Booking_commandActor", fields: [commandActorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking_service_booking            BookingService[]           @relation("BookingService_booking")
+  booking_contact_booking            BookingContact?            @relation("BookingContact_booking")
+  booking_status_history_booking     BookingStatusHistory[]     @relation("BookingStatusHistory_booking")
+  appointment_change_request_booking AppointmentChangeRequest[] @relation("AppointmentChangeRequest_booking")
+  booking_violation_event_booking    BookingViolationEvent[]    @relation("BookingViolationEvent_booking")
+  service_image_booking              ServiceImage[]             @relation("ServiceImage_booking")
+  review_booking                     Review?                    @relation("Review_booking")
+  notification_booking               Notification[]             @relation("Notification_booking")
+  notification_outbox_booking        NotificationOutbox[]       @relation("NotificationOutbox_booking")
+
+  @@unique([recurringPlanId, occurrenceOrdinal])
+  @@unique([commandActorId, keyHash])
+  @@index([branchId, startAt, status])
+  @@index([customerId, startAt, status])
+  @@index([status, pendingExpiresAt])
+  @@index([customerId])
+  @@index([branchId])
+  @@index([comboId])
+  @@index([recurringPlanId])
+  @@index([commandActorId])
+  @@map("bookings")
+}
+
+model BookingService {
+  id                                   String               @id @default(uuid()) @db.Uuid
+  selectionOrder                       Int                  @map("selection_order")
+  unitOrdinal                          Int                  @map("unit_ordinal")
+  startAt                              DateTime             @map("start_at") @db.Timestamptz(3)
+  endAt                                DateTime             @map("end_at") @db.Timestamptz(3)
+  serviceNameSnapshot                  String               @map("service_name_snapshot")
+  variantNameSnapshot                  String?              @map("variant_name_snapshot")
+  comboNameSnapshot                    String?              @map("combo_name_snapshot")
+  categoryNameSnapshot                 String               @map("category_name_snapshot")
+  durationSnapshot                     Int                  @map("duration_snapshot")
+  priceOriginalSnapshot                Decimal              @map("price_original_snapshot") @db.Decimal(14, 2)
+  discountSnapshot                     Decimal              @map("discount_snapshot") @db.Decimal(14, 2)
+  priceFinalSnapshot                   Decimal              @map("price_final_snapshot") @db.Decimal(14, 2)
+  promotionNameSnapshot                String?              @map("promotion_name_snapshot")
+  promotionTypeSnapshot                DiscountType?        @map("promotion_type_snapshot")
+  promotionValueSnapshot               Decimal?             @map("promotion_value_snapshot") @db.Decimal(14, 2)
+  blocksCapacity                       Boolean              @default(true) @map("blocks_capacity")
+  createdAt                            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookingId                            String               @map("booking_id") @db.Uuid
+  booking                              Booking              @relation("BookingService_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  serviceId                            String               @map("service_id") @db.Uuid
+  service                              Service              @relation("BookingService_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  variantId                            String?              @map("variant_id") @db.Uuid
+  variant                              ServiceVariant?      @relation("BookingService_variant", fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  staffId                              String               @map("staff_id") @db.Uuid
+  staff                                StaffProfile         @relation("BookingService_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  comboId                              String?              @map("combo_id") @db.Uuid
+  combo                                Combo?               @relation("BookingService_combo", fields: [comboId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  promotionId                          String?              @map("promotion_id") @db.Uuid
+  promotion                            Promotion?           @relation("BookingService_promotion", fields: [promotionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  categorySnapshotId                   String               @map("category_snapshot_id") @db.Uuid
+  categorySnapshot                     ServiceCategory      @relation("BookingService_categorySnapshot", fields: [categorySnapshotId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  service_image_bookingService         ServiceImage[]       @relation("ServiceImage_bookingService")
+  review_service_rating_bookingService ReviewServiceRating? @relation("ReviewServiceRating_bookingService")
+
+  @@unique([bookingId, selectionOrder, unitOrdinal])
+  @@index([staffId, startAt, endAt])
+  @@index([bookingId])
+  @@index([serviceId])
+  @@index([variantId])
+  @@index([staffId])
+  @@index([comboId])
+  @@index([promotionId])
+  @@index([categorySnapshotId])
+  @@map("booking_services")
+}
+
+model BookingContact {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  phone     String
+  email     String?
+  address   String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookingId String   @unique @map("booking_id") @db.Uuid
+  booking   Booking  @relation("BookingContact_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("booking_contacts")
+}
+
+model BookingStatusHistory {
+  id         String         @id @default(uuid()) @db.Uuid
+  fromStatus BookingStatus? @map("from_status")
+  toStatus   BookingStatus  @map("to_status")
+  reason     String?
+  occurredAt DateTime       @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookingId  String         @map("booking_id") @db.Uuid
+  booking    Booking        @relation("BookingStatusHistory_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId    String?        @map("actor_id") @db.Uuid
+  actor      User?          @relation("BookingStatusHistory_actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([bookingId, occurredAt])
+  @@index([bookingId])
+  @@index([actorId])
+  @@map("booking_status_histories")
+}
+
+model AppointmentChangeRequest {
+  lateReschedule                        Boolean                @default(false) @map("late_reschedule")
+  rescheduleDeadlineAt                  DateTime?              @map("reschedule_deadline_at") @db.Timestamptz(3)
+  id                                    String                 @id @default(uuid()) @db.Uuid
+  requestType                           ChangeRequestType      @map("request_type")
+  proposedStartAt                       DateTime?              @map("proposed_start_at") @db.Timestamptz(3)
+  proposedEndAt                         DateTime?              @map("proposed_end_at") @db.Timestamptz(3)
+  reason                                String
+  status                                ChangeRequestStatus    @default(PENDING)
+  reviewedAt                            DateTime?              @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote                            String?                @map("review_note")
+  expiresAt                             DateTime               @map("expires_at") @db.Timestamptz(3)
+  version                               Int                    @default(0)
+  keyHash                               String                 @map("key_hash")
+  requestFingerprint                    String                 @map("request_fingerprint")
+  resultVersion                         Int                    @default(1) @map("result_version")
+  createdAt                             DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                             DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookingId                             String                 @map("booking_id") @db.Uuid
+  booking                               Booking                @relation("AppointmentChangeRequest_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestedById                         String                 @map("requested_by_id") @db.Uuid
+  requestedBy                           User                   @relation("AppointmentChangeRequest_requestedBy", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewedById                          String?                @map("reviewed_by_id") @db.Uuid
+  reviewedBy                            User?                  @relation("AppointmentChangeRequest_reviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposedStaffId                       String?                @map("proposed_staff_id") @db.Uuid
+  proposedStaff                         StaffProfile?          @relation("AppointmentChangeRequest_proposedStaff", fields: [proposedStaffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking_violation_event_sourceRequest BookingViolationEvent? @relation("BookingViolationEvent_sourceRequest")
+  notification_changeRequest            Notification[]         @relation("Notification_changeRequest")
+  notification_outbox_changeRequest     NotificationOutbox[]   @relation("NotificationOutbox_changeRequest")
+
+  @@unique([requestedById, keyHash])
+  @@index([bookingId, status])
+  @@index([status, expiresAt])
+  @@index([bookingId])
+  @@index([requestedById])
+  @@index([reviewedById])
+  @@index([proposedStaffId])
+  @@map("appointment_change_requests")
+}
+
+model BookingViolationEvent {
+  id                                   String                    @id @default(uuid()) @db.Uuid
+  type                                 ViolationType
+  points                               Int
+  occurredAt                           DateTime                  @map("occurred_at") @db.Timestamptz(3)
+  voidedAt                             DateTime?                 @map("voided_at") @db.Timestamptz(3)
+  voidReason                           String?                   @map("void_reason")
+  createdAt                            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                            DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookingId                            String                    @map("booking_id") @db.Uuid
+  booking                              Booking                   @relation("BookingViolationEvent_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customerId                           String                    @map("customer_id") @db.Uuid
+  customer                             CustomerProfile           @relation("BookingViolationEvent_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  businessId                           String                    @map("business_id") @db.Uuid
+  business                             Business                  @relation("BookingViolationEvent_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedById                         String                    @map("recorded_by_id") @db.Uuid
+  recordedBy                           User                      @relation("BookingViolationEvent_recordedBy", fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  voidedById                           String?                   @map("voided_by_id") @db.Uuid
+  voidedBy                             User?                     @relation("BookingViolationEvent_voidedBy", fields: [voidedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sourceRequestId                      String?                   @unique @map("source_request_id") @db.Uuid
+  sourceRequest                        AppointmentChangeRequest? @relation("BookingViolationEvent_sourceRequest", fields: [sourceRequestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customer_booking_policy_triggerEvent CustomerBookingPolicy?    @relation("CustomerBookingPolicy_triggerEvent")
+
+  @@index([customerId, businessId, occurredAt])
+  @@index([bookingId])
+  @@index([customerId])
+  @@index([businessId])
+  @@index([recordedById])
+  @@index([voidedById])
+  @@map("booking_violation_events")
+}
+
+model CustomerBookingPolicy {
+  id             String                 @id @default(uuid()) @db.Uuid
+  startsAt       DateTime               @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime               @map("ends_at") @db.Timestamptz(3)
+  reason         String
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customerId     String                 @map("customer_id") @db.Uuid
+  customer       CustomerProfile        @relation("CustomerBookingPolicy_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  businessId     String                 @map("business_id") @db.Uuid
+  business       Business               @relation("CustomerBookingPolicy_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  triggerEventId String?                @unique @map("trigger_event_id") @db.Uuid
+  triggerEvent   BookingViolationEvent? @relation("CustomerBookingPolicy_triggerEvent", fields: [triggerEventId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([customerId, businessId])
+  @@index([businessId, endsAt])
+  @@index([customerId])
+  @@index([businessId])
+  @@map("customer_booking_policies")
+}
+
+model RecurringBookingPlan {
+  id                    String              @id @default(uuid()) @db.Uuid
+  frequency             RecurrenceFrequency
+  staffMode             RecurringStaffMode  @map("staff_mode")
+  anchorDate            DateTime            @map("anchor_date") @db.Date
+  preferredMinute       Int                 @map("preferred_minute")
+  timezone              String              @default("Asia/Ho_Chi_Minh")
+  occurrenceCount       Int                 @map("occurrence_count")
+  status                RecurringPlanStatus @default(CREATING)
+  policyVersion         Int                 @default(1) @map("policy_version")
+  keyHash               String              @map("key_hash")
+  requestFingerprint    String              @map("request_fingerprint")
+  resultVersion         Int                 @default(1) @map("result_version")
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  booking_recurringPlan Booking[]           @relation("Booking_recurringPlan")
+  customerId            String              @map("customer_id") @db.Uuid
+  customer              CustomerProfile     @relation("RecurringBookingPlan_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId              String              @map("branch_id") @db.Uuid
+  branch                Branch              @relation("RecurringBookingPlan_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  staffId               String?             @map("staff_id") @db.Uuid
+  staff                 StaffProfile?       @relation("RecurringBookingPlan_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  comboId               String?             @map("combo_id") @db.Uuid
+  combo                 Combo?              @relation("RecurringBookingPlan_combo", fields: [comboId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  commandActorId        String              @map("command_actor_id") @db.Uuid
+  commandActor          User                @relation("RecurringBookingPlan_commandActor", fields: [commandActorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([id, customerId, branchId])
+  @@unique([commandActorId, keyHash])
+  @@index([customerId, status])
+  @@index([branchId, status])
+  @@index([customerId])
+  @@index([branchId])
+  @@index([staffId])
+  @@index([comboId])
+  @@index([commandActorId])
+  @@map("recurring_booking_plans")
+}
+
+model MediaFile {
+  service_category_coverMedia ServiceCategory[] @relation("ServiceCategory_coverMedia")
+  reviewPhoto              ReviewPhoto?
+  id                       String             @id @default(uuid()) @db.Uuid
+  purpose                  MediaPurpose
+  storageKey               String             @unique @map("storage_key")
+  mimeType                 String             @map("mime_type")
+  sizeBytes                Int                @map("size_bytes")
+  sha256                   String
+  visibility               Visibility         @default(PRIVATE)
+  deletedAt                DateTime?          @map("deleted_at") @db.Timestamptz(3)
+  createdAt                DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  businessId               String?            @map("business_id") @db.Uuid
+  business                 Business?          @relation("MediaFile_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId                 String?            @map("branch_id") @db.Uuid
+  branch                   Branch?            @relation("MediaFile_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  uploaderId               String             @map("uploader_id") @db.Uuid
+  uploader                 User               @relation("MediaFile_uploader", fields: [uploaderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user_avatarMedia         User[]             @relation("User_avatarMedia")
+  business_logoMedia       Business[]         @relation("Business_logoMedia")
+  service_image_proofMedia ServiceImage[]     @relation("ServiceImage_proofMedia")
+  business_image_media     BusinessImage[]    @relation("BusinessImage_media")
+  branch_image_media       BranchImage[]      @relation("BranchImage_media")
+  service_image_media      ServiceImage[]     @relation("ServiceImage_media")
+  combo_image_media        ComboImage[]       @relation("ComboImage_media")
+  staff_image_media        StaffImage[]       @relation("StaffImage_media")
+  business_document_media  BusinessDocument[] @relation("BusinessDocument_media")
+  branch_document_media    BranchDocument[]   @relation("BranchDocument_media")
+  branch_change_media      BranchChangeRequest[] @relation("BranchChangeRequest_media")
+  branch_change_previous_media BranchChangeRequest[] @relation("BranchChangeRequest_previousMedia")
+
+  @@index([businessId, branchId, purpose])
+  @@index([businessId])
+  @@index([branchId])
+  @@index([uploaderId])
+  @@map("media_files")
+}
+
+model BusinessImage {
+  id         String    @id @default(uuid()) @db.Uuid
+  sortOrder  Int       @default(0) @map("sort_order")
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  businessId String    @map("business_id") @db.Uuid
+  business   Business  @relation("BusinessImage_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId    String    @map("media_id") @db.Uuid
+  media      MediaFile @relation("BusinessImage_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([businessId, mediaId])
+  @@index([businessId, sortOrder])
+  @@index([businessId])
+  @@index([mediaId])
+  @@map("business_images")
+}
+
+model BranchImage {
+  id        String    @id @default(uuid()) @db.Uuid
+  sortOrder Int       @default(0) @map("sort_order")
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId  String    @map("branch_id") @db.Uuid
+  branch    Branch    @relation("BranchImage_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId   String    @map("media_id") @db.Uuid
+  media     MediaFile @relation("BranchImage_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([branchId, mediaId])
+  @@index([branchId, sortOrder])
+  @@index([branchId])
+  @@index([mediaId])
+  @@map("branch_images")
+}
+
+model ServiceImage {
+  id                      String           @id @default(uuid()) @db.Uuid
+  imageType               ImageType        @map("image_type")
+  sortOrder               Int              @default(0) @map("sort_order")
+  visibility              Visibility       @default(PRIVATE)
+  consentSubjectReference String?          @map("consent_subject_reference")
+  consentCapturedAt       DateTime?        @map("consent_captured_at") @db.Timestamptz(3)
+  consentSource           String?          @map("consent_source")
+  consentVersion          String?          @map("consent_version")
+  revokedAt               DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  publishedAt             DateTime?        @map("published_at") @db.Timestamptz(3)
+  deletedAt               DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  serviceId               String           @map("service_id") @db.Uuid
+  service                 Service          @relation("ServiceImage_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  bookingId               String?          @map("booking_id") @db.Uuid
+  booking                 Booking?         @relation("ServiceImage_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  bookingServiceId        String?          @map("booking_service_id") @db.Uuid
+  bookingService          BookingService?  @relation("ServiceImage_bookingService", fields: [bookingServiceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  consentSubjectId        String?          @map("consent_subject_id") @db.Uuid
+  consentSubject          CustomerProfile? @relation("ServiceImage_consentSubject", fields: [consentSubjectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  consentCapturedById     String?          @map("consent_captured_by_id") @db.Uuid
+  consentCapturedBy       User?            @relation("ServiceImage_consentCapturedBy", fields: [consentCapturedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publishedById           String?          @map("published_by_id") @db.Uuid
+  publishedBy             User?            @relation("ServiceImage_publishedBy", fields: [publishedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proofMediaId            String?          @map("proof_media_id") @db.Uuid
+  proofMedia              MediaFile?       @relation("ServiceImage_proofMedia", fields: [proofMediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId                 String           @map("media_id") @db.Uuid
+  media                   MediaFile        @relation("ServiceImage_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([serviceId, mediaId])
+  @@index([serviceId, imageType, visibility])
+  @@index([serviceId])
+  @@index([bookingId])
+  @@index([bookingServiceId])
+  @@index([consentSubjectId])
+  @@index([consentCapturedById])
+  @@index([publishedById])
+  @@index([proofMediaId])
+  @@index([mediaId])
+  @@map("service_images")
+}
+
+model ComboImage {
+  id        String    @id @default(uuid()) @db.Uuid
+  sortOrder Int       @default(0) @map("sort_order")
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  comboId   String    @map("combo_id") @db.Uuid
+  combo     Combo     @relation("ComboImage_combo", fields: [comboId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId   String    @map("media_id") @db.Uuid
+  media     MediaFile @relation("ComboImage_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([comboId, mediaId])
+  @@index([comboId, sortOrder])
+  @@index([comboId])
+  @@index([mediaId])
+  @@map("combo_images")
+}
+
+model StaffImage {
+  id        String       @id @default(uuid()) @db.Uuid
+  sortOrder Int          @default(0) @map("sort_order")
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staffId   String       @map("staff_id") @db.Uuid
+  staff     StaffProfile @relation("StaffImage_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId   String       @map("media_id") @db.Uuid
+  media     MediaFile    @relation("StaffImage_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([staffId, mediaId])
+  @@index([staffId, sortOrder])
+  @@index([staffId])
+  @@index([mediaId])
+  @@map("staff_images")
+}
+
+model Review {
+  photos                       ReviewPhoto[]
+  id                           String                @id @default(uuid()) @db.Uuid
+  rating                       Int
+  comment                      String?
+  visibility                   Visibility            @default(PUBLIC)
+  createdAt                    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                    DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  bookingId                    String                @unique @map("booking_id") @db.Uuid
+  booking                      Booking               @relation("Review_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customerId                   String                @map("customer_id") @db.Uuid
+  customer                     CustomerProfile       @relation("Review_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  review_service_rating_review ReviewServiceRating[] @relation("ReviewServiceRating_review")
+
+  @@index([customerId])
+  @@map("reviews")
+}
+
+model ReviewPhoto {
+  id        String    @id @default(uuid()) @db.Uuid
+  bookingId String    @map("booking_id") @db.Uuid
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId   String    @unique @map("media_id") @db.Uuid
+  media     MediaFile @relation(fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewId  String?   @map("review_id") @db.Uuid
+  review    Review?   @relation(fields: [reviewId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([reviewId, sortOrder])
+  @@index([bookingId])
+  @@map("review_photos")
+}
+
+model ReviewServiceRating {
+  id               String         @id @default(uuid()) @db.Uuid
+  rating           Int
+  comment          String?
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reviewId         String         @map("review_id") @db.Uuid
+  review           Review         @relation("ReviewServiceRating_review", fields: [reviewId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  bookingServiceId String         @unique @map("booking_service_id") @db.Uuid
+  bookingService   BookingService @relation("ReviewServiceRating_bookingService", fields: [bookingServiceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  staffId          String         @map("staff_id") @db.Uuid
+  staff            StaffProfile   @relation("ReviewServiceRating_staff", fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([staffId, rating])
+  @@index([reviewId])
+  @@index([staffId])
+  @@map("review_service_ratings")
+}
+
+model Notification {
+  pushDeliveries PushDelivery[]
+  id                               String                    @id @default(uuid()) @db.Uuid
+  type                             String
+  title                            String
+  body                             String
+  dedupeKey                        String                    @unique @map("dedupe_key")
+  readAt                           DateTime?                 @map("read_at") @db.Timestamptz(3)
+  createdAt                        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                        DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId                           String                    @map("user_id") @db.Uuid
+  user                             User                      @relation("Notification_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  bookingId                        String?                   @map("booking_id") @db.Uuid
+  booking                          Booking?                  @relation("Notification_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  changeRequestId                  String?                   @map("change_request_id") @db.Uuid
+  changeRequest                    AppointmentChangeRequest? @relation("Notification_changeRequest", fields: [changeRequestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  notification_outbox_notification NotificationOutbox?       @relation("NotificationOutbox_notification")
+
+  @@index([userId, readAt, createdAt])
+  @@index([userId])
+  @@index([bookingId])
+  @@index([changeRequestId])
+  @@map("notifications")
+}
+
+// A waitlist request never reserves staff or moves wallet funds.
+model WaitlistEntry {
+  id String @id @default(uuid()) @db.Uuid
+  customerId String @map("customer_id") @db.Uuid
+  customer CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  branchId String @map("branch_id") @db.Uuid
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  date DateTime @db.Date
+  fromMinute Int @map("from_minute")
+  toMinute Int @map("to_minute")
+  selections Json
+  label String
+  keyHash String @map("key_hash") @db.VarChar(64)
+  fingerprint String @db.VarChar(64)
+  status String @default("WAITING")
+  version Int @default(0)
+  nextScanAt DateTime @default(now()) @map("next_scan_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  offers WaitlistOffer[]
+
+  @@unique([customerId, keyHash])
+  @@index([customerId, createdAt])
+  @@index([status, nextScanAt])
+  @@index([branchId, date, createdAt])
+  @@map("waitlist_entries")
+}
+
+model WaitlistOffer {
+  id String @id @default(uuid()) @db.Uuid
+  entryId String @map("entry_id") @db.Uuid
+  entry WaitlistEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  status String @default("PENDING")
+  startAt DateTime @map("start_at") @db.Timestamptz(3)
+  endAt DateTime @map("end_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  assignments Json
+  bookingId String? @unique @map("booking_id") @db.Uuid
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([entryId, createdAt])
+  @@index([status, expiresAt])
+  @@map("waitlist_offers")
+}
+
+model NotificationOutbox {
+  id              String                    @id @default(uuid()) @db.Uuid
+  eventType       String                    @map("event_type")
+  aggregateId     String                    @map("aggregate_id")
+  dedupeKey       String                    @unique @map("dedupe_key")
+  status          OutboxStatus              @default(PENDING)
+  availableAt     DateTime                  @default(now()) @map("available_at") @db.Timestamptz(3)
+  attempts        Int                       @default(0)
+  lockedUntil     DateTime?                 @map("locked_until") @db.Timestamptz(3)
+  payload         Json
+  createdAt       DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId          String                    @map("user_id") @db.Uuid
+  user            User                      @relation("NotificationOutbox_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  notificationId  String?                   @unique @map("notification_id") @db.Uuid
+  notification    Notification?             @relation("NotificationOutbox_notification", fields: [notificationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  bookingId       String?                   @map("booking_id") @db.Uuid
+  booking         Booking?                  @relation("NotificationOutbox_booking", fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  changeRequestId String?                   @map("change_request_id") @db.Uuid
+  changeRequest   AppointmentChangeRequest? @relation("NotificationOutbox_changeRequest", fields: [changeRequestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([status, availableAt])
+  @@index([userId, createdAt])
+  @@index([userId])
+  @@index([bookingId])
+  @@index([changeRequestId])
+  @@map("notification_outboxs")
+}
+
+model AuditLog {
+  id         String    @id @default(uuid()) @db.Uuid
+  action     String
+  entityType String    @map("entity_type")
+  entityId   String    @map("entity_id")
+  occurredAt DateTime  @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  metadata   Json?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  actorId    String?   @map("actor_id") @db.Uuid
+  actor      User?     @relation("AuditLog_actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  businessId String?   @map("business_id") @db.Uuid
+  business   Business? @relation("AuditLog_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId   String?   @map("branch_id") @db.Uuid
+  branch     Branch?   @relation("AuditLog_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([businessId, occurredAt])
+  @@index([entityType, entityId, occurredAt])
+  @@index([actorId])
+  @@index([businessId])
+  @@index([branchId])
+  @@map("audit_logs")
+}
+
+model CustomerSavedService {
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customerId String          @map("customer_id") @db.Uuid
+  customer   CustomerProfile @relation("CustomerSavedService_customer", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  serviceId  String          @map("service_id") @db.Uuid
+  service    Service         @relation("CustomerSavedService_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([customerId, serviceId])
+  @@index([customerId, createdAt])
+  @@index([customerId])
+  @@index([serviceId])
+  @@map("customer_saved_services")
+}
+
+model BusinessDocument {
+  id           String         @id @default(uuid()) @db.Uuid
+  documentType String         @map("document_type")
+  status       DocumentStatus @default(SUBMITTED)
+  submittedAt  DateTime       @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  reviewedAt   DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote   String?        @map("review_note")
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  businessId   String         @map("business_id") @db.Uuid
+  business     Business       @relation("BusinessDocument_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewedById String?        @map("reviewed_by_id") @db.Uuid
+  reviewedBy   User?          @relation("BusinessDocument_reviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId      String         @map("media_id") @db.Uuid
+  media        MediaFile      @relation("BusinessDocument_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([businessId, documentType])
+  @@index([businessId, status])
+  @@index([businessId])
+  @@index([reviewedById])
+  @@index([mediaId])
+  @@map("business_documents")
+}
+
+model BranchDocument {
+  id           String         @id @default(uuid()) @db.Uuid
+  documentType String         @map("document_type")
+  status       DocumentStatus @default(SUBMITTED)
+  submittedAt  DateTime       @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  reviewedAt   DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  reviewNote   String?        @map("review_note")
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  branchId     String         @map("branch_id") @db.Uuid
+  branch       Branch         @relation("BranchDocument_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reviewedById String?        @map("reviewed_by_id") @db.Uuid
+  reviewedBy   User?          @relation("BranchDocument_reviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mediaId      String         @map("media_id") @db.Uuid
+  media        MediaFile      @relation("BranchDocument_media", fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([branchId, documentType])
+  @@index([branchId, status])
+  @@index([branchId])
+  @@index([reviewedById])
+  @@index([mediaId])
+  @@map("branch_documents")
+}
+
+model Promotion {
+  code                        String?
+  id                          String              @id @default(uuid()) @db.Uuid
+  name                        String
+  type                        DiscountType
+  value                       Decimal             @db.Decimal(14, 2)
+  startsAt                    DateTime            @map("starts_at") @db.Timestamptz(3)
+  endsAt                      DateTime            @map("ends_at") @db.Timestamptz(3)
+  active                      Boolean             @default(false)
+  autoApply                   Boolean             @default(true) @map("auto_apply")
+  targetMode                  PromotionTargetMode @default(SELECTED) @map("target_mode")
+  deletedAt                   DateTime?           @map("deleted_at") @db.Timestamptz(3)
+  createdAt                   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  booking_service_promotion   BookingService[]    @relation("BookingService_promotion")
+  businessId                  String              @map("business_id") @db.Uuid
+  business                    Business            @relation("Promotion_business", fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId                    String?             @map("branch_id") @db.Uuid
+  branch                      Branch?             @relation("Promotion_branch", fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  promotion_service_promotion PromotionService[]  @relation("PromotionService_promotion")
+  promotion_combo_promotion   PromotionCombo[]    @relation("PromotionCombo_promotion")
+
+  @@unique([id, businessId])
+  @@unique([businessId, code])
+  @@index([businessId, branchId, active, startsAt, endsAt])
+  @@index([businessId])
+  @@index([branchId])
+  @@map("promotions")
+}
+
+model PromotionService {
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  promotionId String    @map("promotion_id") @db.Uuid
+  promotion   Promotion @relation("PromotionService_promotion", fields: [promotionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  serviceId   String    @map("service_id") @db.Uuid
+  service     Service   @relation("PromotionService_service", fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([promotionId, serviceId])
+  @@index([promotionId])
+  @@index([serviceId])
+  @@map("promotion_services")
+}
+
+model PromotionCombo {
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  promotionId String    @map("promotion_id") @db.Uuid
+  promotion   Promotion @relation("PromotionCombo_promotion", fields: [promotionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  comboId     String    @map("combo_id") @db.Uuid
+  combo       Combo     @relation("PromotionCombo_combo", fields: [comboId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([promotionId, comboId])
+  @@index([promotionId])
+  @@index([comboId])
+  @@map("promotion_combos")
+}
+
+// Durable provider receipts only. No wallet/deposit ledger is posted by this inbox.
+model SePayWebhookEvent {
+ channel String @default("LEGACY") @db.VarChar(24)
+ reviewReason String? @map("review_reason") @db.VarChar(48)
+ reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+ topUpId String? @map("top_up_id") @db.Uuid
+ topUp WalletTopUp? @relation("WalletReceiptMatch",fields:[topUpId],references:[id],onDelete:Restrict)
+ appliedTopUp WalletTopUp? @relation("AppliedWalletReceipt")
+  connectionId          String? @map("connection_id") @db.Uuid
+  connection            PaymentConnection? @relation(fields:[connectionId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  depositId             String? @map("deposit_id") @db.Uuid
+  deposit               BookingDeposit? @relation(fields:[depositId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  refund                DepositRefund?
+  processing            String @default("UNMATCHED") @db.VarChar(24)
+  id                    String   @id @default(uuid()) @db.Uuid
+  environment           String   @db.VarChar(4)
+  providerTransactionId BigInt   @map("provider_transaction_id")
+  gateway               String   @db.VarChar(100)
+  accountNumber         String   @map("account_number") @db.VarChar(64)
+  transactionAt         DateTime @map("transaction_at") @db.Timestamptz(3)
+  transferType          String   @map("transfer_type") @db.VarChar(3)
+  amountVnd             BigInt   @map("amount_vnd")
+  content               String   @db.VarChar(2000)
+  paymentCode           String?  @map("payment_code") @db.VarChar(128)
+  referenceCode         String?  @map("reference_code") @db.VarChar(255)
+  subAccount            String?  @map("sub_account") @db.VarChar(128)
+  description           String?  @db.VarChar(4000)
+  status                String   @default("REVIEW_REQUIRED") @db.VarChar(24)
+  fingerprint           String   @db.Char(64)
+  payloadSha256         String   @map("payload_sha256") @db.Char(64)
+  receivedAt            DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+
+  @@unique([connectionId, environment, providerTransactionId])
+  @@index([channel,processing,receivedAt])
+  @@index([topUpId])
+  @@index([environment, status, receivedAt])
+  @@map("sepay_webhook_events")
+}
+
+model PaymentConnection {
+  id String @id @default(uuid()) @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  business Business @relation(fields:[businessId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  environment String @db.VarChar(4)
+  bankCode String @map("bank_code") @db.VarChar(32)
+  accountNumber String @map("account_number") @db.VarChar(64)
+  accountName String @map("account_name") @db.VarChar(120)
+  encryptedSecret String @map("encrypted_secret")
+  verificationCode String @unique @map("verification_code") @db.VarChar(32)
+  status String @default("SETUP") @db.VarChar(16)
+  enabled Boolean @default(false)
+  verifiedAt DateTime? @map("verified_at") @db.Timestamptz(3)
+  version Int @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  events SePayWebhookEvent[]
+  deposits BookingDeposit[]
+  @@index([businessId,createdAt])
+  @@map("payment_connections")
+}
+
+model BookingDeposit {
+  fundingSource String @default("DIRECT_SEPAY") @map("funding_source") @db.VarChar(24)
+  walletId String? @map("wallet_id") @db.Uuid
+  wallet Wallet? @relation(fields:[walletId],references:[id],onDelete:Restrict)
+  rateBps Int @default(3000) @map("rate_bps")
+  payable BusinessPayable?
+  id String @id @default(uuid()) @db.Uuid
+  bookingId String @unique @map("booking_id") @db.Uuid
+  booking Booking @relation(fields:[bookingId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  connectionId String? @map("connection_id") @db.Uuid
+  connection PaymentConnection? @relation(fields:[connectionId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  paymentCode String @unique @map("payment_code") @db.VarChar(32)
+  totalVnd BigInt @map("total_vnd")
+  amountVnd BigInt @map("amount_vnd")
+  remainingVnd BigInt @map("remaining_vnd")
+  status String @default("AWAITING_PAYMENT") @db.VarChar(24)
+  environment String @db.VarChar(4)
+  bankCode String? @map("bank_code") @db.VarChar(32)
+  accountNumber String? @map("account_number") @db.VarChar(64)
+  accountName String? @map("account_name") @db.VarChar(120)
+  confirmationMode String @map("confirmation_mode") @db.VarChar(6)
+  pendingHoldMinutes Int @map("pending_hold_minutes")
+  cancellationHours Int @map("cancellation_hours")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  paidAt DateTime? @map("paid_at") @db.Timestamptz(3)
+  storeReceivedAt DateTime? @map("store_received_at") @db.Timestamptz(3)
+  storeReceivedById String? @map("store_received_by_id") @db.Uuid
+  storeReference String? @map("store_reference") @db.VarChar(200)
+  version Int @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  events SePayWebhookEvent[]
+  refunds DepositRefund[]
+  @@index([connectionId,status,expiresAt])
+  @@map("booking_deposits")
+}
+
+model DepositRefund {
+  source String @default("DIRECT_SEPAY") @db.VarChar(24)
+  operationKey String? @unique @map("operation_key") @db.VarChar(150)
+  id String @id @default(uuid()) @db.Uuid
+  depositId String @map("deposit_id") @db.Uuid
+  deposit BookingDeposit @relation(fields:[depositId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  eventId String? @unique @map("event_id") @db.Uuid
+  event SePayWebhookEvent? @relation(fields:[eventId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  amountVnd BigInt @map("amount_vnd")
+  reason String @db.VarChar(40)
+  status String @default("PENDING") @db.VarChar(16)
+  destination Json?
+  reference String? @db.VarChar(200)
+  reportedAt DateTime? @map("reported_at") @db.Timestamptz(3)
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  version Int @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([depositId,status])
+  @@map("deposit_refunds")
+}
+
+// A private inbox shared across bookings for the same customer and branch.
+model ChatConversation {
+  id                   String   @id @default(uuid()) @db.Uuid
+  customerId           String   @map("customer_id") @db.Uuid
+  customer             CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  branchId             String   @map("branch_id") @db.Uuid
+  branch               Branch   @relation(fields: [branchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  lastSequence         Int      @default(0) @map("last_sequence")
+  customerReadSequence Int      @default(0) @map("customer_read_sequence")
+  branchReadSequence   Int      @default(0) @map("branch_read_sequence")
+  lastMessageAt        DateTime? @map("last_message_at") @db.Timestamptz(3)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  messages             ChatMessage[]
+  attachments          ChatAttachment[]
+
+  @@unique([customerId, branchId])
+  @@index([branchId, lastMessageAt])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id              String @id @default(uuid()) @db.Uuid
+  conversationId  String @map("conversation_id") @db.Uuid
+  conversation    ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  senderId        String @map("sender_id") @db.Uuid
+  sender          User   @relation(fields: [senderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  fromBranch      Boolean @map("from_branch")
+  sequence        Int
+  clientMessageId String @map("client_message_id") @db.Uuid
+  body            String?
+  bookingId       String? @map("booking_id") @db.Uuid
+  booking         Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  attachmentId    String? @unique @map("attachment_id") @db.Uuid
+  attachment      ChatAttachment? @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([conversationId, sequence])
+  @@unique([conversationId, senderId, clientMessageId])
+  @@index([senderId])
+  @@index([bookingId])
+  @@map("chat_messages")
+}
+
+model ChatAttachment {
+  id             String @id @default(uuid()) @db.Uuid
+  conversationId String @map("conversation_id") @db.Uuid
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  uploaderId     String @map("uploader_id") @db.Uuid
+  uploader       User @relation(fields: [uploaderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  storageKey     String @unique @map("storage_key")
+  mimeType       String @map("mime_type")
+  sizeBytes      Int @map("size_bytes")
+  sha256         String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  message        ChatMessage?
+
+  @@index([conversationId])
+  @@index([uploaderId])
+  @@map("chat_attachments")
+}
+
+model Wallet {
+ scope String @default("DEMO") @db.VarChar(12)
+ id String @id @default(uuid()) @db.Uuid
+ customerId String @map("customer_id") @db.Uuid
+ customer CustomerProfile @relation(fields:[customerId],references:[id],onDelete:Restrict)
+ availableVnd BigInt @default(0) @map("available_vnd")
+ heldVnd BigInt @default(0) @map("held_vnd")
+ version Int @default(0)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ topUps WalletTopUp[]
+ transfers WalletTransfer[]
+ deposits BookingDeposit[]
+ @@unique([customerId,scope])
+ @@map("wallets")
+}
+model WalletTopUp {
+ receiverSnapshot Json? @map("receiver_snapshot")
+ bankEventId String? @unique @map("bank_event_id") @db.Uuid
+ bankEvent SePayWebhookEvent? @relation("AppliedWalletReceipt",fields:[bankEventId],references:[id],onDelete:Restrict)
+ receipts SePayWebhookEvent[] @relation("WalletReceiptMatch")
+ id String @id @default(uuid()) @db.Uuid
+ walletId String @map("wallet_id") @db.Uuid
+ wallet Wallet @relation(fields:[walletId],references:[id],onDelete:Restrict)
+ keyHash String @map("key_hash") @db.Char(64)
+ fingerprint String @db.Char(64)
+ code String @unique @db.VarChar(32)
+ amountVnd BigInt @map("amount_vnd")
+ provider String @db.VarChar(12)
+ status String @default("PENDING") @db.VarChar(12)
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+ receiptIdentity String? @unique @map("receipt_identity") @db.VarChar(200)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ @@unique([walletId,keyHash])
+ @@index([walletId,createdAt])
+ @@index([status,expiresAt])
+ @@map("wallet_topups")
+}
+// One immutable transfer is one balanced debit/credit pair of the same amount.
+model WalletTransfer {
+ availableAfterVnd BigInt? @map("available_after_vnd")
+ heldAfterVnd BigInt? @map("held_after_vnd")
+ walletVersion Int? @map("wallet_version")
+ id String @id @default(uuid()) @db.Uuid
+ walletId String? @map("wallet_id") @db.Uuid
+ wallet Wallet? @relation(fields:[walletId],references:[id],onDelete:Restrict)
+ operationKey String @unique @map("operation_key") @db.VarChar(150)
+ kind String @db.VarChar(24)
+ fromAccount String @map("from_account") @db.VarChar(100)
+ toAccount String @map("to_account") @db.VarChar(100)
+ amountVnd BigInt @map("amount_vnd")
+ actorId String? @map("actor_id") @db.Uuid
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict,onUpdate:NoAction,map:"wallet_transfer_actor_fk")
+ reason String @db.VarChar(200)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ @@unique([walletId,walletVersion])
+ @@index([walletId,createdAt])
+ @@map("wallet_transfers")
+}
+model BusinessBankAccount {
+ updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+ id String @id @default(uuid()) @db.Uuid
+ businessId String @map("business_id") @db.Uuid
+ business Business @relation(fields:[businessId],references:[id],onDelete:Restrict)
+ bankCode String @map("bank_code") @db.VarChar(32)
+ bankName String @map("bank_name") @db.VarChar(100)
+ accountNumber String @map("account_number") @db.VarChar(64)
+ accountName String @map("account_name") @db.VarChar(120)
+ status String @default("PENDING") @db.VarChar(16)
+ isDefault Boolean @default(false) @map("is_default")
+ version Int @default(0)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ @@index([businessId,createdAt])
+ @@map("business_bank_accounts")
+}
+model BusinessPayable {
+ allocations WithdrawalAllocation[]
+ id String @id @default(uuid()) @db.Uuid
+ depositId String @unique @map("deposit_id") @db.Uuid
+ deposit BookingDeposit @relation(fields:[depositId],references:[id],onDelete:Restrict)
+ businessId String @map("business_id") @db.Uuid
+ business Business @relation(fields:[businessId],references:[id],onDelete:Restrict)
+ amountVnd BigInt @map("amount_vnd")
+ reason String @db.VarChar(40)
+ settlementId String? @map("settlement_id") @db.Uuid
+ settlement SimSettlement? @relation(fields:[settlementId],references:[id],onDelete:Restrict)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ @@index([businessId,settlementId,createdAt])
+ @@map("business_payables")
+}
+model SimSettlement {
+ walletScope String @default("DEMO") @map("wallet_scope") @db.VarChar(12)
+ id String @id @default(uuid()) @db.Uuid
+ businessId String @map("business_id") @db.Uuid
+ business Business @relation(fields:[businessId],references:[id],onDelete:Restrict)
+ operationKey String @unique @map("operation_key") @db.VarChar(150)
+ fingerprint String @db.Char(64)
+ status String @default("PENDING") @db.VarChar(24)
+ amountVnd BigInt @map("amount_vnd")
+ bankSnapshot Json @map("bank_snapshot")
+ periodStart DateTime @map("period_start") @db.Timestamptz(3)
+ periodEnd DateTime @map("period_end") @db.Timestamptz(3)
+ actorId String @map("actor_id") @db.Uuid
+ completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ payables BusinessPayable[]
+ @@index([businessId,createdAt])
+ @@map("sim_settlements")
+}
+
+// Internal payout workflow. Mock completion never represents an external bank transfer.
+model BusinessWithdrawal {
+ id String @id @default(uuid()) @db.Uuid
+ businessId String @map("business_id") @db.Uuid
+ business Business @relation(fields:[businessId],references:[id],onDelete:Restrict)
+ walletScope String @map("wallet_scope") @db.VarChar(12)
+ operationKey String @unique @map("operation_key") @db.VarChar(150)
+ fingerprint String @db.Char(64)
+ amountVnd BigInt @map("amount_vnd")
+ bankSnapshot Json @map("bank_snapshot")
+ status String @default("PENDING_APPROVAL") @db.VarChar(24)
+ version Int @default(0)
+ requestedBy String @map("requested_by") @db.Uuid
+ requester User @relation("WithdrawalRequester",fields:[requestedBy],references:[id],onDelete:Restrict)
+ reviewedBy String? @map("reviewed_by") @db.Uuid
+ reviewer User? @relation("WithdrawalReviewer",fields:[reviewedBy],references:[id],onDelete:Restrict)
+ reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+ completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+ reason String? @db.VarChar(500)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+ allocations WithdrawalAllocation[]
+ events WithdrawalEvent[]
+ attempts WithdrawalAttempt[]
+ @@index([businessId,walletScope,createdAt])
+ @@index([status,updatedAt])
+ @@map("business_withdrawals")
+}
+model WithdrawalAllocation {
+ id String @id @default(uuid()) @db.Uuid
+ withdrawalId String @map("withdrawal_id") @db.Uuid
+ withdrawal BusinessWithdrawal @relation(fields:[withdrawalId],references:[id],onDelete:Restrict)
+ payableId String @map("payable_id") @db.Uuid
+ payable BusinessPayable @relation(fields:[payableId],references:[id],onDelete:Restrict)
+ amountVnd BigInt @map("amount_vnd")
+ released Boolean @default(false)
+ @@unique([withdrawalId,payableId])
+ @@index([payableId,released])
+ @@map("withdrawal_allocations")
+}
+model WithdrawalEvent {
+ id String @id @default(uuid()) @db.Uuid
+ withdrawalId String @map("withdrawal_id") @db.Uuid
+ withdrawal BusinessWithdrawal @relation(fields:[withdrawalId],references:[id],onDelete:Restrict)
+ fromStatus String? @map("from_status") @db.VarChar(24)
+ toStatus String @map("to_status") @db.VarChar(24)
+ actorId String? @map("actor_id") @db.Uuid
+ actor User? @relation(fields:[actorId],references:[id],onDelete:Restrict)
+ reason String @db.VarChar(500)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ @@index([withdrawalId,createdAt])
+ @@map("withdrawal_events")
+}
+model WithdrawalAttempt {
+ id String @id @default(uuid()) @db.Uuid
+ withdrawalId String @map("withdrawal_id") @db.Uuid
+ withdrawal BusinessWithdrawal @relation(fields:[withdrawalId],references:[id],onDelete:Restrict)
+ sequence Int
+ provider String @default("MOCK") @db.VarChar(16)
+ status String @db.VarChar(16)
+ reference String? @db.VarChar(100)
+ errorCode String? @map("error_code") @db.VarChar(80)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ @@unique([withdrawalId,sequence])
+ @@map("withdrawal_attempts")
+}
+
+model PushDevice {
+  id             String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  tokenHash      String @unique @map("token_hash")
+  token          String
+  platform       String @default("android")
+  active         Boolean @default(true)
+  registeredAt   DateTime @default(now()) @map("registered_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId         String @map("user_id") @db.Uuid
+  user           User @relation(fields:[userId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  sessionId      String @map("session_id") @db.Uuid
+  session        UserSession @relation(fields:[sessionId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  deliveries     PushDelivery[]
+  @@index([userId,active])
+  @@index([installationId])
+  @@index([sessionId])
+  @@map("push_devices")
+}
+
+model PushDelivery {
+  id             String @id @default(uuid()) @db.Uuid
+  notificationId String @map("notification_id") @db.Uuid
+  notification   Notification @relation(fields:[notificationId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  deviceId       String @map("device_id") @db.Uuid
+  device         PushDevice @relation(fields:[deviceId],references:[id],onDelete:Restrict,onUpdate:Restrict)
+  sessionId      String @map("session_id") @db.Uuid
+  status         OutboxStatus @default(PENDING)
+  attempts       Int @default(0)
+  availableAt    DateTime @default(now()) @map("available_at") @db.Timestamptz(3)
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(3)
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+  lastError      String? @map("last_error")
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@unique([notificationId,deviceId,sessionId])
+  @@index([status,availableAt])
+  @@index([deviceId])
+  @@map("push_deliveries")
+}

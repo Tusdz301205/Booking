@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Beauty Book",
+    "name": "GlowMe",
     "slug": "beauty-book-mobile",
     "scheme": "beautybook",
     "version": "1.0.0",
@@ -24,7 +24,22 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép chọn ảnh để đính kèm đánh giá của bạn.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "glowme-bookings",
+          "color": "#805E46"
+        }
+      ]
     ]
   }
 }

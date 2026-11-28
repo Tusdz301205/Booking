@@ -1,0 +1,33 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID,randomBytes}=require('node:crypto'),{activeBooking}=require('./db-fixtures.cjs');
+test('HTTP service catalog validates decimal prices, filters approved HCMC tenants and preserves booking snapshots',async()=>{
+ const url=await require('./isolated-db.cjs').isolatedDatabase();process.env.DATABASE_URL=url.href;process.env.JWT_ACCESS_SECRET=randomBytes(48).toString('hex');process.env.JWT_REFRESH_SECRET=randomBytes(48).toString('hex');
+ const {createApp}=await import('../../dist/main.js'),{PrismaService}=await import('../../dist/prisma/prisma.service.js');const app=await createApp();
+ try{
+  await app.listen(0,'127.0.0.1');const base=await app.getUrl(),db=app.get(PrismaService).client;
+  const call=(method,path,data,token)=>fetch(base+'/api/v1/'+path,{method,headers:{...(data?{'content-type':'application/json'}:{}),...(token?{authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
+  const owner=async()=>{const email=randomUUID()+'@example.invalid',password='TEST ONLY Service password';assert.equal((await call('POST','auth/register',{email,password,fullName:'TEST ONLY Owner',accountType:'BUSINESS_OWNER'})).status,201);const login=await call('POST','auth/login',{email,password});assert.equal(login.status,200);const session=await login.json();const result=await call('POST','business',{name:'TEST ONLY Service business'},session.accessToken);assert.equal(result.status,201);return {...session,business:await result.json()};};
+  const a=await owner(),b=await owner(),category=await db.serviceCategory.create({data:{businessId:a.business.id,name:'TEST ONLY Hair',slug:randomUUID()}}),foreign=await db.serviceCategory.create({data:{businessId:b.business.id,name:'TEST ONLY foreign',slug:randomUUID()}}),deleted=await db.serviceCategory.create({data:{businessId:a.business.id,name:'TEST ONLY removed',slug:randomUUID(),deletedAt:new Date()}});
+  const province=await db.province.upsert({where:{code:'HCM'},update:{},create:{code:'HCM',name:'TEST ONLY HCM'}}),district=await db.district.create({data:{provinceId:province.id,code:randomUUID(),name:'TEST ONLY District'}}),branch=await db.branch.create({data:{businessId:a.business.id,name:'TEST ONLY branch',address:'SYNTHETIC',districtId:district.id}});
+  const path='services/branch/'+branch.id,valid={name:'  TEST ONLY Cut  ',categoryId:category.id,price:'123456789012.34',durationMinutes:30};
+  assert.equal((await call('POST',path,valid,b.accessToken)).status,403);
+  for(const price of ['-1','NaN','Infinity','1.001','1e3','1000000000000.00',12.50,null])assert.equal((await call('POST',path,{...valid,price},a.accessToken)).status,400);
+  for(const data of [{...valid,categoryId:foreign.id},{...valid,categoryId:deleted.id},{...valid,branchId:branch.id},{...valid,durationMinutes:0},{...valid,durationMinutes:1.5},{...valid,status:'APPROVED'},{...valid,isBookable:null}])assert.equal((await call('POST',path,data,a.accessToken)).status,400);
+  const result=await call('POST',path,valid,a.accessToken);assert.equal(result.status,201);const service=await result.json();assert.equal(service.name,'TEST ONLY Cut');assert.equal(service.price,valid.price);assert.equal(service.branchId,branch.id);
+  assert.equal((await call('GET','services/'+service.id)).status,404);assert.equal((await call('GET','services/'+service.id+'/manage',null,b.accessToken)).status,403);
+  assert.equal((await call('PATCH','services/'+service.id,{categoryId:foreign.id},a.accessToken)).status,400);assert.equal((await call('PATCH','services/'+service.id,{name:null},a.accessToken)).status,400);
+  assert.equal((await call('PATCH','services/'+service.id,{price:'0.10',description:null},a.accessToken)).status,200);
+  const second=await call('POST',path,{...valid,name:'TEST ONLY Second',price:'0.20'},a.accessToken);assert.equal(second.status,201);const other=await second.json();
+  const query='services?branchId='+branch.id;assert.equal((await (await call('GET',query)).json()).total,0);
+  await db.business.update({where:{id:a.business.id},data:{status:'APPROVED'}});assert.equal((await (await call('GET',query)).json()).total,0);await db.branch.update({where:{id:branch.id},data:{status:'APPROVED'}});
+  let visible=await (await call('GET',query+'&minPrice=0.10&maxPrice=0.20&sort=price-desc&limit=1')).json();assert.equal(visible.total,2);assert.equal(visible.items[0].id,other.id);assert.equal(typeof visible.items[0].price,'string');assert.equal(visible.limit,1);
+  visible=await (await call('GET',query+'&minPrice=0.10&maxPrice=0.10&search=cut&categoryId='+category.id+'&districtId='+district.id+'&businessId='+a.business.id)).json();assert.equal(visible.total,1);assert.equal(visible.items[0].id,service.id);
+  for(const suffix of ['&minPrice=2&maxPrice=1','&limit=101','&minPrice=NaN'])assert.equal((await call('GET',query+suffix)).status,400);
+  await db.service.update({where:{id:service.id},data:{status:'INACTIVE'}});assert.equal((await call('GET','services/'+service.id)).status,404);assert.equal((await (await call('GET',path+'/manage',null,a.accessToken)).json()).total,2);await db.service.update({where:{id:service.id},data:{status:'ACTIVE'}});
+  await db.serviceCategory.update({where:{id:category.id},data:{deletedAt:new Date()}});assert.equal((await (await call('GET',query)).json()).total,0);await db.serviceCategory.update({where:{id:category.id},data:{deletedAt:null}});
+  await db.branch.update({where:{id:branch.id},data:{districtId:null}});assert.equal((await (await call('GET',query)).json()).total,0);await db.branch.update({where:{id:branch.id},data:{districtId:district.id}});
+  const booking=await activeBooking(db,branch),item=await db.bookingService.findFirst({where:{bookingId:booking.id}}),before=await db.booking.findUnique({where:{id:booking.id}});
+  assert.equal((await call('PATCH','services/'+item.serviceId,{price:'999.99',name:'TEST ONLY changed'},a.accessToken)).status,200);assert.equal((await call('DELETE','services/'+item.serviceId,null,a.accessToken)).status,200);assert.equal((await call('GET','services/'+item.serviceId)).status,404);
+  const after=await db.bookingService.findUnique({where:{id:item.id}});assert.equal(after.priceFinalSnapshot.toString(),item.priceFinalSnapshot.toString());assert.equal(after.serviceNameSnapshot,item.serviceNameSnapshot);assert.equal((await db.booking.findUnique({where:{id:booking.id}})).totalEstimatedAmount.toString(),before.totalEstimatedAmount.toString());assert.equal(await db.service.count({where:{id:item.serviceId}}),1);
+  assert.equal(await db.auditLog.count({where:{entityId:item.serviceId,action:'SERVICE_DELETE'}}),1);
+ }finally{await app.close();}
+});

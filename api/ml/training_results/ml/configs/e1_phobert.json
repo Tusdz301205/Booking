@@ -1,0 +1,22 @@
+{
+  "model_name": "vinai/phobert-base",
+  "revision": "01daacda68afe13d83023d16ec647239e344a1e6",
+  "seeds": [42, 43, 44],
+  "learning_rate": 0.00002,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "batch_size": 16,
+  "eval_batch_size": 64,
+  "epochs": 8,
+  "early_stopping_patience": 2,
+  "dropout": 0.1,
+  "max_length": 256,
+  "max_grad_norm": 1.0,
+  "mixed_precision_train_and_dev": "bf16",
+  "final_test_precision": "CPU fp32, fixed before running Test; deployment parity checked separately",
+  "selection_metric": "macro_e2e_f1",
+  "selection_split": "dev",
+  "preprocessing": "prep-v1",
+  "gradient_accumulation_steps": 1,
+  "shuffle": "Python random.Random(seed): shuffle examples, construct batches, shuffle batch plan as in old trainer"
+}

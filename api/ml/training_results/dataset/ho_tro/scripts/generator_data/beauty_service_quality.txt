@@ -1,0 +1,201 @@
+# Beauty Services ABSA - mệnh đề SERVICE_QUALITY (kỹ thuật, tay nghề, kết quả, độ bền, đáp ứng yêu cầu).
+# Tay nghề của thợ thuộc SERVICE_QUALITY; thái độ, cách giao tiếp thuộc STAFF_ATTITUDE.
+# Định dạng: "@<NHÃN> [<NHÃN> ...]" mở một khối; mỗi dòng "[phạm vi] câu".
+# Mã nhãn: SQ=SERVICE_QUALITY, SA=STAFF_ATTITUDE, WT=WAIT_TIME, PR=PRICE; + tích cực, - tiêu cực, ~ trung tính.
+# Phạm vi: cut, chem, hair (=cut|chem), nail, spa, skin, other, * (mọi dịch vụ).
+# Slot: {svc} {staff} {price} {price2} {wl} {ws} {wm} {late} {time} {dur}
+
+@SQ+
+[*] Mọi chi tiết đều được làm tỉ mỉ, nhìn rất chỉn chu
+[*] Kết quả đúng y yêu cầu, không phải sửa gì
+[*] Làm xong mình tự tin hẳn
+[*] Hiệu quả thấy rõ ngay sau lần đầu
+[*] Kết quả giữ được lâu hơn mình nghĩ
+[hair] Tóc mềm mượt, vào nếp ngay mà không cần sấy nhiều
+[nail] Bộ móng nhìn sang chảnh, ai thấy cũng hỏi làm ở đâu
+[skin] Da mình đỡ khô và mịn hơn rõ rệt
+[spa] Massage xong ngủ ngon cả tuần
+[cut] Tóc cắt đúng kiểu trong ảnh mình đưa, hai bên mai tỉa rất gọn
+[cut] Cắt xong tóc vào nếp tự nhiên, gội ở nhà vẫn giữ được form
+[cut] Kiểu layer lên rất có hồn, mặt nhìn thon hẳn ra
+[cut] Mái thưa tỉa nhẹ thôi mà nhìn trẻ ra mấy tuổi
+[cut] Đường cắt sắc, hai tuần sau tóc dài ra vẫn đẹp
+[cut] Phần fade hai bên chuyển mượt, không lộ vệt tông đơ nào
+[cut] Tóc được tỉa bớt độ dày nên nhẹ hẳn, hết bị phồng như trước
+[cut] Tóc bob cắt chuẩn, hai bên dài đều nhau tăm tắp
+[cut] Kiểu tóc mới hợp khuôn mặt đến mức đồng nghiệp hỏi cắt ở đâu
+[cut] Thợ cắt có mắt thẩm mỹ, chỉnh một chút mà cả khuôn mặt sáng ra
+[cut] Cắt tóc cho bé nhà mình gọn gàng, bé ngồi yên mà vẫn xong đẹp
+[chem] Màu nhuộm lên chuẩn y như ảnh mẫu, ra nắng còn đẹp hơn
+[chem] Uốn xong lọn xoăn đều, bồng bềnh mà tóc không hề bị khô
+[chem] Tóc duỗi thẳng mượt, sờ vào mềm chứ không cứng đơ
+[chem] Màu giữ được hơn một tháng mới bắt đầu phai nhẹ
+[chem] Tẩy hai lần mà tóc vẫn không bị xơ, thuốc pha rất chuẩn
+[chem] Highlight sợi nhỏ, nhìn tự nhiên chứ không bị loang
+[chem] Phục hồi xong tóc óng hẳn, gần như hết chẻ ngọn
+[chem] Uốn setting vào nếp đẹp, sáng dậy vuốt nhẹ là vào form
+[chem] Chân tóc nhuộm đều màu với phần ngọn, không bị lệch tông
+[chem] Duỗi hơn hai tháng rồi tóc vẫn thẳng, chưa thấy xù lại
+[chem] Màu nâu khói lên đúng tông lạnh, không bị ngả đỏ chút nào
+[chem] Uốn cụp đuôi vừa phải, nhìn sang mà không bị già
+[chem] Ủ phục hồi xong tóc mềm như lụa, chải một lèo không vướng
+[hair] Sấy tạo kiểu xong nhìn như vừa đi chụp ảnh tạp chí
+[hair] Gội sạch, massage da đầu kỹ, đầu óc nhẹ tênh
+[nail] Móng sơn bóng, đều màu, viền sát mà không lem ra da
+[nail] Gel giữ gần ba tuần vẫn chưa bong góc nào
+[nail] Hoa nhí vẽ tỉ mỉ, nét mảnh y như mẫu trên Pinterest
+[nail] Da khóe được cắt sạch mà không hề bị chảy máu
+[nail] Form móng giũa đều, mười ngón như một
+[nail] Bột đắp mỏng tự nhiên, đeo cả tháng không bị kênh
+[nail] Đá đính chắc, rửa bát cả tuần chưa rơi viên nào
+[nail] Màu mắt mèo lên ánh rất đẹp, nghiêng tay là lấp lánh
+[nail] Móng chân làm kỹ, gót được chà mịn hẳn
+[nail] Ombre chuyển màu mượt, không bị vệt
+[nail] Tráng gương lên bóng như kim loại, chụp ảnh cực xịn
+[nail] Móng úp vừa khít, không bị cộm hay đau đầu ngón
+[spa] Massage đúng huyệt, lực tay vừa đủ, xong vai gáy nhẹ tênh
+[spa] Gội đầu dưỡng sinh xong ngủ một mạch tới sáng
+[spa] Đá nóng chườm lưng ấm đều, hết hẳn cái mỏi do ngồi văn phòng
+[spa] Ấn huyệt bàn chân xong đi lại nhẹ nhõm thấy rõ
+[spa] Xông hơi thải độc xong người nhẹ hẳn, da cũng mịn ra
+[spa] Bấm huyệt chuẩn, mấy chỗ đau mỏi lâu ngày đều được xử lý
+[spa] Massage mặt nhẹ nhàng, thư giãn tới mức suýt ngủ quên
+[spa] Tinh dầu thơm dịu, động tác massage đều tay từ đầu tới cuối
+[skin] Nặn mụn sạch nhân mà không để lại vết thâm
+[skin] Sau ba buổi điện di da căng bóng thấy rõ
+[skin] Peel xong da sáng đều màu, không bị bong tróc hay rát
+[skin] Mụn đầu đen được lấy gọn, lỗ chân lông nhìn nhỏ lại
+[skin] Làm facial xong mặt mềm mịn, trang điểm bám hơn hẳn
+[skin] Mụn viêm xẹp nhanh, chỉ một tuần đã gần lành
+[skin] Đắp mặt nạ và massage mặt kỹ, da dịu hẳn sau mấy ngày kích ứng
+[skin] Liệu trình trị thâm có hiệu quả, vết thâm mờ đi rõ rệt
+[skin] Da khô bong tróc của mình được cấp ẩm, giờ sờ mềm hẳn
+[other] Mi nối đều, cong tự nhiên, ba tuần chưa rụng sợi nào
+[other] Lông mày phun lên dáng hài hòa, màu nâu trầm rất tự nhiên
+[other] Triệt được năm buổi là lông mọc lại thưa hẳn
+[other] Wax sạch chân lông, da không bị đỏ hay nổi mẩn
+[other] Lớp makeup bám suốt buổi tiệc, chụp ảnh lên rất trong
+[other] Môi phun lên màu hồng đào đều, không bị loang lổ
+[other] Uốn mi cong vút, giữ được gần hai tháng
+[*] Làm xong nhìn ưng cực kỳ, đúng ý mình
+[*] Kết quả hơn cả mong đợi
+[*] Tay nghề chắc, làm đâu ra đấy
+[*] Đi nhiều chỗ rồi nhưng chỗ này làm đẹp nhất
+[*] Làm kỹ từng chút, không qua loa chỗ nào
+[*] Về nhà ai nhìn cũng khen
+[*] Chất lượng ổn định, lần nào đến cũng hài lòng với kết quả
+[*] Kỹ thuật rất chuyên nghiệp
+[*] Sản phẩm dùng loại tốt nên không bị kích ứng gì
+[*] Làm chuẩn từng bước, kết quả không chê vào đâu được
+[*] Lần đầu thử mà kết quả làm mình mê luôn
+
+@SQ-
+[*] Kết quả lởm khởm, không ra hình dạng gì
+[*] Làm xong phải tự về sửa lại
+[*] Mình dặn kỹ mà vẫn làm sai hoàn toàn
+[*] Chất lượng không ổn định, lần đẹp lần xấu
+[hair] Tóc khô xơ hơn trước khi làm
+[nail] Móng làm xong nhìn rất vụng về
+[skin] Da bị kích ứng nổi đỏ sau buổi làm
+[spa] Massage hời hợt, chẳng thấy đỡ mỏi
+[cut] Cắt lệch hai bên, về nhà soi gương mới thấy bên dài bên ngắn
+[cut] Dặn tỉa nhẹ mà bị cắt phăng gần một gang tay
+[cut] Mái bị cắt cụt, nhìn như đội mũ bảo hiểm
+[cut] Layer cắt chẳng ra layer, tóc xẹp lép
+[cut] Phía sau gáy cạo lởm chởm, còn sót mấy đường
+[cut] Cắt xong tóc vểnh tứ tung, vuốt kiểu gì cũng không vào nếp
+[cut] Kiểu tóc làm mặt trông già hẳn, chẳng giống ảnh mẫu chút nào
+[cut] Tỉa mỏng quá tay nên tóc lộ cả da đầu
+[cut] Đường cắt vụng, nhìn kỹ thấy tóc lởm chởm như bị gặm
+[cut] Cắt tóc mái cho mình mà lệch hẳn sang một bên
+[chem] Nhuộm nâu lạnh mà lên màu đỏ cam
+[chem] Tóc uốn xong khô xơ như rơm, chải là rụng
+[chem] Màu phai sạch sau đúng một tuần gội
+[chem] Duỗi xong ngọn tóc bị gãy, đuôi tóc như bị cháy
+[chem] Chân tóc bị loang, chỗ đậm chỗ nhạt
+[chem] Thuốc dính lên da đầu làm rát mấy ngày liền
+[chem] Lọn uốn bung hết chỉ sau ba hôm
+[chem] Tẩy tóc làm tóc đứt từng mảng
+[chem] Phục hồi xong tóc vẫn rít, chẳng mượt hơn chút nào
+[chem] Highlight bản to, loang như vằn hổ
+[chem] Uốn xong một bên xoăn một bên gần như thẳng
+[chem] Màu tóc lên xỉn, không có độ bóng như mẫu
+[nail] Sơn lem ra da, viền móng nham nhở
+[nail] Gel bong gần hết sau năm ngày
+[nail] Cắt khóe sâu quá làm ngón cái chảy máu, sưng mấy hôm
+[nail] Mẫu vẽ không giống hình, nét run và dày
+[nail] Móng giũa không đều, ngón vuông ngón tròn
+[nail] Bột đắp dày cộp, nhìn như móng giả
+[nail] Đá đính lỏng, hai hôm đã rơi mất ba viên
+[nail] Mặt sơn nổi bọt khí, sờ vào sần sùi
+[nail] Mài móng mạnh tay tới mức móng thật mỏng dính, đau ê ẩm
+[nail] Móng úp bị hở chân, nước vào làm móng thật bị ố
+[spa] Massage không đúng huyệt, chỉ xoa qua loa cho xong
+[spa] Lực tay mạnh quá làm lưng bầm mấy chỗ
+[spa] Gội dưỡng sinh mà nước lúc nóng lúc lạnh, xả không sạch dầu
+[spa] Đá nóng để quá nóng, bị rát cả lưng
+[spa] Bấm huyệt xong cổ còn đau hơn trước khi làm
+[spa] Phòng xông hơi nóng ngột ngạt, xong ra bị chóng mặt
+[spa] Động tác massage lặp đi lặp lại, chẳng thấy đỡ mỏi chút nào
+[skin] Nặn mụn xong mặt sưng đỏ, thâm cả tháng chưa hết
+[skin] Peel xong da bong tróc, rát như bị bỏng nắng
+[skin] Lấy nhân mụn không sạch, vài hôm sau mọc lại y nguyên
+[skin] Đắp mặt nạ xong nổi mẩn khắp hai má
+[skin] Làm sạch da không kỹ, lỗ chân lông bị bít và nổi thêm mụn
+[skin] Điện di mấy buổi liền mà da chẳng cải thiện gì
+[skin] Liệu trình trị nám làm da mỏng đi, ra nắng là đỏ rát
+[other] Mi nối bị vón, mấy sợi dính chùm vào nhau
+[other] Lông mày phun lên màu xanh đen, dáng lại lệch
+[other] Triệt xong da nổi mụn đỏ mà lông vẫn mọc dày
+[other] Wax không sạch, còn sót lông lưa thưa
+[other] Lớp nền bị mốc, chưa hết tiệc đã trôi gần hết
+[other] Keo nối mi làm cay mắt, đỏ hoe cả ngày
+[other] Môi phun bị loang, chỗ đậm chỗ nhạt
+[*] Làm ẩu, chỗ nào cũng thấy qua loa
+[*] Kết quả khác xa ảnh quảng cáo
+[*] Tay nghề non, làm đi làm lại vẫn không ra
+[*] Về nhà phải đi chỗ khác sửa lại
+[*] Mất công đi mà chẳng được như ý
+[*] Làm xong nhìn thất vọng toàn tập
+[*] Chất lượng xuống hẳn so với lần đầu mình đến
+[*] Không đúng yêu cầu mình đã dặn kỹ từ đầu
+[*] Kết quả tệ tới mức không dám chụp ảnh
+[*] Làm sai mà sửa mãi vẫn hỏng
+
+@SQ~
+[cut] Kiểu cắt thì bình thường, không đẹp mà cũng không xấu
+[cut] Tóc cắt theo kiểu cơ bản, chưa thấy gì đặc biệt
+[cut] Kiểu tóc tạm ổn, giống mấy lần cắt ở chỗ khác
+[cut] Cắt tóc nam kiểu phổ thông, tạm được
+[chem] Màu nhuộm lên tạm được, không quá giống mẫu mà cũng không lệch nhiều
+[chem] Uốn xong phải đợi vài ngày cho lọn vào nếp, giờ chưa biết thế nào
+[chem] Màu lên tông nâu cơ bản, kiểu phổ thông
+[chem] Độ xoăn ở mức vừa phải, chắc vài hôm nữa mới đánh giá được
+[chem] Tóc sau phục hồi thì cũng tạm, chưa thấy khác nhiều
+[chem] Duỗi mới được hai hôm nên chưa biết giữ được bao lâu
+[nail] Móng sơn một màu trơn, mẫu đơn giản thôi
+[nail] Gel mới làm hôm qua nên chưa biết giữ được bao lâu
+[nail] Mẫu nail cũng bình thường, kiểu tiệm nào cũng làm được
+[nail] Móng làm tạm ổn, không có gì nổi bật
+[spa] Massage ở mức tạm ổn, lực tay không mạnh không nhẹ
+[spa] Gội dưỡng sinh cũng giống mấy chỗ khác, không có gì nổi bật
+[spa] Liệu trình xông hơi làm theo quy trình cơ bản
+[spa] Massage cũng được, chưa đến mức thư giãn hẳn
+[skin] Da sau buổi đầu chưa thấy thay đổi rõ, chắc cần thêm vài buổi
+[skin] Hiệu quả facial chắc tùy cơ địa, mình thấy cũng tàm tạm
+[skin] Làm xong da mặt cũng như cũ, không tệ đi mà cũng chẳng khá hơn
+[skin] Mới làm buổi đầu của liệu trình nên chưa nói được gì nhiều
+[other] Mi nối độ dài vừa phải, kiểu tự nhiên cơ bản
+[other] Lông mày mới phun nên còn đậm, phải đợi bong xong mới biết màu thật
+[other] Triệt lông mới buổi đầu nên chưa đánh giá được
+[other] Makeup kiểu nhẹ nhàng cơ bản, tạm ổn
+[*] Chất lượng ở mức trung bình
+[*] Kết quả tạm chấp nhận được
+[*] Làm cũng được, không có gì để khen hay chê
+[*] Tay nghề bình thường, giống các tiệm khác trong khu
+[*] Làm theo đúng quy trình, không hơn không kém
+[*] Chất lượng cũng như mọi lần thôi
+[*] Kết quả bình thường, không có gì bất ngờ
+[*] Nói chung chất lượng ở mức tạm
+[*] Chưa thấy khác biệt gì so với chỗ cũ mình hay làm
+[*] Làm cơ bản, đủ dùng

@@ -1,0 +1,38 @@
+.bb-customer-header.bb-customer-header--clear { background: #ffffffed !important; border-color: #eee3e9 !important; box-shadow: 0 2px 12px #41243804; }
+.bb-customer-header--clear .bb-customer-header__inner { min-height: 4.7rem; gap: 1.5rem; }
+.bb-customer-header__nav { display: flex; align-items: center; justify-content: center; flex: 1; gap: .35rem; }
+.bb-customer-header__nav > a { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.5rem; padding: .55rem .75rem; border: 1px solid transparent; border-radius: .65rem; color: var(--color-muted); font-size: .75rem; font-weight: 550; white-space: nowrap; text-decoration: none; }
+.bb-customer-header__nav > a:hover { color: var(--color-accent-strong); background: #fdf7fa; }
+.bb-customer-header__nav > a[aria-current=page] { border-color: #f0dce6; background: #fbf0f5; color: var(--color-accent-strong); }
+.bb-customer-header--clear .bb-customer-header__actions { margin-left: 0; gap: .55rem; }
+.bb-customer-header--clear .bb-customer-header__notifications { width: 2.5rem; height: 2.5rem; border: 1px solid #eee5ea; border-radius: .75rem; background: white; color: var(--color-ink-2); }
+.bb-customer-header__unread { position: absolute; top: -.25rem; right: -.25rem; display: grid; place-items: center; min-width: 1.05rem; height: 1.05rem; padding-inline: .2rem; border: 2px solid white; border-radius: 2rem; background: var(--color-accent); color: white; font-size: .53rem; font-weight: 700; }
+.bb-customer-header--clear .bb-customer-account-trigger { min-height: 2.8rem; gap: .6rem; padding: .3rem .65rem .3rem .35rem; border: 1px solid #eee4ea; border-radius: .9rem; background: #fff; box-shadow: 0 2px 5px #4d263504; transition: border-color 150ms,background-color 150ms,box-shadow 150ms; }
+.bb-customer-header--clear .bb-customer-account-trigger:hover { background: #fefafd; border-color: #e3c6d5; box-shadow: 0 3px 10px #6f34540a; }
+.bb-customer-header--clear .bb-customer-account-trigger--active { border-color: #eee4ea; background: #fff; }
+.bb-customer-header--clear .bb-customer-account-trigger--open { border-color: #dcb4c9; background: #fdf5f9; box-shadow: 0 0 0 3px #f9edf3; }
+.bb-customer-header--clear .bb-customer-account-trigger__avatar { width: 2.05rem; height: 2.05rem; border: 1px solid #ecd1df; border-radius: .7rem; background: linear-gradient(145deg,#faeff5,#f1dce7); color: var(--color-accent-strong); font-size: .68rem; font-weight: 700; }
+.bb-customer-header--clear .bb-customer-account-trigger__text strong { max-width: 8rem; font-size: .75rem; font-weight: 650; line-height: 1.4; }
+.bb-customer-header--clear .bb-customer-account-trigger__text { display: grid; gap: .05rem; padding-right: .3rem; }
+.bb-customer-header--clear .bb-customer-account-trigger__text small { color: #9b8492; font-size: .58rem; line-height: 1.4; font-weight: 400; }
+.bb-customer-header--clear .bb-customer-account-trigger > svg { width: .8rem; color: #ad96a4; }
+.bb-customer-header--clear .bb-customer-cta { min-height: 2.65rem; padding-inline: 1rem; gap: .45rem; border-radius: .8rem; font-size: .75rem; font-weight: 650; box-shadow: 0 4px 12px #bf337518; }
+.bb-customer-account__group + .bb-customer-account__group { margin-top: .5rem; padding-top: .7rem; border-top: 1px solid var(--color-border-base); }
+@media(min-width: 48rem) { .bb-customer-account-layer { top: 4.7rem; } }
+@media(max-width: 68rem) {
+ .bb-customer-header__nav { gap: .1rem; }
+ .bb-customer-header__nav > a { padding-inline: .5rem; font-size: .7rem; }
+ .bb-customer-header--clear .bb-customer-header__inner { gap: 1rem; }
+ .bb-customer-header--clear .bb-customer-account-trigger__text { display: none; }
+}
+@media(max-width: 57rem) {
+ .bb-customer-header__nav { display: none; }
+ .bb-customer-header--clear .bb-customer-header__actions { margin-left: auto; }
+ .bb-customer-header--clear .bb-customer-account-trigger__text { display: grid; }
+}
+@media(max-width: 47.99rem) {
+ .bb-customer-header--clear .bb-customer-header__inner { min-height: 4.25rem; gap: .65rem; }
+ .bb-customer-header--clear .bb-customer-account-trigger__text { display: none; }
+ .bb-customer-header--clear .bb-customer-header__actions { gap: .45rem; }
+ .bb-customer-header--clear .bb-customer-cta { display: none; }
+}

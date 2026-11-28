@@ -1,0 +1,35 @@
+{
+ "experiment": "E0 TF-IDF + Logistic Regression (Beauty)",
+ "seed": 42,
+ "dataset_version": "ABSA_Dataset_Expansion/beauty_services_absa csv sha256 train=21fbe28ef539 dev=cf3e8e5631a8 test=cc7a44b17fab",
+ "preprocessing": "prep-v1 (normalize only, no segmentation)",
+ "grid": {
+  "features": [
+   "word",
+   "char",
+   "word+char"
+  ],
+  "min_df": [
+   1,
+   2
+  ],
+  "C": [
+   0.5,
+   1,
+   2,
+   4,
+   8,
+   16,
+   32,
+   64,
+   128,
+   256
+  ],
+  "class_weight": [
+   "none",
+   "balanced"
+  ]
+ },
+ "selection_metric": "dev macro_e2e_f1",
+ "output_dir": "baseline"
+}

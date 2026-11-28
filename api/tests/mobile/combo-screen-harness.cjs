@@ -1,0 +1,18 @@
+const { setup } = require('./combo-detail-fixture.cjs');
+exports.setup = (options = {}) => {
+  let focused = true, backs = 0; const navigations = [], pushes = [];
+  const f = setup({ ...options, entry: 'src/screens/ComboDetailScreen.tsx', mocks: {
+    'react-native': { Text: 'Text', View: 'View', ScrollView: 'ScrollView', StyleSheet: { create: value => value } },
+    'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView', useSafeAreaInsets: () => ({ top: 24, bottom: 20 }) },
+    '@expo/vector-icons': { Ionicons: 'Ionicons' }, '@react-navigation/native': { useIsFocused: () => focused },
+    '../ui': Object.fromEntries(['AppButton', 'EmptyState', 'LoadingState', 'Notice', 'IconButton'].map(key => [key, key])),
+    '../components/home/BannerCarousel': { __esModule: true, default: 'BannerCarousel' }, '../components/home/ComboCard': { __esModule: true, default: 'ComboCard' },
+  } });
+  const props = { route: { name: 'ComboDetail', key: 'TEST ONLY ComboDetail', params: { comboId: f.rows.combo.id } }, navigation: { navigate: (...args) => navigations.push(args), push: (...args) => pushes.push(args), goBack: () => { backs++; } } }, render = f.h.render;
+  f.h.render = () => render(props);
+  const all = (tree, type, predicate = () => true) => { const found = []; function walk(node) { if (!node || typeof node !== 'object') return; if (Array.isArray(node)) return node.forEach(walk); if (node.type === type && predicate(node.props)) found.push(node); walk(node.props?.children); if (typeof node.type === 'function' && node.type.name === 'DetailPageStatus') walk(node.type(node.props)); } walk(tree); return found; };
+  return Object.assign(f, { props, navigations, pushes, setFocused: value => { focused = value; }, getBacks: () => backs, all, find: (tree, type, predicate) => all(tree, type, predicate)[0],
+    text: tree => all(tree, 'Text').map(node => { const content = value => Array.isArray(value) ? value.map(content).join('') : typeof value === 'string' || typeof value === 'number' ? String(value) : ''; return content(node.props.children); }).join(' '),
+  });
+};
+exports.paint = async f => { let tree; for (let frame = 0; frame < 4; frame++) { tree = f.h.render(); f.h.flush(); for (let n = 0; n < 4; n++) await new Promise(resolve => setImmediate(resolve)); } tree = f.h.render(); f.h.flush(); return tree; };

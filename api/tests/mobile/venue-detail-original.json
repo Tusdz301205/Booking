@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "path": "mobile/src/screens/VenueDetailScreen.tsx",
+      "originSha256": "feddfb54677cd77f38d8a1a00cdc542d6b3937f2fa0125228949b4cdde6b5ca9",
+      "normalizedStyleSha256": "f8cf407705de369d1348423f92d4a43a3dee34d9a1c958da4bb6a28b1e0c2721"
+    },
+    {
+      "path": "mobile/src/components/VenueMap.tsx",
+      "originSha256": "ab4a23d0c69eba11a033d38e9e78f08061f8105b9d3c2cfc3c8d7364b19b6ab6",
+      "normalizedStyleSha256": "22b9e0a517844a85351d72b0990e942d3660105a35de4e50be086007ddbc455c"
+    },
+    {
+      "path": "mobile/src/components/home/BannerCarousel.tsx",
+      "originSha256": "a498878ab6fb9c04fd03275c8943c061c9edb6d1041aaca59d7e346dd6f21a2a",
+      "normalizedStyleSha256": "d0dca9d951f73230cbb56a218581cef9036a9d18f717c30e60a26ada3dc060cc"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules
+.env
+.local/
+.portable-*.local
+/ml/.venv/
+/ml/glowme_ml/ml/.runtime/
+/ml/glowme_ml/runs/
+__pycache__/
+*.pyc

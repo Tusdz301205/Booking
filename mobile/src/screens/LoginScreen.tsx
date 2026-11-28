@@ -1,165 +1,57 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AuthField from '../components/AuthField';
 import AuthScreenLayout from '../components/AuthScreenLayout';
-import { colors, radius, space, type } from '../theme';
+import { colors, space, type } from '../theme';
 import { useAuth } from '../context/AuthContext';
-import { ApiError } from '../api/client';
 import { AppButton, Notice } from '../ui';
-import type { RootStackParamList } from '../navigation/RootStack';
+import type { AuthStackParamList } from '../navigation/authTypes';
+import { captureApiSession, isApiSessionCurrent } from '../api/client';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
-type Workspace = 'CUSTOMER' | 'SALON' | 'PLATFORM';
-
+type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const WORKSPACE_COPY: Record<Workspace, { label: string; detail: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  CUSTOMER: { label: 'Không gian khách hàng', detail: 'Đặt và theo dõi lịch hẹn của bạn', icon: 'person-outline' },
-  SALON: { label: 'Không gian vận hành', detail: 'Công việc nhân viên hoặc quản lý doanh nghiệp', icon: 'briefcase-outline' },
-  PLATFORM: { label: 'Không gian quản trị (web)', detail: 'Quản trị nền tảng thực hiện trên web', icon: 'desktop-outline' },
-};
-
 export default function LoginScreen({ navigation, route }: Props) {
-  const { login, user, isSubmitting, error, clearError } = useAuth();
+  const { login, user, phase, isSubmitting, error, clearError, canRetry, retryRestore } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [workspace, setWorkspace] = useState<Workspace>();
-  const [businesses, setBusinesses] = useState<Array<{ id: string; name: string }>>([]);
-  const [businessId, setBusinessId] = useState<string>();
-  const [availableWorkspaces, setAvailableWorkspaces] = useState<Workspace[]>([]);
-
-  useEffect(() => {
-    clearError();
-  }, [clearError]);
-
-  useEffect(() => {
-    if (user?.workspace === 'CUSTOMER') finish();
-    // Operational sessions remount RootStack with the server-authorized shell.
-  }, [user]);
-
-  const emailError = submitted && !EMAIL_PATTERN.test(email.trim()) ? 'Vui lòng nhập email hợp lệ.' : undefined;
-  const passwordError = submitted && password.length < 6 ? 'Mật khẩu phải có ít nhất 6 ký tự.' : undefined;
-
+  const lifecycle = useRef({ active: true, busy: false }), navigated = useRef(false);
+  const entered = useRef(false), entryLease = useRef(captureApiSession());
+  useEffect(() => { const life = { active: true, busy: false }; lifecycle.current = life; return () => { life.active = false; }; }, []);
+  useEffect(() => { if (!entered.current) { entered.current = true; if (isApiSessionCurrent(entryLease.current)) clearError(); } }, []);
   const finish = () => {
-    if (route.params?.returnTo === 'previous' && navigation.canGoBack()) {
-      navigation.goBack();
-      return;
-    }
-    navigation.replace('MainTabs', { screen: 'TaiKhoan' });
+    if (!lifecycle.current.active || navigated.current) return;
+    navigated.current = true;
+    if (route.params?.returnTo === 'previous' && navigation.canGoBack()) navigation.goBack();
+    else navigation.replace('MainTabs', { screen: 'TaiKhoan' });
   };
-
+  useEffect(() => { if (user?.workspace === 'CUSTOMER' && phase === 'AUTHENTICATED') finish(); }, [user?.id, user?.sessionId, phase]);
+  const validEmail = email.trim().length <= 254 && EMAIL_PATTERN.test(email.trim());
+  const normalizedPassword = password.trim();
+  const validPassword = normalizedPassword.length >= 1 && normalizedPassword.length <= 128;
+  const blocked = () => !lifecycle.current.active || lifecycle.current.busy || isSubmitting;
   const submit = async () => {
-    setSubmitted(true);
-    clearError();
-    if (!EMAIL_PATTERN.test(email.trim()) || password.length < 6) return;
-    try {
-      await login(email, password, { workspace, businessId });
-      setPassword('');
-      setEmail('');
-    } catch (reason) {
-      if (reason instanceof ApiError && reason.payload && typeof reason.payload === 'object') {
-        const payload = reason.payload as { code?: string; businesses?: Array<{ id: string; name: string }>; availableWorkspaces?: Workspace[] };
-        if (payload.code === 'BUSINESS_REQUIRED') setBusinesses(payload.businesses ?? []);
-        if (payload.code === 'WORKSPACE_REQUIRED') setAvailableWorkspaces(payload.availableWorkspaces ?? []);
-      }
-      // AuthContext exposes the normalized API message in the form.
-    }
+    if (blocked()) return;
+    setSubmitted(true); clearError();
+    if (!validEmail || !validPassword) return;
+    const life = lifecycle.current; life.busy = true;
+    try { await login(email, normalizedPassword); if (lifecycle.current === life && life.active) { setPassword(''); setEmail(''); } }
+    catch { /* The current provider exposes normalized errors and recovery. */ }
+    finally { if (lifecycle.current === life) life.busy = false; }
   };
-
-  const resetChallenge = () => { setBusinesses([]); setBusinessId(undefined); setWorkspace(undefined); setAvailableWorkspaces([]); };
-
   return (
-    <AuthScreenLayout title="Chào mừng trở lại" onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.replace('MainTabs')}>
-      {availableWorkspaces.length > 0 && (
-        <View style={styles.challenge}>
-          <Text accessibilityRole="header" style={styles.challengeTitle}>Tài khoản có nhiều không gian. Chọn nơi bạn muốn vào:</Text>
-          {availableWorkspaces.map((value) => (
-            <Choice key={value} icon={WORKSPACE_COPY[value].icon} label={WORKSPACE_COPY[value].label} detail={WORKSPACE_COPY[value].detail} disabled={isSubmitting} onPress={() => { setWorkspace(value); setAvailableWorkspaces([]); clearError(); }} />
-          ))}
-        </View>
-      )}
-      {businesses.length > 0 && (
-        <View accessibilityRole="radiogroup" style={styles.challenge}>
-          <Text accessibilityRole="header" style={styles.challengeTitle}>Chọn doanh nghiệp để tiếp tục:</Text>
-          {businesses.map((business) => (
-            <Choice key={business.id} radio selected={businessId === business.id} icon="business-outline" label={business.name} disabled={isSubmitting} onPress={() => { setBusinessId(business.id); clearError(); }} />
-          ))}
-        </View>
-      )}
-      <AuthField
-        label="Email"
-        icon="mail-outline"
-        value={email}
-        onChangeText={(value) => { setEmail(value); resetChallenge(); if (error) clearError(); }}
-        placeholder="email@example.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-        error={emailError}
-      />
-      <AuthField
-        label="Mật khẩu"
-        icon="lock-closed-outline"
-        password
-        value={password}
-        onChangeText={(value) => { setPassword(value); resetChallenge(); if (error) clearError(); }}
-        placeholder="Nhập mật khẩu"
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="done"
-        onSubmitEditing={() => void submit()}
-        error={passwordError}
-      />
-      <Pressable accessibilityRole="link" onPress={() => navigation.navigate('ForgotPassword')} style={styles.forgot}>
-        <Text style={styles.forgotText}>Quên mật khẩu?</Text>
-      </Pressable>
-      {!!error && <Notice tone="error" message={error} style={styles.notice} />}
-      <AppButton label={workspace || businessId ? 'Tiếp tục đăng nhập' : 'Đăng nhập'} loading={isSubmitting} onPress={() => void submit()} />
-      {!workspace || workspace === 'CUSTOMER' ? (
-        <View style={styles.switchRow}>
-          <Text style={styles.switchLabel}>Chưa có tài khoản?</Text>
-          <Pressable accessibilityRole="link" onPress={() => navigation.navigate('Register', route.params)} style={styles.switchAction}>
-            <Text style={styles.switchActionText}>Đăng ký khách hàng</Text>
-          </Pressable>
-        </View>
-      ) : <Text style={styles.operational}>Dùng tài khoản vận hành do doanh nghiệp cấp. Đăng ký chủ doanh nghiệp thực hiện trên phiên bản web.</Text>}
+    <AuthScreenLayout title="Chào mừng trở lại" onBack={() => { if (!blocked()) navigation.canGoBack() ? navigation.goBack() : navigation.replace('MainTabs'); }}>
+      <AuthField label="Email" icon="mail-outline" value={email} onChangeText={value => { if (!blocked()) { setEmail(value); if (error) clearError(); } }} editable={!isSubmitting} maxLength={254} placeholder="email@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="next" error={submitted && !validEmail ? 'Vui lòng nhập email hợp lệ.' : undefined} />
+      <AuthField label="Mật khẩu" icon="lock-closed-outline" password value={password} onChangeText={value => { if (!blocked()) { setPassword(value); if (error) clearError(); } }} onBlur={() => { if (!blocked()) setPassword(current => current.trim()); }} editable={!isSubmitting} maxLength={128} placeholder="Nhập mật khẩu" autoComplete="current-password" textContentType="password" returnKeyType="done" onSubmitEditing={() => void submit()} error={submitted && !validPassword ? 'Vui lòng nhập mật khẩu từ 1 đến 128 ký tự.' : undefined} />
+      <Pressable accessibilityRole="link" disabled={isSubmitting} onPress={() => { if (!blocked()) navigation.navigate('ForgotPassword'); }} style={styles.forgot}><Text style={styles.forgotText}>Quên mật khẩu?</Text></Pressable>
+      {!!error && <Notice tone="error" message={error} style={styles.notice} actionLabel={canRetry ? 'Thử lại' : undefined} onAction={canRetry ? () => { if (!blocked()) void retryRestore().catch(() => {}); } : undefined} />}
+      <AppButton label="Đăng nhập" loading={isSubmitting} onPress={() => void submit()} />
+      <View style={styles.switchRow}><Text style={styles.switchLabel}>Chưa có tài khoản?</Text><Pressable accessibilityRole="link" disabled={isSubmitting} onPress={() => { if (!blocked()) navigation.navigate('Register', route.params); }} style={styles.switchAction}><Text style={styles.switchActionText}>Đăng ký khách hàng</Text></Pressable></View>
     </AuthScreenLayout>
   );
 }
-
-function Choice({ label, detail, icon, onPress, disabled, radio, selected }: { label: string; detail?: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void; disabled?: boolean; radio?: boolean; selected?: boolean }) {
-  return (
-    <Pressable
-      accessibilityRole={radio ? 'radio' : 'button'}
-      accessibilityState={radio ? { checked: Boolean(selected), disabled } : { disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.choice, selected && styles.choiceSelected, pressed && { backgroundColor: colors.surfacePressed }]}
-    >
-      <Ionicons accessible={false} name={icon} size={22} color={selected ? colors.primary : colors.secondary} />
-      <View style={styles.flex}>
-        <Text style={styles.choiceLabel}>{label}</Text>
-        {detail ? <Text style={styles.choiceDetail}>{detail}</Text> : null}
-      </View>
-      <Ionicons accessible={false} name={radio ? (selected ? 'radio-button-on' : 'radio-button-off') : 'chevron-forward'} size={20} color={selected ? colors.primary : colors.secondaryText} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
-  challenge: { gap: space.sm, marginBottom: space.xl },
-  challengeTitle: { ...type.secondaryStrong, color: colors.heading },
-  choice: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface },
-  choiceSelected: { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primarySoft },
-  choiceLabel: { ...type.bodyStrong },
-  choiceDetail: { ...type.caption },
   forgot: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center', marginTop: -space.sm, marginBottom: space.md },
   forgotText: { ...type.secondaryStrong, color: colors.primary },
   notice: { marginBottom: space.lg },
@@ -167,5 +59,4 @@ const styles = StyleSheet.create({
   switchLabel: { ...type.secondary },
   switchAction: { minHeight: 44, justifyContent: 'center' },
   switchActionText: { ...type.secondaryStrong, color: colors.primary },
-  operational: { ...type.secondary, textAlign: 'center', marginTop: space.lg },
 });

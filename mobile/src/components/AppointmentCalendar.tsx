@@ -5,15 +5,21 @@ import { AppButton, IconButton } from '../ui';
 
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
+// Civil HCMC calendar dates are encoded at UTC midnight; device timezone and
+// DST do not change a grid cell. setUTCFullYear also preserves years1..99.
+export function calendarDate(year: number, month: number, day: number): Date {
+  const value = new Date(0); value.setUTCFullYear(year, month, day); value.setUTCHours(0, 0, 0, 0); return value;
+}
+
 export function dateKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${String(y).padStart(4, '0')}-${m}-${d}`;
 }
 
 function isSameDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  return a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth() && a.getUTCDate() === b.getUTCDate();
 }
 
 export interface DayMark {
@@ -28,22 +34,23 @@ interface Props {
   selectedDateKey: string;
   onSelectDate: (key: string) => void;
   marks: Record<string, DayMark>;
+  marksKnown?: boolean;
 }
 
 const DOTS = { upcoming: tones.info.fg, completed: tones.success.fg, cancelled: tones.neutral.fg };
 
-export default function AppointmentCalendar({ visibleMonth, onChangeMonth, selectedDateKey, onSelectDate, marks }: Props) {
-  const today = new Date();
+export default function AppointmentCalendar({ visibleMonth, onChangeMonth, selectedDateKey, onSelectDate, marks, marksKnown = false }: Props) {
+  const today = new Date(Date.now() + 7 * 3600000);
 
   const weeks = useMemo(() => {
-    const year = visibleMonth.getFullYear();
-    const month = visibleMonth.getMonth();
-    const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
-    const gridStart = new Date(year, month, 1 - firstWeekday);
+    const year = visibleMonth.getUTCFullYear();
+    const month = visibleMonth.getUTCMonth();
+    const firstWeekday = (calendarDate(year, month, 1).getUTCDay() + 6) % 7;
+    const gridStart = calendarDate(year, month, 1 - firstWeekday);
     const cells: Date[] = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(gridStart);
-      d.setDate(gridStart.getDate() + i);
+      d.setUTCDate(gridStart.getUTCDate() + i);
       cells.push(d);
     }
     const rows: Date[][] = [];
@@ -51,15 +58,15 @@ export default function AppointmentCalendar({ visibleMonth, onChangeMonth, selec
     return rows;
   }, [visibleMonth]);
 
-  const goPrevMonth = () => onChangeMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1));
-  const goNextMonth = () => onChangeMonth(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1));
-  const goToday = () => { onChangeMonth(new Date(today.getFullYear(), today.getMonth(), 1)); onSelectDate(dateKey(today)); };
+  const goPrevMonth = () => onChangeMonth(calendarDate(visibleMonth.getUTCFullYear(), visibleMonth.getUTCMonth() - 1, 1));
+  const goNextMonth = () => onChangeMonth(calendarDate(visibleMonth.getUTCFullYear(), visibleMonth.getUTCMonth() + 1, 1));
+  const goToday = () => { const fresh = new Date(Date.now() + 7 * 3600000); onChangeMonth(calendarDate(fresh.getUTCFullYear(), fresh.getUTCMonth(), 1)); onSelectDate(dateKey(fresh)); };
 
   return (
     <View style={styles.container}>
       <View style={styles.monthHeader}>
         <IconButton icon="chevron-back" label="Tháng trước" onPress={goPrevMonth} />
-        <Text accessibilityRole="header" style={styles.monthLabel}>Tháng {visibleMonth.getMonth() + 1}/{visibleMonth.getFullYear()}</Text>
+        <Text accessibilityRole="header" style={styles.monthLabel}>Tháng {visibleMonth.getUTCMonth() + 1}/{visibleMonth.getUTCFullYear()}</Text>
         <IconButton icon="chevron-forward" label="Tháng sau" onPress={goNextMonth} />
       </View>
 
@@ -71,22 +78,22 @@ export default function AppointmentCalendar({ visibleMonth, onChangeMonth, selec
         <View key={weekIndex} style={styles.weekRow}>
           {week.map((day) => {
             const key = dateKey(day);
-            const isCurrentMonth = day.getMonth() === visibleMonth.getMonth();
+            const isCurrentMonth = day.getUTCMonth() === visibleMonth.getUTCMonth();
             const isSelected = key === selectedDateKey;
             const isToday = isSameDay(day, today);
-            const mark = marks[key];
-            const markLabel = mark ? [mark.hasUpcoming && 'có lịch sắp tới', mark.hasCompleted && 'có lịch sử lịch hẹn', mark.hasCancelled && 'có lịch đã hủy'].filter(Boolean).join(', ') : 'không có lịch';
+            const mark = marksKnown ? marks[key] : undefined;
+            const markLabel = !marksKnown ? 'chưa tải dữ liệu lịch' : mark ? [mark.hasUpcoming && 'có lịch sắp tới', mark.hasCompleted && 'có lịch sử lịch hẹn', mark.hasCancelled && 'có lịch đã hủy'].filter(Boolean).join(', ') : 'không có lịch';
             return (
               <Pressable
                 key={key}
                 accessibilityRole="button"
-                accessibilityLabel={`${day.getDate()}/${day.getMonth() + 1}${isToday ? ', hôm nay' : ''}, ${markLabel}`}
+                accessibilityLabel={`${day.getUTCDate()}/${day.getUTCMonth() + 1}${isToday ? ', hôm nay' : ''}, ${markLabel}`}
                 accessibilityState={{ selected: isSelected }}
                 style={styles.dayCell}
                 onPress={() => onSelectDate(key)}
               >
                 <View style={[styles.dayCircle, isSelected && styles.dayCircleSelected, !isSelected && isToday && styles.dayCircleToday]}>
-                  <Text style={[styles.dayText, !isCurrentMonth && styles.dayTextMuted, isSelected && styles.dayTextSelected, !isSelected && isToday && styles.dayTextToday]}>{day.getDate()}</Text>
+                  <Text style={[styles.dayText, !isCurrentMonth && styles.dayTextMuted, isSelected && styles.dayTextSelected, !isSelected && isToday && styles.dayTextToday]}>{day.getUTCDate()}</Text>
                 </View>
                 <View style={styles.dotsRow}>
                   {mark?.hasUpcoming ? <View style={[styles.dot, { backgroundColor: DOTS.upcoming }]} /> : null}

@@ -1,0 +1,22 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto'),{catalogHarness}=require('./catalog-harness.cjs'),settle=()=>new Promise(resolve=>setImmediate(resolve));
+const hook=()=>catalogHarness('src/hooks/useCatalogResource.js','useCatalogResource');
+test('catalog checks exact Branch and Service binding before a dependent read, including missing parent',async()=>{
+ const wrong=await hook();wrong.render({branchId:wrong.branchId});wrong.flush();await wrong.reply(0,{id:wrong.branchId,businessId:randomUUID()});assert.match(wrong.render({branchId:wrong.branchId}).error,/không thuộc/);assert.equal(wrong.calls.length,1);
+ const service=await hook(),props={branchId:service.branchId,serviceId:service.serviceId};service.render(props);service.flush();await service.reply(0,{id:service.branchId,businessId:service.businessId});assert.equal(service.calls[1].method,'service.getById');await service.reply(1,{id:service.serviceId,branchId:randomUUID()});assert.match(service.render(props).error,/không thuộc/);assert.equal(service.calls.length,2);
+ const valid=await hook(),p={branchId:valid.branchId,serviceId:valid.serviceId};valid.render(p);valid.flush();await valid.reply(0,{id:valid.branchId,businessId:valid.businessId});await valid.reply(1,{id:valid.serviceId,branchId:valid.branchId});await valid.reply(2,{items:['TEST ONLY']});assert.equal(valid.render(p).ready,true);
+ const missing=await hook();missing.render({serviceId:missing.serviceId});missing.flush();await settle();assert.match(missing.render({serviceId:missing.serviceId}).error,/Chọn chi nhánh/);assert.equal(missing.calls.length,0);
+});
+test('catalog serializes writes and keeps real success through failed reload; explicit retry repeats only read',async()=>{
+ const h=await hook();let r=await h.ready();let finish,writes=0;const save=r.mutate(()=>{writes++;return new Promise(resolve=>finish=resolve);},'TEST ONLY committed');assert.equal(await r.mutate(async()=>writes++,'TEST ONLY duplicate'),false);assert.equal(r.canEdit(),false);assert.equal(writes,1);finish({id:'committed'});await settle();h.calls[1].reject(Error('TEST ONLY GET offline'));assert.equal(await save,true);r=h.render();assert.equal(r.lastMutation.id,'committed');assert.equal(r.error,'TEST ONLY GET offline');assert.equal(r.mutationError,'');assert.equal(h.toasts.length,1);const reload=r.reload();await h.reply(2,{items:[],total:0,page:1,limit:20});await reload;r=h.render();assert.equal(r.ready,true);assert.equal(r.lastMutation.id,'committed');assert.equal(writes,1);
+ assert.equal(await r.mutate(async()=>{throw Error('TEST ONLY 409 in use');},'TEST ONLY fake'),false);assert.equal(h.render().mutationError,'TEST ONLY 409 in use');assert.equal(h.toasts.length,1);
+});
+test('catalog captures credential lease at mount and blocks old edits immediately while a reload is pending',async()=>{
+ const h=await hook(),r=await h.ready();const reload=r.reload();let writes=0;assert.equal(await r.mutate(async()=>writes++,'TEST ONLY during GET'),false);await h.reply(1,{items:[]});await reload;h.state.generation++;assert.equal(await r.mutate(async()=>writes++,'TEST ONLY new credential'),false);assert.equal(writes,0);
+});
+test('catalog rejects delayed results and old callbacks after credentials, context ABA, permission, props and lifecycle changes',async()=>{
+ for(const change of [h=>{h.state.contextRevision+=2;},h=>{h.state.generation++;},h=>{h.state.permission=false;},h=>{h.state.user={...h.state.user,sessionId:randomUUID()};},h=>{h.state.tenantId=randomUUID();},h=>{h.dispose();},h=>{h.render({resourceKey:'next page'});}]){
+  const h=await hook(),r=await h.ready();let finish,writes=0;const pending=r.mutate(()=>new Promise(resolve=>finish=resolve),'TEST ONLY late');change(h);finish({id:'old'});assert.equal(await pending,false);assert.equal(h.toasts.length,0);assert.equal(await r.mutate(async()=>writes++,'TEST ONLY stale'),false);assert.equal(writes,0);
+ }
+ const read=await hook();read.render();read.flush();read.render({resourceKey:'new'});read.flush();await read.reply(0,{items:['OLD PRIVATE ROW']});assert.equal(read.render({resourceKey:'new'}).value,null);await read.reply(1,{items:['NEW']});assert.equal(read.render({resourceKey:'new'}).value.items[0],'NEW');
+ const strict=await hook();strict.render();strict.flush();strict.restart();strict.render();strict.flush();await strict.reply(0,{items:['DISPOSED']});assert.equal(strict.render().ready,false);await strict.reply(1,{items:['CURRENT']});assert.equal(strict.render().value.items[0],'CURRENT');
+});

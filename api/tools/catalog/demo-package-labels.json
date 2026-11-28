@@ -1,0 +1,322 @@
+[
+  {
+    "id": "a5a2d9fb-a49a-500c-8915-c41868d1c1f7",
+    "serviceId": "c9133c8f-0c39-5cf1-903d-322075d6c351",
+    "service": "Balayage nâu khói",
+    "code": "DAI",
+    "oldName": "Tóc dài",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "b4b81b8a-4825-569b-898a-97e6f788aa67",
+    "serviceId": "c9133c8f-0c39-5cf1-903d-322075d6c351",
+    "service": "Balayage nâu khói",
+    "code": "VUA",
+    "oldName": "Tóc dài vừa",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "f5dc7df8-e163-5f1c-9cec-3b78b1a36641",
+    "serviceId": "0e6c1a95-86c0-5418-9b54-1d8b27b124b1",
+    "service": "Balayage nâu khói",
+    "code": "DAI",
+    "oldName": "Tóc dài",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "b91c4bc6-af4a-5106-9dea-a09a1e223d22",
+    "serviceId": "0e6c1a95-86c0-5418-9b54-1d8b27b124b1",
+    "service": "Balayage nâu khói",
+    "code": "VUA",
+    "oldName": "Tóc dài vừa",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "d3af737c-4d42-5348-9268-4e8a0430be01",
+    "serviceId": "cb62353f-2600-57eb-b8db-55ec84b4b2c4",
+    "service": "Cắt tạo kiểu nữ",
+    "code": "DAI",
+    "oldName": "Tóc dài qua vai",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "fb2d4066-342c-507a-bc47-742a8530940d",
+    "serviceId": "cb62353f-2600-57eb-b8db-55ec84b4b2c4",
+    "service": "Cắt tạo kiểu nữ",
+    "code": "NGAN",
+    "oldName": "Tóc ngắn đến ngang vai",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "51e30344-d62a-5010-8fda-43cabb8a3d2d",
+    "serviceId": "717e998b-360f-58ef-a85a-65d84198a070",
+    "service": "Cắt tạo kiểu nữ",
+    "code": "DAI",
+    "oldName": "Tóc dài qua vai",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "497d41f1-fc52-5ca2-b090-8900b615462c",
+    "serviceId": "717e998b-360f-58ef-a85a-65d84198a070",
+    "service": "Cắt tạo kiểu nữ",
+    "code": "NGAN",
+    "oldName": "Tóc ngắn đến ngang vai",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "5f3d3aed-97f9-59b5-9f77-ffbe11956b4b",
+    "serviceId": "d2f6354e-d606-5989-b2d3-79aebc929480",
+    "service": "Facial cấp ẩm chuyên sâu",
+    "code": "MO-RONG",
+    "oldName": "Thêm massage cổ vai",
+    "name": "Da mặt + massage cổ vai · trọn gói 100 phút"
+  },
+  {
+    "id": "713436cd-94a7-5e66-a37f-0ccac828d93f",
+    "serviceId": "d2f6354e-d606-5989-b2d3-79aebc929480",
+    "service": "Facial cấp ẩm chuyên sâu",
+    "code": "TIEU-CHUAN",
+    "oldName": "Tiêu chuẩn",
+    "name": "Chăm sóc da mặt · 75 phút"
+  },
+  {
+    "id": "4d9773c8-5f0b-54a3-86c9-d16a661662cc",
+    "serviceId": "727140d1-94ff-5449-aa5d-c70eff0165b9",
+    "service": "Massage tinh dầu sả chanh",
+    "code": "60P",
+    "oldName": "60 phút",
+    "name": "Massage tinh dầu · 60 phút"
+  },
+  {
+    "id": "26ec1515-08b3-5e90-9b51-1739bafb9de8",
+    "serviceId": "727140d1-94ff-5449-aa5d-c70eff0165b9",
+    "service": "Massage tinh dầu sả chanh",
+    "code": "90P",
+    "oldName": "90 phút",
+    "name": "Massage tinh dầu · 90 phút"
+  },
+  {
+    "id": "b6c3df36-483b-5810-a4e4-18688b05fe22",
+    "serviceId": "55e14c5f-7c1f-50f6-9200-e6fe3d7f78b4",
+    "service": "Massage tinh dầu sả chanh",
+    "code": "60P",
+    "oldName": "60 phút",
+    "name": "Massage tinh dầu · 60 phút"
+  },
+  {
+    "id": "1741bed8-d996-528b-b238-3e8a38e4ca10",
+    "serviceId": "55e14c5f-7c1f-50f6-9200-e6fe3d7f78b4",
+    "service": "Massage tinh dầu sả chanh",
+    "code": "90P",
+    "oldName": "90 phút",
+    "name": "Massage tinh dầu · 90 phút"
+  },
+  {
+    "id": "439b33a6-9da3-52ce-88fa-6531fd1a7b2b",
+    "serviceId": "ad16616b-860a-5db1-b95f-c9bf8f99de6d",
+    "service": "Nối mi volume",
+    "code": "3D",
+    "oldName": "Fan 3D",
+    "name": "Mi 3D · 3 sợi mi mỗi chùm"
+  },
+  {
+    "id": "6a48d076-9acc-565c-8514-f5e7f960525e",
+    "serviceId": "ad16616b-860a-5db1-b95f-c9bf8f99de6d",
+    "service": "Nối mi volume",
+    "code": "5D",
+    "oldName": "Fan 5D",
+    "name": "Mi 5D · 5 sợi mi mỗi chùm"
+  },
+  {
+    "id": "10370078-cc10-5760-b561-f39915beca15",
+    "serviceId": "9739f806-9994-5fb9-aae6-547f04f1cfdd",
+    "service": "Nối móng úp gel",
+    "code": "NGAN",
+    "oldName": "Độ dài ngắn",
+    "name": "Phần móng nối nhô 1–3 mm khỏi đầu ngón"
+  },
+  {
+    "id": "f4bd4925-0e86-5fac-9a55-73d1b21fa27c",
+    "serviceId": "9739f806-9994-5fb9-aae6-547f04f1cfdd",
+    "service": "Nối móng úp gel",
+    "code": "VUA",
+    "oldName": "Độ dài vừa",
+    "name": "Phần móng nối nhô trên 3–5 mm khỏi đầu ngón"
+  },
+  {
+    "id": "d55994ae-d2a8-5738-9cfd-2f20993746a3",
+    "serviceId": "dd4bbfd1-b2d5-55c0-9255-aa864b59e005",
+    "service": "Nhuộm một màu không tẩy",
+    "code": "NGANG-VAI",
+    "oldName": "Tóc ngang vai",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "fa33f951-9d87-539f-bc50-5f6b69b4068f",
+    "serviceId": "dd4bbfd1-b2d5-55c0-9255-aa864b59e005",
+    "service": "Nhuộm một màu không tẩy",
+    "code": "QUA-VAI",
+    "oldName": "Tóc qua vai",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "3da629b3-4230-5417-9a74-a8f9c38f23ed",
+    "serviceId": "d2551e30-dd36-502e-af18-1c4fa4f5ea09",
+    "service": "Nhuộm một màu không tẩy",
+    "code": "NGANG-VAI",
+    "oldName": "Tóc ngang vai",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "0887ed25-29de-5443-93f3-2adc94a0e297",
+    "serviceId": "d2551e30-dd36-502e-af18-1c4fa4f5ea09",
+    "service": "Nhuộm một màu không tẩy",
+    "code": "QUA-VAI",
+    "oldName": "Tóc qua vai",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "217872bf-7822-5f40-a83f-d61a38883cca",
+    "serviceId": "44ad1509-b2f0-5723-8e5a-2f121d8468a2",
+    "service": "Nhuộm thời trang",
+    "code": "DAI",
+    "oldName": "Tóc dài",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "6a834a6f-88c9-5241-a9e8-10779e3ca629",
+    "serviceId": "44ad1509-b2f0-5723-8e5a-2f121d8468a2",
+    "service": "Nhuộm thời trang",
+    "code": "NGAN",
+    "oldName": "Tóc ngắn",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "f7a63f8b-5a22-5445-8f96-7a4581356132",
+    "serviceId": "17f5c6cc-574c-5ad6-8e58-f9832f7009a0",
+    "service": "Nhuộm thời trang",
+    "code": "DAI",
+    "oldName": "Tóc dài",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "f7e28389-bcad-5088-bd2b-247a17eb1706",
+    "serviceId": "17f5c6cc-574c-5ad6-8e58-f9832f7009a0",
+    "service": "Nhuộm thời trang",
+    "code": "NGAN",
+    "oldName": "Tóc ngắn",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "d0cb699e-ddfa-524f-892d-5b18053f22a6",
+    "serviceId": "8cc56598-eab3-5d1b-ae78-e5757257200f",
+    "service": "Nhuộm thời trang",
+    "code": "DAI",
+    "oldName": "Tóc dài",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "8f8d5c55-0b59-5e7a-bea4-742aec380100",
+    "serviceId": "8cc56598-eab3-5d1b-ae78-e5757257200f",
+    "service": "Nhuộm thời trang",
+    "code": "NGAN",
+    "oldName": "Tóc ngắn",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "812a9219-2c06-5c1f-a986-5472f7b371c9",
+    "serviceId": "2ce03ee0-2ccd-59e8-836d-bb6906d44ce8",
+    "service": "Uốn lơi Hàn Quốc",
+    "code": "NGANG-VAI",
+    "oldName": "Tóc ngang vai",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "b11637ff-3e47-53b8-aacf-a3969ce19070",
+    "serviceId": "2ce03ee0-2ccd-59e8-836d-bb6906d44ce8",
+    "service": "Uốn lơi Hàn Quốc",
+    "code": "QUA-VAI",
+    "oldName": "Tóc qua vai",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "685ace85-4fd7-505c-82e4-4b43618c9b92",
+    "serviceId": "e3bd669c-c120-53c9-9267-199e268d403f",
+    "service": "Uốn lơi Hàn Quốc",
+    "code": "NGANG-VAI",
+    "oldName": "Tóc ngang vai",
+    "name": "Tóc chạm vai hoặc ngắn hơn"
+  },
+  {
+    "id": "15851702-fd2c-5a04-9492-d94dfb9bbd74",
+    "serviceId": "e3bd669c-c120-53c9-9267-199e268d403f",
+    "service": "Uốn lơi Hàn Quốc",
+    "code": "QUA-VAI",
+    "oldName": "Tóc qua vai",
+    "name": "Tóc qua vai"
+  },
+  {
+    "id": "484223b2-78ce-5a0d-abf9-356762b5ed16",
+    "serviceId": "b30f54f0-4087-5c31-9d31-57f3bc461b19",
+    "service": "Vẽ móng theo mẫu",
+    "code": "HAI-NGON",
+    "oldName": "Điểm nhấn hai ngón",
+    "name": "Vẽ 2 móng theo mẫu"
+  },
+  {
+    "id": "e6a9925b-1ae4-5f18-9d65-5c28ff01ee07",
+    "serviceId": "b30f54f0-4087-5c31-9d31-57f3bc461b19",
+    "service": "Vẽ móng theo mẫu",
+    "code": "MUOI-NGON",
+    "oldName": "Vẽ đủ mười ngón",
+    "name": "Vẽ đủ 10 móng theo mẫu"
+  },
+  {
+    "id": "c8d30ec1-2368-50e4-9aba-c1117aa59ea0",
+    "serviceId": "ed45176b-994d-5ce0-ab2c-1c1383cbae72",
+    "service": "Wax chân tay",
+    "code": "NUA",
+    "oldName": "Nửa tay hoặc nửa chân",
+    "name": "Cẳng tay (khuỷu–cổ tay) hoặc cẳng chân (gối–cổ chân)"
+  },
+  {
+    "id": "8d347155-dffc-593d-9581-1a89860b0ad0",
+    "serviceId": "ed45176b-994d-5ce0-ab2c-1c1383cbae72",
+    "service": "Wax chân tay",
+    "code": "TOAN",
+    "oldName": "Toàn tay hoặc toàn chân",
+    "name": "Toàn bộ tay hoặc toàn bộ chân"
+  },
+  {
+    "id": "79054222-9db4-5da7-ac88-71e01ca78182",
+    "serviceId": "2fbc6519-5035-5e79-a20a-b7e404f4c1b1",
+    "service": "Wax chân tay",
+    "code": "NUA",
+    "oldName": "Nửa tay hoặc nửa chân",
+    "name": "Cẳng tay (khuỷu–cổ tay) hoặc cẳng chân (gối–cổ chân)"
+  },
+  {
+    "id": "be5b2ae3-a56d-58f9-aa63-805021b80929",
+    "serviceId": "2fbc6519-5035-5e79-a20a-b7e404f4c1b1",
+    "service": "Wax chân tay",
+    "code": "TOAN",
+    "oldName": "Toàn tay hoặc toàn chân",
+    "name": "Toàn bộ tay hoặc toàn bộ chân"
+  },
+  {
+    "id": "039f2482-04b1-5557-ab66-f8f09d998291",
+    "serviceId": "055b5bb2-9848-5399-94e1-4969d147c755",
+    "service": "Wax chân tay",
+    "code": "NUA",
+    "oldName": "Nửa tay hoặc nửa chân",
+    "name": "Cẳng tay (khuỷu–cổ tay) hoặc cẳng chân (gối–cổ chân)"
+  },
+  {
+    "id": "76b96d17-d137-5d27-ad6f-04d4b042a150",
+    "serviceId": "055b5bb2-9848-5399-94e1-4969d147c755",
+    "service": "Wax chân tay",
+    "code": "TOAN",
+    "oldName": "Toàn tay hoặc toàn chân",
+    "name": "Toàn bộ tay hoặc toàn bộ chân"
+  }
+]

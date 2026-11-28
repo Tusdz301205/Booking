@@ -1,0 +1,32 @@
+* -text
+* -text
+* -text
+* -text
+
+# Preserve migration/schema and exported asset bytes on every OS.
+*.prisma text eol=lf
+prisma/migrations/**/*.sql text eol=lf
+database/beautybook-test.sql -text
+database/media/* -text
+workspace/*.zip -text
+
+# Preserve migration/schema and exported asset bytes on every OS.
+*.prisma text eol=lf
+prisma/migrations/**/*.sql text eol=lf
+database/beautybook-test.sql -text
+database/media/* -text
+workspace/*.zip -text
+
+# Preserve migration/schema and exported asset bytes on every OS.
+*.prisma text eol=lf
+prisma/migrations/**/*.sql text eol=lf
+database/beautybook-test.sql -text
+database/media/* -text
+workspace/*.zip -text
+
+# Preserve migration/schema and exported asset bytes on every OS.
+*.prisma text eol=lf
+prisma/migrations/**/*.sql text eol=lf
+database/beautybook-test.sql -text
+database/media/* -text
+workspace/*.zip -text

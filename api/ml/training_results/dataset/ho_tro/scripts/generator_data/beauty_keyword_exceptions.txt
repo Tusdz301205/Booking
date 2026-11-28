@@ -1,0 +1,14 @@
+# Lexical-audit allowlist: "<item id> | <ASPECT with a lexical cue but NOT labelled> | <justification>"
+# Every line was reviewed by the generator author (AI). These are guideline decisions, not human verification.
+BF-82bbc213 | STAFF_ATTITUDE | "được phục vụ liền" describes when service starts (WAIT_TIME), no evaluation of staff manner
+BF-e3004662 | STAFF_ATTITUDE | "được phục vụ ngay" describes timing (WAIT_TIME), no evaluation of staff manner
+BF-f192f045 | STAFF_ATTITUDE | "được phục vụ ngay" describes timing (WAIT_TIME), no evaluation of staff manner
+BF-2657075e | SERVICE_QUALITY | "canh giờ rất chuẩn" is about punctuality (WAIT_TIME), not service result
+BF-b5c00346 | SERVICE_QUALITY | "trả lời qua loa" evaluates how the staff answers (STAFF_ATTITUDE), not the service result
+BF-7dbff921 | SERVICE_QUALITY | "chê da mình xấu" is staff disparaging the customer (STAFF_ATTITUDE), not a service result
+BF-cf3582e8 | WAIT_TIME | "phải đợi vài ngày cho lọn vào nếp" is result settling time, not waiting to be served
+BF-8a96c383 | WAIT_TIME | "phải đợi bong xong" is healing time after brow tattoo, not waiting to be served
+BF-4bc57c42 | SERVICE_QUALITY | "đẹp" describes the photo corner / decor (ambience is outside the four aspects)
+BF-91cc2113 | SERVICE_QUALITY | "chụp ảnh đẹp" describes shop lighting (ambience is outside the four aspects)
+BW-67cf001d | PRICE | "lạnh như tiền" is an idiom for a cold manner, not money
+BW-896ab49c | PRICE | "Combo" is the name of a service package; no price or evaluation stated

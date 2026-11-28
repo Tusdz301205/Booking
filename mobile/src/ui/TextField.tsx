@@ -23,6 +23,9 @@ const TextField = forwardRef<TextInput, Props>(function TextField({ label, error
         <TextInput
           ref={ref}
           {...inputProps}
+          autoCapitalize={password ? 'none' : inputProps.autoCapitalize}
+          autoCorrect={password ? false : inputProps.autoCorrect}
+          spellCheck={password ? false : inputProps.spellCheck}
           editable={editable}
           multiline={multiline}
           accessibilityLabel={inputProps.accessibilityLabel ?? label}

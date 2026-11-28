@@ -1,0 +1,21 @@
+// Real API acceptance on the isolated NEW preview. No browser interaction.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{randomUUID,randomBytes}=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),base='http://127.0.0.1:3000/api/v1',tokens=[],out=path.join(root,'docs/beautybook-mvp48/evidence/customer-account-api.json');
+const fixture=JSON.parse(fs.readFileSync(path.join(root,'.local/mvp48/web-browser-fixture.json'),'utf8').replace(/^\uFEFF/,''));assert.ok(fixture.scope.includes('mvp48_api_preview_20261016a'));
+const api=async(route,method='GET',body,auth)=>{const r=await fetch(base+route,{method,headers:{...(auth?{authorization:'Bearer '+auth.accessToken}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});return{status:r.status,value:await r.json()};};
+(async()=>{let result;try{
+ const catalog=await api('/services?page=1&limit=1');assert.equal(catalog.status,200);const serviceId=catalog.value.items[0]?.id;assert.ok(serviceId);
+ async function customer(){const input={email:'account-web-'+randomUUID()+'@example.invalid',password:'Account-'+randomBytes(12).toString('hex'),fullName:'Khách kiểm tra tài khoản',accountType:'CUSTOMER'};assert.equal((await api('/auth/register','POST',input)).status,201);const r=await api('/auth/login','POST',{email:input.email,password:input.password,workspace:'CUSTOMER'});assert.equal(r.status,200);tokens.push(r.value);return r.value;}
+ const a=await customer(),b=await customer(),profile=await api('/users/me','GET',null,a);assert.equal(profile.status,200);const update={fullName:'Minh Anh Nguyễn',phone:null,address:'Phường Bến Thành, TP.HCM',dateOfBirth:'2000-03-15'};
+ const patched=await api('/users/me','PATCH',update,a);assert.equal(patched.status,200);const reread=await api('/users/me','GET',null,a);assert.equal(reread.status,200);for(const [key,value] of Object.entries(update))assert.equal(reread.value[key],value);
+ assert.equal((await api('/users/me','PATCH',{dateOfBirth:'2999-01-01'},a)).status,400);
+ const status=()=>api('/saved-services/status?serviceIds='+serviceId,'GET',null,a);assert.equal((await status()).value.items[0].saved,false);
+ for(let i=0;i<2;i++){const saved=await api('/saved-services','POST',{serviceId},a);assert.equal(saved.status,201);assert.equal(saved.value.saved,true);}
+ assert.equal((await status()).value.items[0].saved,true);const list=await api('/saved-services?page=1&limit=10','GET',null,a);assert.equal(list.status,200);assert.equal(list.value.total,1);assert.equal(list.value.items[0].serviceId,serviceId);
+ const ownB=await api('/saved-services?page=1&limit=10','GET',null,b);assert.equal(ownB.status,200);assert.equal(ownB.value.total,0);const bprofile=await api('/users/me','GET',null,b);assert.notEqual(bprofile.value.fullName,update.fullName);
+ assert.equal((await api('/saved-services','GET')).status,401);
+ const removed=await api('/saved-services/'+serviceId,'DELETE',null,a);assert.equal(removed.status,200);assert.equal(removed.value.saved,false);assert.equal((await status()).value.items[0].saved,false);assert.equal((await api('/saved-services?page=1&limit=10','GET',null,a)).value.total,0);
+ result={status:'PASS',timestamp:new Date().toISOString(),scope:'Actual isolated preview API, two synthetic accounts, no browser/native claim',checks:['Profile PATCH persists after fresh GET','Future date rejected','Save is idempotent and survives fresh reads','Own saved list contains actual service','Account B empty and profile independent','Guest private read denied','Unsave persists and list empty'],serviceId};
+ }finally{const failures=[];for(const auth of tokens)try{const r=await fetch(base+'/auth/logout',{method:'POST',headers:{authorization:'Bearer '+auth.accessToken,'X-Logout-Session-Id':auth.sessionId,'content-type':'application/json'},body:'{}'});assert.equal(r.status,200);}catch(e){failures.push(e);}if(failures.length)throw new AggregateError(failures,'Session cleanup failed');}
+ fs.writeFileSync(out,JSON.stringify({...result,cleanupVerified:true},null,2)+'\n');console.log(JSON.stringify(result));
+})().catch(e=>{fs.writeFileSync(out,JSON.stringify({status:'FAIL',error:e.message})+'\n');console.error(e.stack);process.exitCode=1;});

@@ -1,0 +1,54 @@
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const { harness } = require('./public-resource-harness.cjs');
+const root = path.resolve(__dirname, '../..'), base = 'http://127.0.0.1:3000/api/v1';
+let completed = false, teardown = () => {}, release = () => {};
+process.once('beforeExit', () => { if (!completed) { process.stderr.write('Incomplete P06-T074 live acceptance\n'); process.exitCode = 1; } });
+(async () => {
+  const env = JSON.parse(fs.readFileSync(path.join(root, '.local/mvp48/web-browser-fixture.json'), 'utf8')); assert.ok(env.scope.includes('mvp48_api_preview_20261016a'));
+  const fixture = JSON.parse(fs.readFileSync(path.join(root, '.local/mvp48/public-browser-fixture.json'), 'utf8'));
+  const requests = [], results = [], observed = {}; let holdNext = false, arrived = () => {}, held;
+  const h = harness({ entry: 'src/api/bookingAvailability.ts', also: ['src/api/bookingAvailability.ts', 'src/api/pricePreview.ts', 'src/api/serviceVariants.ts', 'src/api/client.ts'], base, clock: false, transport: async (url, init) => {
+    const u = new URL(url), route = u.pathname.replace('/api/v1', ''), method = init.method ?? 'GET'; assert.ok(url.startsWith(base + '/')); assert.equal(init.credentials, 'omit'); assert.ok(init.signal instanceof AbortSignal); assert.equal(method, route.startsWith('/bookings/') ? 'POST' : 'GET'); assert.ok(method !== 'POST' || ['/bookings/available-slots', '/bookings/preview-price'].includes(route)); for (const key of ['Authorization', 'Cookie', 'Proxy-Authorization', 'Idempotency-Key']) assert.equal(init.headers.has(key), false);
+    const hold = route === '/bookings/available-slots' && holdNext; if (hold) holdNext = false;
+    const response = await fetch(url, init), body = await response.text(); requests.push({ path: route, query: u.search, status: response.status, method, bearer: false, actualBufferedBodyHeld: hold }); if (hold) { arrived(); await held; } return new Response(body, { status: response.status, headers: response.headers });
+  } }); teardown = h.dispose;
+  const api = h.modules['src/api/bookingAvailability.ts'].bookingAvailabilityApi, pricing = h.modules['src/api/pricePreview.ts'].pricePreviewApi, variants = h.modules['src/api/serviceVariants.ts'].serviceVariantsApi, options = () => ({ signal: new AbortController().signal });
+  const pass = scenario => { results.push({ scenario, status: 'PASS' }); process.stdout.write('PASS ' + scenario + '\n'); }, request = selections => ({ branchId: fixture.branchId, selections }), arm = () => { holdNext = true; held = new Promise(resolve => { release = resolve; }); return new Promise(resolve => { arrived = resolve; }); };
+  const basic = request([{ serviceId: fixture.services[0].id, quantity: 1 }]), basicQuote = await pricing.preview(basic, options());
+  const localDay = delta => new Date(Date.parse(basicQuote.serverNow) + 7 * 3600000 + delta * 86400000).toISOString().slice(0, 10), date = localDay(1), input = { ...basic, date };
+  const service = await api.list(input, basicQuote, options()); assert.ok(service.slots.length > 0 && service.slots.length <= 48); assert.equal(service.durationMinutes, basicQuote.durationMinutes); assert.ok(service.slots.every(slot => slot.assignments.length === basicQuote.items.length)); observed.serviceSlots = service.slots.length; observed.date = date;
+  pass('Actual canonical Service availability uses a real captured price recipe and returns a positive bounded HCMC-day grid with complete server assignments');
+
+  const variantPage = await variants.list(fixture.services[0].id, { limit: 20 }, options()), variant = variantPage.items.find(row => row.id === fixture.variants[0].id); assert.ok(variant);
+  const varied = request([{ serviceId: fixture.services[0].id, variantId: variant.id, quantity: 2, staffId: fixture.staff[0].id }]), variedQuote = await pricing.preview(varied, options()), variantSlots = await api.list({ ...varied, date }, variedQuote, options()); assert.ok(variantSlots.slots.length > 0); assert.ok(variantSlots.slots.every(slot => slot.assignments.length === 2 && slot.assignments.every(unit => unit.staffId === fixture.staff[0].id))); observed.variantUnits = variantSlots.slots[0].assignments.length;
+  pass('Actual current Variant quantity2 availability binds both ordered units and every requested Staff assignment instead of trusting only the root summary');
+
+  const packaged = request([{ comboId: fixture.combo.id, quantity: 1 }]), comboQuote = await pricing.preview(packaged, options()), comboSlots = await api.list({ ...packaged, date }, comboQuote, options()); assert.ok(comboSlots.slots.length > 0); assert.equal(comboSlots.slots[0].assignments.length, comboQuote.items.length); observed.comboUnits = comboSlots.slots[0].assignments.length;
+  pass('Actual pure Combo availability preserves its server-normalized component units and duration without flattening a client recipe or inferring a reservation');
+
+  const mixed = request([{ comboId: fixture.combo.id, quantity: 2, staffId: fixture.staff[0].id }, { serviceId: fixture.services[0].id, quantity: 2 }, { comboId: fixture.combo.id, quantity: 1, staffId: fixture.staff[0].id }]), mixedQuote = await pricing.preview(mixed, options()), mixedSlots = await api.list({ ...mixed, date }, mixedQuote, options()); assert.ok(mixedSlots.slots.length > 0); assert.equal(mixedSlots.slots[0].assignments.length, mixedQuote.items.length); assert.equal(mixedQuote.items.length, 8); observed.mixedUnits = mixedQuote.items.length;
+  for (const slot of mixedSlots.slots) { assert.ok(slot.assignments.filter(unit => unit.selectionOrder < 2 || unit.selectionOrder === 3).every(unit => unit.staffId === fixture.staff[0].id)); }
+  pass('Actual mixed repeated Combo and standalone selections preserve8 units with requested Staff for the first/last Combo purchases and automatic assignment for standalone units');
+
+  const hours = await h.modules['src/api/client.ts'].publicRequest('/staff/' + fixture.staff[1].id + '/working-hours', options()); assert.equal(hours.configured, false); assert.ok(Array.isArray(hours.days)); assert.equal(hours.days.length, 0);
+  const unconfigured = { ...mixed, selections: mixed.selections.map((selection, index) => index === 2 ? { ...selection, staffId: fixture.staff[1].id } : selection) }, unavailable = await api.list({ ...unconfigured, date }, mixedQuote, options()); assert.equal(unavailable.slots.length, 0); observed.secondStaffHoursConfigured = false;
+  pass('Actual second Staff has unconfigured public weekly hours, so requesting that Staff for the last Combo correctly yields an empty grid without inferring qualification or fabricating a positive slot');
+
+  const empty = await api.list({ ...input, date: localDay(-1) }, basicQuote, options()); assert.equal(empty.slots.length, 0); assert.equal(empty.durationMinutes, basicQuote.durationMinutes);
+  pass('A real past HCMC date returns an explicit successful empty grid, with its duration and server clock retained rather than a fabricated error or opening claim');
+
+  await assert.rejects(api.list({ ...input, branchId: fixture.privateBranch.id }, basicQuote, options()), error => error.status === 404); const beforeInvalid = requests.length;
+  await assert.rejects(api.list({ ...input, date: '2026-02-30' }, basicQuote, options()), error => error.status === 400); await assert.rejects(api.list({ ...input, selections: [{ serviceId: fixture.services[0].id, quantity: 2 }] }, basicQuote, options()), error => error.status === 409); assert.equal(requests.length, beforeInvalid);
+  pass('Actual unapproved Branch404 remains an error for crafted cached scope; invalid date400 and mismatched recipe proof409 fail before I/O without authority or fallback');
+
+  const gotHeld = arm(), mutable = JSON.parse(JSON.stringify(input)), mutableQuote = JSON.parse(JSON.stringify(basicQuote)), pending = api.list(mutable, mutableQuote, options()); await gotHeld;
+  mutable.date = localDay(-1); mutable.branchId = fixture.privateBranch.id; mutable.selections[0].quantity = 2; mutableQuote.items[0].durationSnapshot += 1; mutableQuote.durationMinutes += 1; release(); const captured = await pending; assert.ok(captured.slots.length > 0); assert.equal(captured.date, date); assert.equal(captured.durationMinutes, basicQuote.durationMinutes);
+  pass('A genuinely buffered real availability response stays bound to the canonical captured Branch/date/quantity and deeply captured quote despite caller mutations');
+
+  const gotAbort = arm(), controller = new AbortController(), cancelled = api.list(input, basicQuote, { signal: controller.signal }); await gotAbort; controller.abort(); release(); await assert.rejects(cancelled, error => error.status === 0); teardown();
+  pass('Aborting after an actual server body is buffered prevents successful publication even when the controlled transport releases that body later');
+  observed.readonlyPosts = requests.filter(row => row.method === 'POST').length;
+  const evidence = { task: 'P06-T074', status: 'PASS', createdAt: new Date().toISOString(), scope: 'Actual bookingAvailability DTO/API over dedicated NEW anonymous read-only HTTP/PostgreSQL with captured current price positional/duration snapshot', observed, results, requests,
+    limits: ['Adapter-only; availability lifecycle/UI/date selection/create command/parent005/Root/native/fullHUIT remain pending.', 'Quote proof checks positional/duration compatibility and requested Staff ownership only. Slots omit Service/Variant IDs; same-duration identity changes across RR reads and opening-grid origin cannot be independently confirmed.', 'Availability reserves no time/Staff/price; actual Booking revalidates current catalogue, assignment, policy, price and capacity transactionally.', 'PrivateBranch scope is intentionally crafted cached input, not a public primary receipt. No authorizing power is inferred from the price snapshot.', 'Positive mixed booking uses the configured Staff; distinct second Staff with no weekly hours is an actual empty case. Positive distinct Staff mapping is proven offline, not falsely claimed live.', 'Malformed replies/48and100caps/zero-longduration/midnight/relativegrid/409drift/consecutiveComboStaff/429/network/capturedSignal edges are covered offline. No Backend/schema/migration/OLD/Web/privateCustomer/fixture writes/newdeps/native/push/PR changes.'] };
+  fs.writeFileSync(path.join(root, '.local/mvp48/mobile-booking-availability-http-result.json'), JSON.stringify(evidence, null, 2) + '\n'); completed = true; process.stdout.write(JSON.stringify({ task: evidence.task, status: evidence.status, scenarios: results.length, requests: requests.length, observed }) + '\n');
+})().catch(error => { release(); teardown(); completed = true; process.stderr.write(error.stack + '\n'); process.exitCode = 1; });

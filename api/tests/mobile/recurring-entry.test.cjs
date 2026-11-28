@@ -1,0 +1,9 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{setup,all,settle}=require('./history-screen-harness.cjs'),{session}=require('./booking-create-harness.cjs');
+const entry=tree=>all(tree,node=>node.type==='Pressable'&&node.props.accessibilityLabel==='Quản lý lịch định kỳ');
+test('recurring management remains reachable with empty Upcoming/History and failed Booking reads, independently of matching rows',async()=>{
+ for(const mode of ['upcoming','history','error']){const s=setup();try{s.rows.length=0;s.frame();await settle();s.reply(0,undefined,mode==='error'?503:200);await settle();let tree=s.frame();if(mode==='history'){all(tree,n=>n.type==='Segmented')[0].props.onChange('history');s.frame();await settle();for(let n=1;n<s.h.calls.length;n++)s.reply(n);await settle();tree=s.frame();}assert.equal(entry(tree).length,1,mode);entry(tree)[0].props.onPress();assert.deepEqual(JSON.parse(JSON.stringify(s.routes)),[['RecurringPlans']]);assert.equal(s.h.calls.some(c=>c.init.method==='POST'),false);}finally{s.h.dispose();}}
+});
+test('recurring entry is absent for Guest and stale empty-list callbacks cannot cross identity, focus or Native lifetime',async()=>{
+ const guest=setup({guest:true});try{assert.equal(entry(guest.frame()).length,0);assert.equal(guest.h.calls.length,0);}finally{guest.h.dispose();}
+ for(const transition of ['session','focus','native','unmount']){const s=setup();try{s.rows.length=0;s.frame();await settle();s.reply(0);await settle();const old=entry(s.frame())[0];assert.ok(old);if(transition==='session')s.client.replaceApiSession(session());else if(transition==='focus'){s.state.focused=false;s.render();}else if(transition==='native')s.emit('background');else s.h.dispose();old.props.onPress();assert.equal(s.routes.length,0,transition);}finally{s.h.dispose();}}
+});

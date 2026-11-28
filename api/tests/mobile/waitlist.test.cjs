@@ -1,0 +1,16 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto'),{load}=require('./source-harness.cjs');
+const fixture=()=>({id:randomUUID(),status:'OFFERED',label:'QA ONLY',date:'2035-01-15T00:00:00.000Z',fromMinute:540,toMinute:600,branchId:null,branch:{id:randomUUID(),businessId:randomUUID(),name:'QA branch',address:'QA address'},offers:[{id:randomUUID(),status:'PENDING',startAt:'2035-01-15T02:00:00.000Z',endAt:'2035-01-15T02:30:00.000Z',expiresAt:'2035-01-15T01:55:00.000Z',bookingId:null}]} );
+test('waitlist display rejects foreign branch bindings, invalid offer intervals and invented accepted bookings',()=>{
+ const {waitlistEntry}=load('src/api/waitlist.ts',{mocks:{'./client':{apiRequest(){throw Error('Network not allowed');}}}});const row=fixture();row.branchId=row.branch.id;assert.equal(waitlistEntry(row).offers[0].status,'PENDING');for(const value of [{...row,branchId:randomUUID()},{...row,fromMinute:700},{...row,status:'INVENTED'},{...row,offers:[{...row.offers[0],status:'ACCEPTED'}]},{...row,offers:[{...row.offers[0],endAt:row.offers[0].startAt}]}])assert.throws(()=>waitlistEntry(value));
+});
+test('waitlist accepts only server-owned receipt and preserves the idempotency key and current-price proof',async()=>{
+ const calls=[],id=randomUUID(),api=load('src/api/waitlist.ts',{mocks:{'./client':{apiRequest:async(...args)=>{calls.push(args);return{id};}}}}).waitlistApi,offer=randomUUID(),body={contact:{name:'QA user',phone:'0901234567'},bookingQuote:'b'.repeat(64),depositQuote:'a'.repeat(64)};assert.equal((await api.accept(offer,body,'qa-key')).id,id);assert.equal(calls[0][0],'/waitlist/offers/'+offer+'/accept');assert.equal(calls[0][1].headers['Idempotency-Key'],'qa-key');assert.deepEqual(JSON.parse(calls[0][1].body),body);assert.equal(calls[0][2],'customer.booking');await assert.rejects(api.accept('../foreign',body,'key'));assert.equal(calls.length,1);
+});
+test('waitlist notification is a typed owned destination, never a booking or raw URL',()=>{const {customerNotification}=load('src/utils/notificationContract.ts'),{row}=require('./notifications-fixture.cjs');const r=row('WAITLIST_OFFERED');r.target={kind:'WAITLIST',id:randomUUID()};assert.equal(customerNotification(r).target.kind,'WAITLIST');assert.throws(()=>customerNotification({...r,target:{kind:'BOOKING',id:randomUUID()}}));});
+
+test('waitlist resolution preserves the exact command and distinguishes a closed request from an owned receipt',async()=>{
+ const calls=[],offer=randomUUID(),booking=randomUUID(),body={contact:{name:'QA user',phone:'0901234567'},bookingQuote:'b'.repeat(64)},responses=[{state:'NOT_BOOKED'},{state:'BOOKED',receipt:{id:booking}},{state:'INVENTED'}];
+ const api=load('src/api/waitlist.ts',{mocks:{'./client':{apiRequest:async(...args)=>{calls.push(args);return responses.shift();}}}}).waitlistApi;
+ assert.equal((await api.resolve(offer,body,'qa-stable-key')).state,'NOT_BOOKED');assert.equal((await api.resolve(offer,body,'qa-stable-key')).receipt.id,booking);await assert.rejects(api.resolve(offer,body,'qa-stable-key'));
+ for(const call of calls){assert.equal(call[0],'/waitlist/offers/'+offer+'/resolve');assert.deepEqual(JSON.parse(call[1].body),body);assert.equal(call[1].headers['Idempotency-Key'],'qa-stable-key');assert.equal(call[2],'customer.booking');}
+});

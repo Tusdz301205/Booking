@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const base='http://127.0.0.1:3000/api/v1';
+const get=async route=>{const r=await fetch(base+route);assert.equal(r.status,200,route+': '+await r.clone().text());return r.json();};
+const all=async path=>{let items=[],total;for(let page=1;page<=100;page++){const data=await get(path+(path.includes('?')?'&':'?')+'page='+page+'&limit=100');assert.equal(data.page,page);assert.equal(data.limit,100);total=data.total;items.push(...data.items);if(items.length>=total)return items;}throw Error('unexpected oversized catalog');};
+(async()=>{
+ const feed=await all('/promotions/public'),businesses=await all('/business'),expected=new Set(),branches=new Map();
+ for(const business of businesses)for(const branch of await all('/branches/business/'+business.id)){branches.set(branch.id,branch);for(const promo of await all('/promotions/branch/'+branch.id)){if(Number(promo.value)>0)expected.add(promo.id);};}
+ assert.deepEqual([...new Set(feed.map(x=>x.id))].sort(),[...expected].sort());assert.equal(feed.length,expected.size);
+ for(const p of feed){assert.equal(p.business.id,p.businessId);assert.ok(branches.has(p.discoveryBranch.id));assert.equal(p.discoveryBranch.businessId,p.businessId);assert.equal(p.autoApply,true);assert.ok(Date.parse(p.startsAt)<=Date.now()&&Date.now()<Date.parse(p.endsAt));for(const key of ['createdAt','updatedAt','active','deletedAt','reviewNote','ownerId'])assert.equal(key in p,false);for(const target of p.serviceTargets)assert.equal((await get('/services/'+target.id)).id,target.id);for(const target of p.comboTargets)assert.equal((await get('/combos/'+target.id)).id,target.id);}
+ const pages=[];for(let page=1;page<=Math.ceil(feed.length/3);page++)pages.push(...(await get('/promotions/public?page='+page+'&limit=3')).items);assert.deepEqual(pages.map(x=>x.id),feed.map(x=>x.id));assert.equal((await get('/promotions/public?page=100000&limit=3')).items.length,0);
+ for(const suffix of ['?page=0','?limit=101','?businessId='+businesses[0].id])assert.equal((await fetch(base+'/promotions/public'+suffix)).status,400);assert.equal((await fetch(base+'/promotions')).status,401);
+ const result={status:'PASS',method:'READ_ONLY_EXISTING_DEVELOPMENT_DATA',promotions:feed.length,publicBusinesses:businesses.length,publicBranches:branches.size,feedEqualsUnionOfExistingPublicBranchPromotions:true,paginationAndValidation:true,publicTargetsReadable:true};require('node:fs').writeFileSync('docs/beautybook-mvp48/evidence/customer-offers-simple/api.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
+})().catch(e=>{console.error(e);process.exitCode=1;});

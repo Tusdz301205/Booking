@@ -21,7 +21,7 @@ type Props = {
 
 const palette: Record<ButtonVariant, { bg: string; pressed: string; fg: string; border?: string }> = {
   primary: { bg: colors.primary, pressed: colors.primaryPressed, fg: colors.onPrimary },
-  tonal: { bg: colors.primarySoft, pressed: '#F7CFDD', fg: colors.primary },
+  tonal: { bg: colors.primarySoft, pressed: '#E6D8C8', fg: colors.primary },
   outline: { bg: colors.surface, pressed: colors.surfacePressed, fg: colors.primary, border: colors.primary },
   ghost: { bg: 'transparent', pressed: colors.surfacePressed, fg: colors.primary },
   danger: { bg: colors.error, pressed: '#861D15', fg: colors.white },
@@ -62,7 +62,7 @@ export default function AppButton({ label, onPress, variant = 'primary', compact
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: layout.buttonMinHeight, borderRadius: radius.md, paddingHorizontal: space.xl, paddingVertical: space.sm, alignItems: 'center', justifyContent: 'center' },
+  base: { minHeight: layout.buttonMinHeight, borderRadius: radius.pill, paddingHorizontal: space.xl, paddingVertical: space.sm, alignItems: 'center', justifyContent: 'center' },
   compact: { minHeight: layout.buttonCompactMinHeight, paddingHorizontal: space.lg },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexShrink: 1 },
   label: { ...type.button, textAlign: 'center', flexShrink: 1 },

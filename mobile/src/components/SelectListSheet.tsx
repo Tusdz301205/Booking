@@ -4,32 +4,37 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, space, type, fw } from '../theme';
 import { SheetModal } from '../ui';
 
+export type SelectListOption = Readonly<{ value: string; label: string }>;
 interface Props {
   visible: boolean;
   title: string;
-  options: string[];
+  options: readonly (string | SelectListOption)[];
   selectedValue: string;
   onSelect: (value: string) => void;
   onClose: () => void;
   columns?: 1 | 2;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
 }
-
-export default function SelectListSheet({ visible, title, options, selectedValue, onSelect, onClose, columns = 1 }: Props) {
+export default function SelectListSheet({ visible, title, options, selectedValue, onSelect, onClose, columns = 1, children, footer }: Props) {
   return (
-    <SheetModal visible={visible} title={title} onClose={onClose}>
+    <SheetModal visible={visible} title={title} onClose={onClose} footer={footer}>
+      {children}
       <View accessibilityRole="radiogroup" style={[styles.list, columns === 2 && styles.grid]}>
         {options.map((option) => {
-          const selected = option === selectedValue;
+          const value = typeof option === 'string' ? option : option.value;
+          const label = typeof option === 'string' ? option : option.label;
+          const selected = value === selectedValue;
           return (
             <Pressable
-              key={option}
+              key={value}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
-              onPress={() => onSelect(option)}
+              onPress={() => onSelect(value)}
               style={({ pressed }) => [styles.item, columns === 2 && styles.half, selected && styles.selected, pressed && !selected && styles.pressed]}
             >
               <Ionicons accessible={false} name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.primary : colors.borderStrong} />
-              <Text style={[styles.text, selected && styles.textSelected]}>{option}</Text>
+              <Text style={[styles.text, selected && styles.textSelected]}>{label}</Text>
             </Pressable>
           );
         })}

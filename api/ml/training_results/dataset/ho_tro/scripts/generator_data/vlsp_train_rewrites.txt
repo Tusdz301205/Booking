@@ -1,0 +1,64 @@
+# Train-anchored rewrites (AI-authored). Parents are VLSP TRAIN review ids only (never dev/test).
+# Format: P=<train id> | <labels for the NEW text> | <new text> | <method>
+# method: counterfactual (polarity changes vs parent) | paraphrase (same reading, new wording)
+# Labels are assigned to the new text by the author following VLSP conventions; they are not copied blindly.
+
+@hotel
+P=2718 | FACILITIES#COMFORT+ FACILITIES#PRICES+ | Khách lưu trú được vào khu giải trí miễn phí nên buổi tối có rất nhiều thứ để chơi | counterfactual
+P=2321 | HOTEL#GENERAL+ HOTEL#MISCELLANEOUS+ | Mọi thứ đều ổn, lại còn có phòng nghỉ riêng cho tài xế nên cả đoàn rất yên tâm | counterfactual
+P=1440 | SERVICE#GENERAL- HOTEL#DESIGN&FEATURES~ HOTEL#MISCELLANEOUS+ | Nhân viên phục vụ chưa tốt, cảnh thì bình thường, được cái buổi tối có nhạc sống nên không khí khá vui | counterfactual
+P=1019 | ROOMS#CLEANLINESS- LOCATION#GENERAL+ FACILITIES#PRICES+ | Phòng hơi bụi nhưng khách sạn ngay trung tâm, khu vui chơi lại miễn phí cho khách lưu trú | counterfactual
+P=2741 | ROOMS#CLEANLINESS- ROOM_AMENITIES#CLEANLINESS+ | Phòng ngủ còn bừa vì chưa được dọn, nhưng phòng tắm thì sạch bóng, gương và bồn rửa không một vết bẩn | counterfactual
+P=477 | HOTEL#DESIGN&FEATURES- HOTEL#CLEANLINESS- FACILITIES#DESIGN&FEATURES+ | Khách sạn hơi cũ và vệ sinh chưa kỹ, được cái bãi đậu xe rộng, để ô tô rất thoải mái | counterfactual
+P=1656 | ROOMS#COMFORT- FOOD&DRINKS#QUALITY~ SERVICE#GENERAL~ ROOM_AMENITIES#QUALITY+ FACILITIES#CLEANLINESS+ | Phòng hơi bí, đồ ăn bình thường, nhân viên ít nói. Bù lại nước nóng mạnh, hồ bơi sạch trong | counterfactual
+P=170 | FOOD&DRINKS#QUALITY- FOOD&DRINKS#PRICES- LOCATION#GENERAL- FACILITIES#QUALITY+ | Bữa sáng không ngon mà giá lại cao, vị trí xa các điểm tham quan. Được mỗi cái internet mạnh, làm việc online thoải mái | counterfactual
+P=2760 | HOTEL#GENERAL~ FOOD&DRINKS#PRICES+ | Resort không có gì nổi bật, chỉ có đồ ăn ở đây là rẻ bất ngờ | counterfactual
+P=2760 | HOTEL#GENERAL+ FOOD&DRINKS#PRICES- | Mọi thứ ở resort đều tốt, chỉ trừ giá đồ ăn trong khu nghỉ dưỡng thì cao quá | paraphrase
+P=1132 | HOTEL#DESIGN&FEATURES+ FACILITIES#DESIGN&FEATURES+ HOTEL#QUALITY+ HOTEL#PRICES+ | Khách sạn mới, tiện nghi hiện đại, chất lượng xứng đáng với số tiền bỏ ra | counterfactual
+P=2505 | FACILITIES#GENERAL- LOCATION#GENERAL- SERVICE#GENERAL+ ROOMS#DESIGN&FEATURES+ | Trang thiết bị khách sạn thiếu thốn, từ khách sạn ra trung tâm khá xa. Được cái nhân viên dễ thương, phòng gọn gàng | counterfactual
+P=1519 | FACILITIES#GENERAL- LOCATION#GENERAL+ | Tiện nghi khách sạn nghèo nàn nhưng vị trí ngay trung tâm, đi đâu cũng gần | counterfactual
+P=2269 | ROOMS#DESIGN&FEATURES- HOTEL#DESIGN&FEATURES- FACILITIES#QUALITY+ FACILITIES#DESIGN&FEATURES+ FACILITIES#CLEANLINESS+ | Phòng và sảnh hơi nhỏ, nhưng wifi mạnh, hồ bơi rộng và được vệ sinh mỗi sáng | counterfactual
+P=2916 | FACILITIES#DESIGN&FEATURES+ HOTEL#QUALITY~ HOTEL#PRICES~ ROOMS#CLEANLINESS- | Có khu bơi riêng cho trẻ nhỏ. Chất lượng so với giá thì cũng tương đối, chỉ có điều phòng nhiều muỗi | paraphrase
+P=734 | ROOMS#MISCELLANEOUS+ SERVICE#GENERAL+ | Khách sạn còn nhiều phòng trống nên lễ tân đổi cho tôi sang phòng tầng cao đúng như yêu cầu | counterfactual
+P=1638 | HOTEL#CLEANLINESS+ HOTEL#COMFORT~ | Khách sạn sạch, không thấy con muỗi nào, có điều ở cũng chỉ tạm thoải mái | counterfactual
+P=2859 | ROOMS#QUALITY+ | Phòng xứng đáng là hạng phòng tốt nhất của resort, chất lượng không chê vào đâu được | counterfactual
+P=925 | LOCATION#GENERAL- SERVICE#GENERAL- HOTEL#PRICES- ROOMS#QUALITY+ | Vị trí hơi xa, nhân viên lạnh nhạt, giá cao. Được cái chất lượng phòng rất tốt, phòng nào cũng như phòng nào | counterfactual
+P=322 | FOOD&DRINKS#QUALITY- FACILITIES#CLEANLINESS- HOTEL#MISCELLANEOUS+ | Thức ăn nhạt, bãi biển nhiều rác, nhưng lần nào quay lại cũng thấy resort có hoạt động mới cho khách | counterfactual
+P=1803 | HOTEL#GENERAL- HOTEL#DESIGN&FEATURES+ HOTEL#CLEANLINESS- ROOM_AMENITIES#QUALITY- SERVICE#GENERAL- | Kỳ nghỉ không như mong đợi. Resort mới nhưng vệ sinh kém, đồ dùng trong phòng kém chất lượng, nhân viên thờ ơ | counterfactual
+P=1689 | FACILITIES#QUALITY+ ROOMS#CLEANLINESS- SERVICE#GENERAL- FOOD&DRINKS#QUALITY~ | Chỗ massage làm rất tốt, phòng thì bẩn, nhân viên phục vụ kém, ăn sáng bình thường | counterfactual
+P=2041 | LOCATION#GENERAL- HOTEL#QUALITY~ FOOD&DRINKS#STYLE&OPTIONS+ | Vị trí xa trung tâm, chất lượng khách sạn tạm ổn, bữa sáng buffet lại rất phong phú | counterfactual
+P=1402 | FOOD&DRINKS#STYLE&OPTIONS~ FOOD&DRINKS#PRICES+ | Bữa sáng ít món nhưng gọi món gia đình thì đa dạng, giá đồ ăn lại rẻ | counterfactual
+P=2168 | ROOMS#COMFORT+ ROOMS#CLEANLINESS+ FACILITIES#DESIGN&FEATURES- FACILITIES#CLEANLINESS- | Ca 2 dem deu ngu ngon vi phong khong co muoi, co dieu vuon nho va ho boi hoi do | counterfactual
+P=1663 | HOTEL#DESIGN&FEATURES- ROOMS#DESIGN&FEATURES+ ROOMS#CLEANLINESS+ HOTEL#CLEANLINESS+ HOTEL#GENERAL+ | Resort cũ nhưng phòng đẹp và sạch, cả khu không có muỗi, chắc chắn sẽ quay lại | counterfactual
+P=1923 | ROOMS#COMFORT- ROOM_AMENITIES#GENERAL- HOTEL#MISCELLANEOUS- | Phòng ngủ bí bách, trang thiết bị cũ, an ninh lại kém | counterfactual
+P=1011 | LOCATION#GENERAL- HOTEL#CLEANLINESS~ FOOD&DRINKS#STYLE&OPTIONS- HOTEL#PRICES- | Khách sạn xa biển, vệ sinh tạm, đồ ăn sáng nghèo nàn, không xứng với số tiền bỏ ra | counterfactual
+P=729 | ROOMS#DESIGN&FEATURES+ ROOMS#CLEANLINESS+ ROOM_AMENITIES#DESIGN&FEATURES+ ROOMS#GENERAL+ | Phòng rộng, vệ sinh sạch sẽ, chăn drap mới. Mình thấy rất ổn | counterfactual
+
+@restaurant
+P=2312 | DRINKS#QUALITY+ | Quán này pha cf đen đá chuẩn vị, đậm mà không bị khét | counterfactual
+P=2162 | DRINKS#QUALITY+ | Trà sữa ở đây ngon hơn hẳn mấy chỗ khác, béo mà không ngấy | counterfactual
+P=2162 | DRINKS#QUALITY- | Trà sữa ở đây dở nhất trong mấy chỗ mình từng uống, ngọt gắt | counterfactual
+P=2123 | FOOD#STYLE&OPTIONS- FOOD#QUALITY- RESTAURANT#GENERAL- RESTAURANT#MISCELLANEOUS+ | Nửa con mà 3 người ăn không đủ. Nước chấm nhạt, nói chung không ổn. Được cái đũa muỗng sạch sẽ, có túi riêng | counterfactual
+P=1919 | FOOD#QUALITY- AMBIENCE#GENERAL- RESTAURANT#MISCELLANEOUS+ | Đồ ăn nhạt, quán ngoài đường nên bụi, được cái đũa dùng một lần sạch sẽ | counterfactual
+P=602 | FOOD#STYLE&OPTIONS- FOOD#QUALITY- AMBIENCE#GENERAL- RESTAURANT#PRICES+ | Bún riêu ít topping, nước dùng nhạt. Quán hơi bẩn. Giá thì rẻ hơn quán khác một chút | counterfactual
+P=197 | RESTAURANT#PRICES- FOOD#QUALITY- | 219k cho 2 phần cơm, canh, salad và nước ngọt, hơi đắt, ăn cũng không vừa miệng lắm | counterfactual
+P=918 | RESTAURANT#PRICES- | Menu quán giá từ 80k tới 150k một món, khá mắc so với một quán bình dân | counterfactual
+P=193 | RESTAURANT#PRICES- | 2 người ăn uống bình thường mà hết 600k 😱 | counterfactual
+P=194 | RESTAURANT#PRICES~ RESTAURANT#GENERAL~ | 2 người ăn tầm 120k bao gồm nước uống. Nói chung không có gì đặc biệt | counterfactual
+P=906 | DRINKS#STYLE&OPTIONS- DRINKS#QUALITY- | Ít loại trà quá, trà đào cũng không ngon | counterfactual
+P=1952 | FOOD#QUALITY+ DRINKS#QUALITY- | nem rán ngon nhưng nước ép thì nhạt, như pha thêm nước | counterfactual
+P=1246 | FOOD#STYLE&OPTIONS- FOOD#QUALITY- DRINKS#QUALITY- RESTAURANT#PRICES~ | Phần ăn ít, 2 người ăn chưa no. Khoai tây chiên nguội, trà sữa nhạt. 99k/1 phần | counterfactual
+P=2159 | FOOD#QUALITY~ AMBIENCE#GENERAL- RESTAURANT#MISCELLANEOUS- FOOD#PRICES~ DRINKS#PRICES- | Nước sốt và pate tạm được. Quán chật, không có wifi. Rổ giá 28k/1 chảo, đồ uống thì mắc, 30k một ly | counterfactual
+P=1226 | LOCATION#GENERAL+ FOOD#PRICES- FOOD#QUALITY- | Kem cuộn ở đây nằm ngay mặt đường dễ tìm nhưng mắc mà không ngon | counterfactual
+P=2926 | FOOD#QUALITY- FOOD#STYLE&OPTIONS- LOCATION#GENERAL+ | Không giòn mà còn ít, ăn một mình chẳng đủ. Dưa bò mặn chát. Được cái quán gần nhà | counterfactual
+P=869 | LOCATION#GENERAL~ FOOD#STYLE&OPTIONS+ FOOD#QUALITY~ | Quán ở hẻm 92 Tôn Thất Thuyết, quận 4. Hến được cho nhiều, vị lạ miệng nhưng hơi nguội | paraphrase
+P=2557 | AMBIENCE#GENERAL+ FOOD#QUALITY- LOCATION#GENERAL- | Quán có máy lạnh, rộng rãi nhưng đồ ăn dở. Nằm sâu trong khu dân cư khó tìm | counterfactual
+P=1079 | LOCATION#GENERAL- SERVICE#GENERAL- | Xa nhà mình lắm, bác chủ quán lại khó tính | counterfactual
+P=1634 | FOOD#QUALITY~ AMBIENCE#GENERAL- RESTAURANT#PRICES- | Món ăn bình thường, không gian bí, khai trương mà chẳng có ưu đãi gì, giá vẫn cao | counterfactual
+P=2509 | AMBIENCE#GENERAL+ RESTAURANT#PRICES- FOOD#QUALITY- | Quán rộng nhưng món Âu giá khá cao, mì Ý thì không hợp khẩu vị | counterfactual
+P=1014 | FOOD#QUALITY- SERVICE#GENERAL- RESTAURANT#GENERAL- | Đồ nhúng lẩu không tươi, refill chậm, chắc không quay lại nữa | counterfactual
+P=978 | FOOD#QUALITY- FOOD#PRICES- | Đồ ăn dở mà giá cũng cao | counterfactual
+P=2869 | RESTAURANT#GENERAL~ FOOD#QUALITY~ | Cũng tạm. Gọi nửa quay me nửa thái mà vị gần như giống nhau, không kén ăn thì ăn được | paraphrase
+P=2340 | RESTAURANT#PRICES~ AMBIENCE#GENERAL- RESTAURANT#GENERAL- | Quán bình dân, 25k một phần mà bày biện lộn xộn, chắc không quay lại | counterfactual
+P=8 | FOOD#QUALITY- RESTAURANT#MISCELLANEOUS- AMBIENCE#GENERAL- SERVICE#GENERAL- | Khẩu vị không hợp, chén bát không sạch, không gian chật. Phục vụ thì thờ ơ | counterfactual
+P=1866 | FOOD#QUALITY- FOOD#PRICES- RESTAURANT#GENERAL- | Không ngon mà cũng chẳng rẻ. Mình mê hải sản mà ăn ở đây thấy chán | counterfactual

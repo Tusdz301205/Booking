@@ -1,0 +1,15 @@
+#root .bb-profile-settings{max-width:960px}
+.bb-profile-card__heading{display:flex;align-items:center;gap:14px;padding:24px 28px;border-bottom:1px solid var(--bb-border)}
+.bb-profile-card__icon{display:grid;place-items:center;flex-shrink:0;width:48px;height:48px;border-radius:14px;background:#f2eae0;color:#977b62}
+.bb-profile-card__heading h2{font-size:17px;font-weight:600;line-height:1.4}
+.bb-profile-card__heading p{margin-top:4px;color:var(--bb-muted);font-size:13px;line-height:1.6}
+.bb-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:28px}
+.bb-profile-form .bb-field{min-width:0;align-content:start;gap:8px}
+/* These fields do not need the shared form's empty hint row. Real hints and
+   validation messages keep their own space and accessibility attributes. */
+.bb-profile-form .bb-field > span[aria-hidden="true"]:last-child{display:none}
+.bb-profile-form__wide{grid-column:1/-1}
+.bb-profile-form__footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:4px;padding-top:24px;border-top:1px solid var(--bb-border)}
+.bb-profile-form__footer p{font-size:13px;line-height:1.6;color:var(--bb-muted)}
+.bb-profile-form__footer p span{color:var(--bb-danger)}
+@media(max-width:639px){.bb-profile-card__heading{padding:20px;align-items:flex-start}.bb-profile-form{grid-template-columns:1fr;gap:20px;padding:20px}.bb-profile-form__footer{align-items:stretch;flex-direction:column;padding-top:20px}.bb-profile-form__footer .bb-button{width:100%}}

@@ -1,0 +1,28 @@
+import React,{useEffect,useId,useRef,useState} from 'react';
+import {FileCheck2,FileUp,LoaderCircle} from 'lucide-react';
+import toast from 'react-hot-toast';
+import {mediaApi} from '../../api/apiClient';
+import {useAuthStore} from '../../store/authStore';
+import {captureSessionGeneration,isSessionGenerationCurrent} from '../../utils/sessionGeneration';
+import {Button,cx} from '../ui';
+
+export function validateLegalFile(file){if(file?.type!=='application/pdf')return 'Chỉ nhận tài liệu PDF.';if(!Number.isFinite(file.size)||file.size<1)return 'Tệp không được rỗng.';if(file.size>10*1024*1024)return 'Tệp không được lớn hơn 10 MB.';return '';}
+export default function LegalFileUpload({businessId,branchId=null,targetKey='',onUploaded,onBusyChange,disabled=false,label='Tải tài liệu',className='',compact=false}){
+ const userId=useAuthStore(s=>s.user?.id),sessionId=useAuthStore(s=>s.user?.sessionId),revision=useAuthStore(s=>s.contextRevision??0),inputId=useId(),[busy,setBusy]=useState(false),[pending,setPending]=useState(null),[fileName,setFileName]=useState(''),[displayKey,setDisplayKey]=useState(null),life=useRef({active:false,busy:false});
+ const key=JSON.stringify([userId,sessionId,businessId,branchId,targetKey,revision]),visible=displayKey===key;
+ const current=(lease,owner)=>{const state=useAuthStore.getState();return life.current===owner&&owner.active&&owner.key===key&&(state.contextRevision??0)===revision&&isSessionGenerationCurrent(lease)&&state.user?.id===userId&&state.user?.sessionId===sessionId&&state.activeContext().tenantId===businessId&&state.can('media.manage');};
+ useEffect(()=>{const owner={active:true,busy:false,key};life.current=owner;setBusy(false);setPending(null);setFileName('');setDisplayKey(key);return()=>{owner.active=false;if(owner.busy)onBusyChange?.(false);};},[key]);
+ const upload=async(file,retry=false)=>{
+  const owner=life.current,lease=captureSessionGeneration();if(owner.busy||disabled||!current(lease,owner))return;if(!businessId){toast.error('Hãy lưu hồ sơ trước khi tải tệp.');return;}
+  if(!retry){const error=validateLegalFile(file);if(error){toast.error(error);return;}}
+  owner.busy=true;setBusy(true);onBusyChange?.(true);
+  try{const media=retry?pending:await mediaApi.uploadLegal(file,{businessId,branchId});if(!current(lease,owner))return;
+   if(!media?.id||media.purpose!=='LEGAL_DOCUMENT'||media.visibility!=='PRIVATE'||media.mimeType!=='application/pdf'||media.businessId!==businessId||(media.branchId??null)!==branchId)throw new Error('Tệp chưa được xác nhận lưu riêng tư thành công.');
+   setPending(media);if(!retry)setFileName(file.name);await onUploaded(media);if(!current(lease,owner))return;setPending(null);toast.success('Đã lưu tài liệu riêng tư');
+  }catch(error){if(current(lease,owner))toast.error(error.message);}
+  finally{owner.busy=false;if(life.current===owner&&owner.active){setBusy(false);onBusyChange?.(false);}}
+ };
+ const locked=disabled||!visible||busy;
+ if(compact)return <div className={cx('rounded-xl border border-dashed border-[var(--bb-border)] bg-[var(--bb-surface-subtle)]',className)}><input id={inputId} className="bb-sr-only" type="file" accept="application/pdf,.pdf" disabled={locked} onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file);event.target.value='';}}/><label htmlFor={inputId} aria-disabled={locked} className={cx('flex min-h-24 cursor-pointer items-center gap-3 rounded-xl p-4 transition hover:border-[var(--bb-brand)] hover:bg-[var(--bb-brand-soft)]',locked&&'cursor-not-allowed opacity-50')}><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--bb-brand-soft)] text-[var(--bb-brand-strong)]">{visible&&busy?<LoaderCircle size={20} className="animate-spin motion-reduce:animate-none"/>:visible&&fileName?<FileCheck2 size={20}/>:<FileUp size={20}/>}</span><span className="min-w-0"><span className="block break-all text-sm font-bold">{visible&&fileName||label}</span><span className="mt-1 block text-xs text-[var(--bb-muted)]">PDF · Tối đa 10 MB · Lưu riêng theo hồ sơ</span></span></label>{visible&&pending?<div className="px-4 pb-4"><Button size="sm" variant="secondary" disabled={locked} onClick={()=>upload(null,true)}>Thử lại lưu tài liệu</Button></div>:null}</div>;
+ return <div className={cx('rounded-[var(--bb-radius-card)] border border-dashed border-[var(--bb-border)] bg-[var(--bb-surface)] p-4',className)}><input id={inputId} className="bb-sr-only" type="file" accept="application/pdf,.pdf" disabled={locked} onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file);event.target.value='';}}/><div className="flex flex-col gap-3 sm:flex-row sm:items-center"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[var(--bb-brand-soft)] text-[var(--bb-brand-strong)]"><FileCheck2 size={23}/></span><div className="min-w-0 flex-1"><p className="text-sm font-bold">{visible&&fileName||label}</p><p className="mt-1 text-xs leading-5 text-[var(--bb-muted)]">PDF tối đa 10 MB mỗi tệp. Tài liệu được lưu riêng tư.</p></div><div className="flex flex-wrap gap-2"><label htmlFor={inputId} aria-disabled={locked} className={cx('inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--bb-radius-control)] border border-[var(--bb-border)] bg-white px-3 text-sm font-semibold',locked&&'cursor-not-allowed opacity-50')}>{visible&&busy?<LoaderCircle size={16} className="animate-spin motion-reduce:animate-none"/>:<FileUp size={16}/>}Chọn tệp</label>{visible&&pending?<Button variant="secondary" disabled={locked} onClick={()=>upload(null,true)}>Thử lại lưu tài liệu</Button>:null}</div></div></div>;
+}

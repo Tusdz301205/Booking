@@ -1,0 +1,21 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID,randomBytes}=require('node:crypto');const {legalEvidence}=require('./db-fixtures.cjs');
+test('HTTP Owner submissions require private evidence and retain pending state without self-approval',async()=>{
+ const url=await require('./isolated-db.cjs').isolatedDatabase();process.env.DATABASE_URL=url.href;process.env.JWT_ACCESS_SECRET=randomBytes(48).toString('hex');process.env.JWT_REFRESH_SECRET=randomBytes(48).toString('hex');
+ const {createApp}=await import('../../dist/main.js'),{PrismaService}=await import('../../dist/prisma/prisma.service.js');const app=await createApp();
+ try{
+  await app.listen(0,'127.0.0.1');const base=await app.getUrl(),db=app.get(PrismaService).client;
+  const call=(method,path,data,token)=>fetch(base+'/api/v1/'+path,{method,headers:{...(data?{'content-type':'application/json'}:{}),...(token?{authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
+  const owner=async()=>{const email=randomUUID()+'@example.invalid',password='TEST ONLY submit password';assert.equal((await call('POST','auth/register',{email,password,fullName:'TEST ONLY submit',accountType:'BUSINESS_OWNER'})).status,201);const result=await call('POST','auth/login',{email,password});assert.equal(result.status,200);return result.json();};const a=await owner(),b=await owner();
+  const created=await call('POST','business',{name:'TEST ONLY submit business',legalEntityType:'ENTERPRISE',legalName:'TEST ONLY legal company',registrationNumber:'TEST-ONLY-123',registeredAddress:'TEST ONLY registered address'},a.accessToken);assert.equal(created.status,201);const business=await created.json(),path='business/'+business.id+'/submit';
+  assert.equal((await call('POST',path,{},b.accessToken)).status,403);assert.equal((await call('POST',path,{},a.accessToken)).status,409);
+  await legalEvidence(db,'Business',business,a.user.id);assert.equal((await call('POST',path,{status:'APPROVED'},a.accessToken)).status,400);
+  const submitted=await call('POST',path,{},a.accessToken);assert.equal(submitted.status,201);assert.equal((await submitted.json()).status,'PENDING');assert.equal((await call('POST',path,{},a.accessToken)).status,201);assert.equal(await db.auditLog.count({where:{action:'BUSINESS_SUBMIT',entityId:business.id}}),1);
+  const province=await db.province.upsert({where:{code:'HCM'},update:{},create:{code:'HCM',name:'TEST ONLY HCMC'}}),district=await db.district.create({data:{provinceId:province.id,code:randomUUID(),name:'TEST ONLY district'}});
+  assert.equal((await call('POST','branches/business/'+business.id,{name:'TEST ONLY early branch',address:'SYNTHETIC'},a.accessToken)).status,409);await db.business.update({where:{id:business.id},data:{status:'APPROVED'}});const branchResult=await call('POST','branches/business/'+business.id,{name:'TEST ONLY submit branch',address:'SYNTHETIC',districtId:district.id},a.accessToken);assert.equal(branchResult.status,201);const branch=await branchResult.json(),branchPath='branches/'+branch.id+'/submit';
+  assert.equal((await call('POST',branchPath,{confirmed:true},a.accessToken)).status,409);
+  // Fixture only: actual Admin endpoint is the next task.
+  await db.business.update({where:{id:business.id},data:{status:'APPROVED'}});assert.equal((await call('POST',path,{},a.accessToken)).status,409);assert.equal((await call('POST',branchPath,{confirmed:true},a.accessToken)).status,409);
+  const doc=await legalEvidence(db,'Branch',branch,a.user.id);await db.mediaFile.update({where:{id:doc.mediaId},data:{deletedAt:new Date()}});assert.equal((await call('POST',branchPath,{confirmed:true},a.accessToken)).status,409);await db.mediaFile.update({where:{id:doc.mediaId},data:{deletedAt:null}});
+  const pending=await call('POST',branchPath,{confirmed:true},a.accessToken);assert.equal(pending.status,201);assert.equal((await pending.json()).status,'PENDING');assert.equal((await call('GET','branches/'+branch.id)).status,404);assert.equal((await call('POST',branchPath,{confirmed:true},a.accessToken)).status,201);assert.equal(await db.auditLog.count({where:{action:'BRANCH_SUBMIT',entityId:branch.id}}),1);
+ }finally{await app.close();}
+});

@@ -1,0 +1,260 @@
+# VLSP 2018 Restaurant taxonomy - fragment bank for train-only augmentation (AI-authored).
+# Conventions from VLSP train: bare price -> *PRICES neutral; address mention -> LOCATION neutral;
+# "tạm ổn / bình thường / cũng được" -> neutral; waiting for food / staff behaviour -> SERVICE#GENERAL;
+# opening hours, hygiene of utensils, wifi, holiday opening -> RESTAURANT#MISCELLANEOUS.
+
+@DRINKS#PRICES+
+[*] Trà đá miễn phí, uống thả ga
+[*] Nước uống ở đây rẻ, ly trà sữa có 20k
+[*] Đồ uống đồng giá 15k, quá hời
+[*] Nước ngọt được refill miễn phí
+[*] Nước sâm có 8k một ly, rẻ hơn ngoài hàng
+[*] Giá đồ uống bình dân, sinh viên uống thoải mái
+[*] Mua đồ ăn được tặng kèm ly nước
+[*] Nước ép tươi mà giá mềm
+@DRINKS#PRICES-
+[*] Trà đá cũng tính tiền, lại tính đắt
+[*] Nước ngọt lon bán 30k, mắc quá
+[*] Ly sinh tố 70k mà bé tí
+[*] Đồ uống đắt hơn cả đồ ăn
+[*] Một chai nước suối mà tính 25k
+[*] Nước ép giá cao so với lượng
+[*] Bia ở quán bán giá gấp đôi ngoài tiệm tạp hóa
+[*] Khăn lạnh với trà đá bị tính tiền mà không hỏi
+[*] Cà phê 65k một ly, không đáng chút nào
+[*] Trà sữa giá chát mà toàn đá
+@DRINKS#PRICES~
+[*] Trà đá 3k một ly
+[*] Nước mía 15k
+[*] Ly cà phê sữa 25k
+[*] Bia Sài Gòn 20k một chai
+[*] Sinh tố bơ 35k
+[*] Đồ uống từ 20k đến 45k
+
+@DRINKS#QUALITY+
+[*] Trà đào thơm, miếng đào giòn ngọt
+[*] Cà phê đậm vị, uống tỉnh cả người
+[*] Nước ép cam vắt tươi, không pha đường
+[*] Trà sữa béo vừa, trân châu dẻo
+[*] Sinh tố bơ sánh mịn, thơm béo
+[*] Nước chanh dây chua ngọt vừa miệng
+[*] Bia tươi lạnh mát, uống rất đã
+[*] Trà gừng nóng thơm, uống ấm bụng
+@DRINKS#QUALITY-
+[*] Cà phê nhạt như nước lã
+[*] Trà sữa ngọt khé cổ, uống không nổi
+[*] Nước ép có vị hơi lên men, chắc trái cây không tươi
+[*] Trà đào dùng siro, uống toàn mùi hóa chất
+[*] Sinh tố loãng toẹt, chẳng thấy vị bơ đâu
+[*] Nước chanh đắng nghét vì vắt cả vỏ
+[*] Bia không đủ lạnh, uống chán
+[*] Trà túi lọc pha nhạt nhẽo
+[*] Đường trong nước đậu chưa tan đã bỏ đá
+[*] Cà phê có mùi khét, uống xong cồn cào
+@DRINKS#QUALITY~
+[*] Nước uống ở quán bình thường
+[*] Trà sữa cũng như mọi chỗ khác, không có gì đặc biệt
+[*] Đồ uống ở đây tạm được
+[*] Cà phê uống cũng được
+[*] Nước ép vị bình thường
+[*] Trà đào uống tạm ổn
+
+@DRINKS#STYLE&OPTIONS+
+[*] Menu đồ uống nhiều lựa chọn, từ trà tới sinh tố
+[*] Ly trà được trang trí đẹp, chụp ảnh rất xinh
+[*] Có nhiều loại trà đặc biệt
+[*] Đồ uống đựng ly to, uống mãi không hết
+[*] Có cả nước ép không đường cho người ăn kiêng
+[*] Trà sữa được chọn độ ngọt và lượng đá
+[*] Quán có cả bia thủ công nhiều vị
+@DRINKS#STYLE&OPTIONS-
+[*] Đồ uống ít lựa chọn, chỉ có nước ngọt với trà đá
+[*] Ly nước bé xíu, hai ngụm là hết
+[*] Nước toàn đá, uống được vài ngụm
+[*] Menu đồ uống nghèo nàn
+[*] Không có đồ uống nóng nào
+[*] Ly nhựa mỏng, cầm bị móp
+[*] Muốn gọi nước ép thì hết, chỉ còn nước ngọt đóng chai
+[*] Trà sữa không có topping nào để chọn
+[*] Đồ uống trình bày sơ sài, rót đại vào ly
+[*] Quán không bán bia, đi nhậu hơi chán
+@DRINKS#STYLE&OPTIONS~
+[*] Đồ uống chủ yếu là trà và nước ngọt
+[*] Menu nước có khoảng chục món
+[*] Đồ uống hơi nhiều đá
+[*] Ly nước cỡ vừa
+[*] Quán có bán thêm nước ép và sinh tố
+[*] Đồ uống đựng ly giấy
+
+@FOOD#QUALITY-
+[*] Thịt bò dai nhách, nhai mỏi cả hàm
+[*] Nước dùng nhạt, chẳng có vị gì
+[*] Ốc không tươi, có mùi
+[*] Đồ chiên ngấm dầu, ăn ngán
+[*] Cơm khô cứng như để từ hôm qua
+[*] Gà luộc bị bở, không ngọt thịt
+[*] Mì nhão nhoẹt
+[*] Đồ ăn mặn chát, uống nước cả buổi
+[*] Bánh để nguội, vỏ ỉu xìu
+[*] Lẩu cay xé lưỡi mà chẳng thấy thơm
+@FOOD#QUALITY+
+[*] Nước dùng ngọt thanh, đậm đà
+[*] Thịt nướng mềm, thấm gia vị
+[*] Hải sản tươi rói
+[*] Món nào cũng vừa miệng
+@FOOD#QUALITY~
+[*] Đồ ăn ở quán bình thường
+[*] Vị cũng tạm, không có gì đặc sắc
+
+@FOOD#STYLE&OPTIONS-
+[*] Phần ăn ít, ăn xong vẫn đói
+[*] Menu ít món, đi nhiều lần là chán
+[*] Trình bày sơ sài, nhìn không hấp dẫn
+[*] Rau sống lèo tèo vài cọng
+[*] Tô bún toàn bún, thịt đếm được mấy miếng
+[*] Hết món liên tục, gọi món nào cũng bảo hết
+@FOOD#STYLE&OPTIONS+
+[*] Phần ăn đầy đặn, ăn no căng
+[*] Menu đa dạng, nhiều món lạ
+[*] Trình bày đẹp mắt
+@FOOD#STYLE&OPTIONS~
+[*] Phần ăn ở đây vừa đủ
+[*] Menu có khoảng hai chục món
+
+@FOOD#PRICES+
+[*] Đồ ăn giá rẻ
+[*] Giá món ăn hợp lý
+@FOOD#PRICES-
+[*] Món ăn giá hơi cao
+[*] Đồ ăn mắc so với phần
+@FOOD#PRICES~
+[*] Bún bò 40k một tô
+[*] Cơm tấm 35k
+[*] Lẩu thái 250k một nồi
+[*] Một phần bánh xèo 30k
+
+@RESTAURANT#GENERAL-
+[*] Quán này chắc không quay lại lần hai
+[*] Quán này không đáng thử
+[*] Thất vọng toàn tập về quán
+[*] Không hiểu sao quán được review cao vậy
+[*] Nói chung là trải nghiệm tệ
+[*] Quán xuống cấp so với hồi trước
+[*] Ăn một lần cho biết rồi thôi
+[*] Không khuyến khích mọi người ghé
+[*] Quán này mình chấm 3/10
+[*] Lần đầu cũng là lần cuối ăn ở đây
+@RESTAURANT#GENERAL~
+[*] Nói chung quán tạm ổn
+[*] Nói chung là bình thường
+[*] Quán cũng được, không có gì đặc biệt
+[*] Quán này ăn thử cho biết thì được
+[*] Quán ở mức trung bình
+[*] Quán tạm được, không quá xuất sắc
+@RESTAURANT#GENERAL+
+[*] Chắc chắn sẽ quay lại quán
+[*] Quán ruột của mình luôn
+[*] Quán rất đáng để thử
+
+@RESTAURANT#MISCELLANEOUS+
+[*] Quán mở cửa tới khuya, đói lúc nào cũng có chỗ ăn
+[*] Lễ Tết quán vẫn bán
+[*] Quán có wifi mạnh và ổ cắm sạc
+[*] Đũa muỗng được tiệt trùng, đựng trong túi riêng
+[*] Quán nhận đặt bàn qua điện thoại
+[*] Có chỗ để xe rộng rãi, có người trông
+[*] Quán có ship tận nhà
+[*] Có ghế ăn cho trẻ em
+[*] Quán chấp nhận thanh toán bằng thẻ và ví điện tử
+@RESTAURANT#MISCELLANEOUS-
+[*] Đũa bẩn, phải lau lại mới dám dùng
+[*] Quán chỉ bán buổi sáng, đến muộn là đóng cửa
+[*] Quán không có chỗ để xe, phải gửi xa
+[*] Quán đóng cửa sớm hơn giờ ghi trên mạng
+[*] Đũa dùng lại nhiều lần, nhìn mất vệ sinh
+[*] Quán không có wifi
+[*] Không nhận đặt bàn, đến giờ cao điểm là hết chỗ
+[*] Quán hay nghỉ đột xuất mà không thông báo
+[*] Chỉ nhận tiền mặt, không chuyển khoản được
+@RESTAURANT#MISCELLANEOUS~
+[*] Quán chỉ bán buổi trưa
+[*] Quán mở cửa từ 6 giờ chiều đến 12 giờ đêm
+[*] Quán có bán mang về
+[*] Quán có ship qua app
+[*] Quán nghỉ thứ hai hằng tuần
+[*] Quán mở cửa từ 7 giờ sáng
+
+@RESTAURANT#PRICES-
+[*] Giá cả hơi đắt so với mặt bằng chung
+[*] Hai người ăn hết gần 500k, mắc quá
+[*] Giá hơi nhỉnh hơn mấy quán xung quanh
+[*] Tổng bill cao hơn mình nghĩ nhiều
+[*] Ăn ở quán này khá tốn tiền
+[*] Giá cả ở quán không tương xứng
+[*] Mỗi lần ăn tính một giá, chẳng biết đâu mà lần
+[*] Giá trên menu chưa gồm VAT và phí phục vụ
+[*] Giá ở đây đắt so với một quán bình dân
+[*] Giá cả chặt chém khách du lịch
+@RESTAURANT#PRICES+
+[*] Giá cả ở quán phải chăng
+[*] Ăn no nê mà tính ra rất rẻ
+@RESTAURANT#PRICES~
+[*] Trung bình 100k một người
+[*] Hai người ăn hết khoảng 200k
+[*] Tổng bill 350k cho ba người
+
+@AMBIENCE#GENERAL-
+[*] Quán chật chội, ngồi sát nhau
+[*] Không gian nóng bức, quạt chẳng thấm vào đâu
+[*] Quán ồn ào, nói chuyện phải hét
+[*] Bàn ghế bẩn, dính dầu mỡ
+[*] Không gian tối tăm, ẩm thấp
+[*] Mùi khói bếp bay khắp quán
+@AMBIENCE#GENERAL+
+[*] Không gian rộng rãi, thoáng mát
+[*] Quán decor xinh, nhiều góc chụp ảnh
+[*] Quán sạch sẽ
+@AMBIENCE#GENERAL~
+[*] Quán vỉa hè, bàn ghế nhựa
+[*] Không gian quán bình thường
+[*] Quán nhỏ, chừng chục bàn
+
+@LOCATION#GENERAL-
+[*] Quán nằm trong hẻm sâu, khó tìm
+[*] Quán hơi xa trung tâm
+[*] Đường vào quán nhỏ, xe ô tô không vào được
+[*] Quán nằm trên lầu, không có biển hiệu, tìm mãi mới ra
+@LOCATION#GENERAL~
+[*] Quán ở đường Nguyễn Trãi
+[*] Quán gần chợ Bến Thành
+[*] Quán nằm trong khu ẩm thực
+@LOCATION#GENERAL+
+[*] Quán nằm mặt đường, dễ tìm
+
+@SERVICE#GENERAL+
+[*] Nhân viên nhiệt tình, dễ thương
+[*] Quán lên món nhanh
+[*] Chủ quán thân thiện
+@SERVICE#GENERAL-
+[*] Nhân viên thái độ lồi lõm
+[*] Gọi món mãi không ai ra
+[*] Lên món chậm, chờ gần nửa tiếng
+@SERVICE#GENERAL~
+[*] Nhân viên phục vụ bình thường
+[*] Nhân viên phục vụ tạm được
+
+# ---- multi-cell single clauses ----
+@DRINKS#PRICES- DRINKS#QUALITY-
+[*] Ly trà sữa 60k mà nhạt thếch
+@DRINKS#PRICES+ DRINKS#QUALITY+
+[*] Nước ép tươi ngon mà có 25k
+@DRINKS#STYLE&OPTIONS- DRINKS#QUALITY-
+[*] Nước toàn đá, uống lại nhạt
+@RESTAURANT#MISCELLANEOUS- SERVICE#GENERAL-
+[*] Đũa bẩn, nhờ đổi thì nhân viên lườm
+@RESTAURANT#PRICES- RESTAURANT#GENERAL-
+[*] Giá cao mà chẳng có gì đặc sắc, không quay lại
+@FOOD#QUALITY- FOOD#STYLE&OPTIONS-
+[*] Đồ ăn vừa ít vừa dở
+@DRINKS#STYLE&OPTIONS+ DRINKS#QUALITY+
+[*] Đồ uống nhiều loại, món nào cũng ngon

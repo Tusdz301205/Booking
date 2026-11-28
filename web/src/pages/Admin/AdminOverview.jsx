@@ -1,0 +1,9 @@
+import React from 'react';
+import {Link} from 'react-router-dom';
+import {ArrowRight,BarChart3,Building2,CalendarCheck,Scale,Users} from 'lucide-react';
+import {useAuthStore} from '../../store/authStore';
+import AdminReports from './AdminReports';
+
+const WORKSPACES=[['/admin/salons?view=review','Xét duyệt hồ sơ','Duyệt hồ sơ doanh nghiệp và chi nhánh cần xử lý.',Scale,'admin.approve'],['/admin/appointments','Lịch hẹn','Tra cứu lịch hẹn đã đặt theo thời gian và trạng thái.',CalendarCheck,'reports.admin'],['/admin/salons','Doanh nghiệp & chi nhánh','Tra cứu và quản lý đối tác theo doanh nghiệp và địa điểm.',Building2,'admin.approve'],['/admin/users','Người dùng','Tra cứu tài khoản và quản trị trạng thái.',Users,'admin.accounts'],['/admin/reports','Báo cáo nền tảng','Lịch theo nhóm dịch vụ, doanh nghiệp, chi nhánh, khách đặt và danh mục hiện tại.',BarChart3,'reports.admin']];
+export function AdminOverviewLinks() {const can=useAuthStore(s=>s.can);return <section><h2 className="text-base font-bold">Khu vực được cấp quyền</h2><div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{WORKSPACES.filter(([, , , ,permission])=>can(permission)).map(([path,title,description,Icon])=><Link key={path} to={path} className="group rounded-[var(--bb-radius-card)] border border-[var(--bb-border)] bg-white p-5 transition hover:border-pink-300 hover:shadow-[var(--bb-shadow-card)]"><div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-pink-50 text-pink-700"><Icon size={18}/></span><div className="min-w-0 flex-1"><h3 className="font-bold text-[var(--bb-ink)]">{title}</h3><p className="mt-1 text-sm leading-6 text-[var(--bb-muted)]">{description}</p></div><ArrowRight className="mt-1 text-[var(--bb-muted)] transition group-hover:translate-x-1" size={17}/></div></Link>)}</div></section>;}
+export default function AdminOverview(){return <AdminReports overview footer={<AdminOverviewLinks/>}/>;}

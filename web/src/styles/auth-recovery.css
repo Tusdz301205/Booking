@@ -1,0 +1,31 @@
+.bb-auth-shell--recovery .bb-auth-main__inner{width:100%;max-width:440px}
+.bb-auth-shell--recovery .bb-auth-heading{margin-bottom:24px}
+.bb-auth-shell--recovery .bb-auth-heading > span{font-size:14px;line-height:1.8}
+.bb-recovery-steps{display:flex;justify-content:space-between;gap:12px;margin:0 0 24px;padding:0;list-style:none}
+.bb-recovery-steps li{display:flex;align-items:center;gap:6px;color:#8b7c70;font-size:12px;line-height:1.5}
+.bb-recovery-steps li > span{display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;border:1px solid #e2d5c8;border-radius:50%;font-size:11px}
+.bb-recovery-steps li[aria-current]{color:#30291f;font-weight:600}
+.bb-recovery-steps li[aria-current] > span{background:#30291f;border-color:#30291f;color:white}
+.bb-recovery-steps .is-complete > span{background:#edf3eb;border-color:#d7e3d2;color:#4c6c44}
+.bb-auth-shell--recovery .bb-auth-form{display:grid;gap:18px;margin-top:0}
+.bb-auth-shell--recovery .bb-auth-field{display:grid;gap:8px;min-width:0}
+.bb-auth-shell--recovery .bb-auth-field > label{font-size:14px;font-weight:500}
+.bb-auth-shell--recovery .bb-auth-field__message{font-size:12px;line-height:1.5;min-height:0}
+.bb-auth-shell--recovery .bb-auth-field__message:not([id]){display:none}
+.bb-auth-shell--recovery .bb-auth-otp{text-align:center;letter-spacing:.45em;font-size:24px;padding-inline:12px}
+.bb-auth-shell--recovery .bb-auth-recovery-email{display:flex;align-items:flex-start;gap:12px;margin:0;padding:18px;border:1px solid #e2d5c8;border-radius:14px;background:#f6f1eb}
+.bb-auth-recovery-email > svg{flex-shrink:0;margin-top:3px;color:#977b62}
+.bb-auth-shell--recovery .bb-auth-recovery-email p{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.bb-auth-shell--recovery .bb-auth-recovery-email strong{font-weight:600}
+.bb-auth-shell--recovery .bb-auth-recovery-email button{min-height:32px;margin-top:6px;font-size:13px;font-weight:600;color:#805e46;text-decoration:underline;text-underline-offset:4px}
+.bb-recovery-verified{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #d7e3d2;border-radius:12px;background:#f2f6ef;color:#4c6c44;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.bb-recovery-verified > svg{flex-shrink:0}
+.bb-auth-shell--recovery .bb-auth-submit{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:4px;text-decoration:none}
+.bb-auth-shell--recovery .bb-auth-resend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;font-size:13px;color:#776654}
+.bb-auth-shell--recovery .bb-auth-resend button{min-height:36px;font-weight:600;color:#805e46}
+.bb-auth-shell--recovery .bb-auth-resend button:disabled{opacity:.55}
+.bb-auth-shell--recovery .bb-auth-result{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:24px;padding:28px 24px;border:1px solid #e2d5c8;border-radius:20px;background:#f6f1eb;text-align:center}
+.bb-auth-result__icon{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#e8efdf;color:#4c6c44}
+.bb-auth-shell--recovery .bb-auth-result h2{margin:0;font-size:18px;line-height:1.5;font-weight:600}
+.bb-auth-shell--recovery .bb-auth-result p{margin:0;font-size:14px;line-height:1.8;color:#776654}
+@media(max-width:480px){.bb-recovery-steps{gap:6px}.bb-recovery-steps li{gap:4px;font-size:11px}.bb-auth-shell--recovery .bb-auth-result{padding:24px 18px}}

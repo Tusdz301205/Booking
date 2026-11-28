@@ -1,0 +1,14 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{catalogHarness}=require('./catalog-harness.cjs'),{find}=require('./presentation-harness.cjs');
+test('Cached HomeMedia load before passive effects remains visibly loaded through StrictMode effect replay',async()=>{
+ const h=await catalogHarness('src/components/public/HomeMedia.jsx','HomeMedia'),p={src:'/images/TEST-ONLY-cached.webp',label:'TEST ONLY'};let tree=h.render(p);find(tree,n=>n.type==='img').props.onLoad();h.flush();tree=h.render(p);assert.ok(tree.props.className.includes('is-loaded'));h.restart();tree=h.render(p);h.flush();assert.ok(h.render(p).props.className.includes('is-loaded'));
+});
+
+test('public HomeMedia selects bounded responsive thumbnails and falls back to original before editorial backup',async()=>{
+ const {randomUUID}=require('node:crypto'),h=await catalogHarness('src/components/public/HomeMedia.jsx','HomeMedia',{globals:{location:{origin:'https://web-test.invalid'}}}),src='/api/v1/media/public/'+randomUUID(),props={src,fallbackSrc:'/images/backup.webp'};
+ let tree=h.render(props);h.flush();let img=find(tree,n=>n.type==='img');assert.ok(img.props.src.endsWith(src+'/thumbnail?width=640'));assert.ok(img.props.srcSet.includes('width=320'));assert.ok(img.props.srcSet.includes('width=960'));const old=img.props;
+ old.onError();tree=h.render(props);img=find(tree,n=>n.type==='img');assert.ok(img.props.src.endsWith(src));assert.equal(img.props.srcSet,undefined);old.onLoad();assert.equal(h.render(props).props.className.includes('is-loaded'),false);
+ img.props.onError();tree=h.render(props);assert.equal(find(tree,n=>n.type==='img').props.src,props.fallbackSrc);
+});
+test('HomeMedia resets the current source before paint and old image callbacks cannot load/error a newer source or its cached fallback',async()=>{
+ const h=await catalogHarness('src/components/public/HomeMedia.jsx','HomeMedia'),a={src:'/images/TEST-ONLY-A.webp'},b={src:'/images/TEST-ONLY-B.webp',fallbackSrc:'/images/TEST-ONLY-backup.webp'};let tree=h.render(a);h.flush();const old=find(tree,n=>n.type==='img').props;old.onLoad();assert.ok(h.render(a).props.className.includes('is-loaded'));tree=h.render(b);assert.equal(tree.props.className.includes('is-loaded'),false);old.onLoad();old.onError();tree=h.render(b);assert.equal(tree.props.className.includes('is-loaded'),false);const primary=find(tree,n=>n.type==='img').props;primary.onError();tree=h.render(b);const backup=find(tree,n=>n.type==='img').props;assert.equal(backup.src,b.fallbackSrc);backup.onLoad();h.flush();tree=h.render(b);assert.ok(tree.props.className.includes('is-loaded'));primary.onError();assert.ok(h.render(b).props.className.includes('is-loaded'));backup.onError();tree=h.render(b);assert.equal(find(tree,n=>n.type==='img'),null);assert.ok(tree.props.className.includes('is-placeholder'));
+});

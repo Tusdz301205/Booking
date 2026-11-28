@@ -1,0 +1,162 @@
+# Beauty Services ABSA - câu ngữ cảnh KHÔNG mang nhãn.
+# @OPEN câu mở đầu, @CLOSE+/-/~ câu kết theo sắc thái, @OFF câu về thứ nằm ngoài 4 khía cạnh
+# (vị trí, gửi xe, decor, nhạc, kênh đặt lịch...) -> cả 4 khía cạnh đều NOT_MENTIONED.
+# Định dạng: "@<NHÃN> [<NHÃN> ...]" mở một khối; mỗi dòng "[phạm vi] câu".
+# Mã nhãn: SQ=SERVICE_QUALITY, SA=STAFF_ATTITUDE, WT=WAIT_TIME, PR=PRICE; + tích cực, - tiêu cực, ~ trung tính.
+# Phạm vi: cut, chem, hair (=cut|chem), nail, spa, skin, other, * (mọi dịch vụ).
+# Slot: {svc} {staff} {price} {price2} {wl} {ws} {wm} {late} {time} {dur}
+
+@OPEN
+[*] Mình ghé tiệm vào một buổi chiều mưa
+[*] Đây là lần thứ ba mình đến tiệm này
+[*] Mình đi theo lời giới thiệu của chị đồng nghiệp
+[*] Tiệm nằm trên đường mình đi làm hằng ngày
+[*] Cuối tuần rảnh nên mình đi làm đẹp
+[*] Mình đặt lịch trước qua tin nhắn
+[*] Đi làm đẹp chuẩn bị cho chuyến công tác
+[*] Mình dẫn em gái đi cùng cho vui
+[*] Mình vốn ít đi làm đẹp nên khá kỹ khi chọn tiệm
+[*] Chồng mình đặt lịch tặng nhân dịp sinh nhật
+[hair] Tóc dài quá nên mình đi làm lại kiểu
+[nail] Đã lâu không làm móng nên mình đi làm bộ mới
+[spa] Đau lưng mấy hôm nay nên mình đi thư giãn một chút
+[skin] Da dạo này xỉn màu nên mình đi chăm sóc lại
+[other] Sắp đi dự tiệc nên mình đi làm đẹp trước một hôm
+[cut] Hôm qua mình đi cắt tóc ở tiệm đầu ngõ
+[cut] Lần đầu mình thử cắt ở đây theo lời giới thiệu của đồng nghiệp
+[cut] Cuối tuần rảnh nên ra cắt tóc chuẩn bị đi phỏng vấn
+[cut] Dẫn bố đi cắt tóc nhân dịp sinh nhật ông
+[cut] Mình là con trai, tháng nào cũng phải đi cắt một lần
+[cut] Tóc dài quá vai nên quyết định đi cắt ngắn cho mát
+[chem] Mình đi nhuộm lại màu tóc trước Tết
+[chem] Lần này mình uốn đuôi cho tóc bớt xẹp
+[chem] Tóc mình hay bị rối nên đi duỗi cho dễ chải
+[chem] Đi nhuộm phủ bạc cho mẹ
+[chem] Mình muốn đổi gió nên lên màu hồng khói
+[chem] Tóc hư tổn nhiều nên mình đi phục hồi lại
+[nail] Chiều nay mình ghé làm móng trước khi đi đám cưới
+[nail] Rủ cô bạn thân đi làm nail cuối tuần
+[nail] Mình làm móng ở đây được ba lần rồi
+[nail] Sắp đi du lịch nên làm bộ móng mới
+[nail] Lần đầu mình thử đắp bột
+[nail] Đi làm móng chân sau mấy tháng bỏ bê
+[spa] Sau tuần làm việc mệt mỏi, mình đặt một buổi massage body
+[spa] Mình đưa mẹ đi gội đầu dưỡng sinh
+[spa] Đau vai gáy kinh niên nên mình thử bấm huyệt ở đây
+[spa] Được bạn rủ nên mình ghé spa thử
+[spa] Đi spa cùng chồng nhân kỷ niệm ngày cưới
+[skin] Da mình hay nổi mụn nên đi lấy nhân mụn định kỳ
+[skin] Mình đăng ký liệu trình chăm sóc da mặt
+[skin] Trước đám cưới em gái mình đi làm facial
+[skin] Lần đầu mình thử peel da
+[skin] Da mình nhạy cảm nên khá kỹ khi chọn chỗ làm
+[other] Mình đi nối mi lần đầu
+[other] Mình phun mày ở đây cách đây một tháng
+[other] Đi triệt lông nách theo gói
+[other] Mình đặt makeup đi dự tiệc tất niên
+[other] Đi wax chân trước chuyến đi biển
+[*] Review nhanh cho mọi người tham khảo
+[*] Tiệm mới mở gần công ty mình
+[*] Mình đi cùng em gái
+[*] Hôm nay là lần thứ hai mình quay lại đây
+[*] Thấy trên mạng nhiều người check-in nên mình đi thử
+[*] Mình đặt lịch qua fanpage
+[*] Nhân dịp được nghỉ phép, mình đi làm đẹp một chút
+[*] Ghé tiệm sau giờ tan làm
+
+@OFF
+[*] Tiệm ở tầng trệt, có bậc thang nhỏ ở cửa
+[*] Có tủ khóa nhỏ để cất đồ cá nhân
+[*] Không gian trang trí nhiều cây xanh
+[*] Tiệm có khu vực riêng cho khách đi cùng trẻ nhỏ
+[*] Ghế ngồi rộng, có chỗ để chân
+[*] Tiệm gần trạm xe buýt nên đi lại tiện
+[*] Gần tiệm có nhiều quán ăn
+[*] Bên trong có máy lọc không khí
+[*] Tiệm có biển hiệu lớn, dễ nhận ra từ xa
+[*] Tiệm có cửa kính lớn nên khá sáng sủa
+[*] Tiệm có fanpage đăng đầy đủ hình ảnh không gian
+[*] Khu này buổi tối khá yên tĩnh
+[*] Tiệm có bán thẻ quà tặng
+[*] Trong tiệm có góc đọc sách nhỏ
+[*] Tiệm vừa chuyển sang địa điểm mới rộng hơn
+[*] Tiệm nằm trong hẻm, gửi xe hơi bất tiện
+[*] Không gian decor tông pastel, chụp ảnh check-in rất xinh
+[*] Có chỗ để xe máy ngay trước cửa
+[*] Tiệm mở cửa tới 9 giờ tối nên tan làm vẫn ghé kịp
+[*] Nhạc mở hơi to
+[*] Wifi mạnh, ghế ngồi êm
+[*] Tiệm nằm ngay mặt đường lớn, dễ tìm
+[*] Máy lạnh mát, không gian sạch sẽ thơm tho
+[*] Tiệm nhỏ, chỉ có ba ghế
+[*] Có bán kèm mỹ phẩm chăm sóc tóc
+[*] Đặt lịch qua fanpage hoặc Zalo đều được
+[*] Nhà vệ sinh sạch
+[*] Có bãi đỗ ô tô rộng
+[*] Gần trường học nên giờ tan tầm đường hơi đông
+[*] Cửa kính nhìn ra hồ, view thoáng
+[*] Tiệm có nuôi một bé mèo rất ngoan
+[*] Không gian hơi chật, đi nhóm đông thì không đủ chỗ
+[*] Tiệm trang trí theo phong cách Hàn Quốc
+[*] Mùi tinh dầu thơm nhẹ khắp phòng
+[*] Tiệm có hai tầng, tầng trên dành cho spa
+[*] Đường vào hơi tối, buổi tối đi phải để ý
+[*] Tiệm nằm cạnh siêu thị nên tiện đi mua sắm luôn
+[*] Không gian yên tĩnh, đèn vàng ấm
+[*] Tiệm có khu riêng cho nam và nữ
+[*] Bên cạnh là quán cà phê, làm xong ngồi uống nước luôn
+[*] Bảng hiệu nhỏ nên lần đầu mình đi lố qua
+[*] Phòng massage cách âm tốt, không nghe tiếng xe ngoài đường
+[*] Chỗ ngồi rộng rãi, có ổ cắm sạc điện thoại
+[*] Tiệm có chi nhánh ở quận 3 và quận 7
+[*] Không gian mới sửa lại, sáng sủa hơn trước
+[*] Tiệm có fanpage cập nhật mẫu mới thường xuyên
+[*] Có góc chụp ảnh với gương đèn rất đẹp
+[*] Tiệm hơi khó tìm vì nằm trên lầu hai
+[*] Ánh sáng trong tiệm đủ để chụp ảnh đẹp
+[*] Nhạc lofi nhẹ nhàng dễ chịu
+[*] Khu này buổi tối hơi khó tìm chỗ đậu xe
+[*] Tiệm có cả dịch vụ cho trẻ em
+[*] Mình đi xe buýt tới, trạm dừng ngay trước tiệm
+
+@CLOSE+
+[*] Rất hài lòng với lần đi này
+[*] Chắc chắn sẽ giới thiệu cho bạn bè
+[*] Sẽ thành khách quen của tiệm
+[*] Mười điểm không có nhưng
+[*] Lần sau mình sẽ quay lại làm tiếp
+[*] Quá ưng ý
+[*] Chắc chắn sẽ quay lại
+[*] Recommend cho mọi người nha
+[*] Lần sau sẽ dẫn bạn bè tới
+[*] Đã lưu địa chỉ để lần sau ghé tiếp
+[*] Năm sao cho tiệm
+[*] Ưng lắm luôn
+
+@CLOSE-
+[*] Mình sẽ tìm tiệm khác
+[*] Trải nghiệm không vui chút nào
+[*] Chắc chắn không giới thiệu cho ai
+[*] Ra về chẳng vui vẻ gì
+[*] Tiếc cả một buổi chiều
+[*] Rút kinh nghiệm cho lần sau
+[*] Chắc không quay lại nữa
+[*] Mọi người cân nhắc trước khi đến
+[*] Lần đầu cũng là lần cuối
+[*] Không recommend
+[*] Quá thất vọng
+[*] Một sao là còn nhiều
+
+@CLOSE~
+[*] Mọi người cân nhắc theo nhu cầu nhé
+[*] Chia sẻ để mọi người có thêm thông tin
+[*] Lần sau mình sẽ cập nhật thêm
+[*] Mỗi người một cảm nhận, đây là của mình
+[*] Mình viết lại để ai cần thì tham khảo
+[*] Chưa biết lần sau có quay lại không
+[*] Ai ở gần thì có thể thử
+[*] Đây là trải nghiệm cá nhân của mình thôi
+[*] Mọi người tham khảo nhé
+[*] Chắc lần sau thử chỗ khác để so sánh
+[*] Review trung thực, không quảng cáo
+[*] Ghi lại để lần sau nhớ

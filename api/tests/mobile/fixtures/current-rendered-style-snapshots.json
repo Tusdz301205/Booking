@@ -1,0 +1,135 @@
+{
+  "LoginScreen": {
+    "forgot": {
+      "alignSelf": "flex-end",
+      "minHeight": 44,
+      "justifyContent": "center",
+      "marginTop": -8,
+      "marginBottom": 12
+    },
+    "forgotText": {
+      "fontFamily": "BeVietnamPro_600SemiBold",
+      "fontSize": 14,
+      "lineHeight": 21,
+      "color": "#30291F"
+    },
+    "notice": {
+      "marginBottom": 16
+    },
+    "switchRow": {
+      "flexDirection": "row",
+      "justifyContent": "center",
+      "alignItems": "center",
+      "flexWrap": "wrap",
+      "gap": 4,
+      "marginTop": 16
+    },
+    "switchLabel": {
+      "fontFamily": "BeVietnamPro_400Regular",
+      "fontSize": 14,
+      "lineHeight": 21,
+      "color": "#776654"
+    },
+    "switchAction": {
+      "minHeight": 44,
+      "justifyContent": "center"
+    },
+    "switchActionText": {
+      "fontFamily": "BeVietnamPro_600SemiBold",
+      "fontSize": 14,
+      "lineHeight": 21,
+      "color": "#30291F"
+    }
+  },
+  "RegisterScreen": {
+    "notice": {
+      "marginBottom": 16
+    },
+    "business": {
+      "fontFamily": "BeVietnamPro_500Medium",
+      "fontSize": 12,
+      "lineHeight": 17,
+      "letterSpacing": 0.1,
+      "color": "#776654",
+      "textAlign": "center",
+      "marginTop": 12
+    },
+    "switchRow": {
+      "flexDirection": "row",
+      "justifyContent": "center",
+      "alignItems": "center",
+      "flexWrap": "wrap",
+      "gap": 4,
+      "marginTop": 8
+    },
+    "switchLabel": {
+      "fontFamily": "BeVietnamPro_400Regular",
+      "fontSize": 14,
+      "lineHeight": 21,
+      "color": "#776654"
+    },
+    "switchAction": {
+      "minHeight": 44,
+      "justifyContent": "center"
+    },
+    "switchActionText": {
+      "fontFamily": "BeVietnamPro_600SemiBold",
+      "fontSize": 14,
+      "lineHeight": 21,
+      "color": "#30291F"
+    }
+  },
+  "ForgotPasswordScreen": {
+    "notice": {
+      "marginBottom": 16
+    }
+  },
+  "ResetPasswordScreen": {
+    "notice": {
+      "marginBottom": 16
+    }
+  },
+  "SelectListSheet": {
+    "list": {
+      "gap": 8
+    },
+    "grid": {
+      "flexDirection": "row",
+      "flexWrap": "wrap",
+      "justifyContent": "space-between"
+    },
+    "item": {
+      "minHeight": 52,
+      "flexDirection": "row",
+      "alignItems": "center",
+      "gap": 12,
+      "paddingHorizontal": 12,
+      "paddingVertical": 8,
+      "borderRadius": 12,
+      "borderWidth": 1,
+      "borderColor": "#E2D5C8",
+      "backgroundColor": "#FFFDF9"
+    },
+    "half": {
+      "width": "48.5%"
+    },
+    "selected": {
+      "borderColor": "#30291F",
+      "backgroundColor": "#F0E5DD"
+    },
+    "pressed": {
+      "backgroundColor": "#EEE6DA"
+    },
+    "text": {
+      "fontFamily": "BeVietnamPro_400Regular",
+      "fontSize": 16,
+      "lineHeight": 24,
+      "color": "#30291F",
+      "flex": 1
+    },
+    "textSelected": {
+      "fontFamily": "BeVietnamPro_600SemiBold",
+      "color": "#30291F"
+    }
+  }
+}

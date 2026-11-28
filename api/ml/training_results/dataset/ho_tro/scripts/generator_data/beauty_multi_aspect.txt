@@ -1,0 +1,53 @@
+# Beauty Services ABSA - mệnh đề mang sẵn nhiều nhãn trong một câu.
+# Định dạng: "@<NHÃN> [<NHÃN> ...]" mở một khối; mỗi dòng "[phạm vi] câu".
+# Mã nhãn: SQ=SERVICE_QUALITY, SA=STAFF_ATTITUDE, WT=WAIT_TIME, PR=PRICE; + tích cực, - tiêu cực, ~ trung tính.
+# Phạm vi: cut, chem, hair (=cut|chem), nail, spa, skin, other, * (mọi dịch vụ).
+# Slot: {svc} {staff} {price} {price2} {wl} {ws} {wm} {late} {time} {dur}
+
+@SQ+ SA+
+[*] {staff} vừa khéo tay vừa vui tính, làm xong ưng cả về kết quả lẫn cách phục vụ
+[*] Thợ làm đẹp mà còn nhẹ nhàng, ân cần từ đầu đến cuối
+[hair] {staff} tư vấn nhiệt tình và cắt ra kiểu rất hợp mặt mình
+[nail] {staff} dễ thương lắm, móng làm cũng tỉ mỉ đẹp xuất sắc
+
+@SQ- SA-
+[*] Làm ẩu mà còn cáu gắt khi mình góp ý
+[hair] {staff} cắt hỏng tóc rồi còn đổ tại mình không nói rõ
+[nail] Sơn lem nhem, nhờ sửa thì {staff} lườm nguýt
+
+@SQ+ SA-
+[*] Tay nghề thì ổn, kết quả đẹp, nhưng thái độ thì lạnh như băng
+[hair] Tóc cắt đẹp nhưng anh thợ chẳng buồn nói câu nào, hỏi cũng lơ
+
+@SQ- SA+
+[*] Nhân viên dễ thương thật đấy nhưng kết quả thì không như mong đợi
+[nail] {staff} rất nhiệt tình, tiếc là gel bong sau có mấy ngày
+
+@WT- SA+
+[*] Phải chờ {wl} nhưng bạn lễ tân liên tục xin lỗi và mời nước
+[*] Bị trễ hẹn {late} nhưng nhân viên giải thích lịch sự, xin lỗi rất thành ý
+
+@WT- SA-
+[*] Chờ {wl} mà hỏi thì lễ tân gắt bảo cứ ngồi đó đợi
+[*] Trễ hẹn {late}, nhân viên còn tỏ thái độ như mình làm phiền
+
+@WT+ SA+
+[*] Tới nơi được đón vào liền, nhân viên thân thiện chào hỏi
+
+@PR- SA-
+[*] Tiền tip gần như bắt buộc, nhân viên còn nhắc khéo mấy lần
+[*] Hỏi lại hóa đơn bị tính thừa thì nhân viên gắt gỏng
+
+@PR+ SQ+
+[*] Giá rẻ mà làm đẹp ngang tiệm xịn
+[*] {price} mà kết quả xịn như vậy thì quá hời
+
+@PR- SQ-
+[*] Tiền mất mà kết quả thì chẳng ra gì
+[*] Giá cao ngất mà làm như mới học việc
+
+@PR~ SQ+
+[*] Mình làm gói {price}, kết quả đẹp đúng như mẫu
+
+@PR~ WT~
+[*] {svc} giá {price}, hôm đó chờ {wm}

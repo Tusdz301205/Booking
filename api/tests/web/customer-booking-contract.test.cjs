@@ -1,0 +1,18 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
+const base=require('node:url').pathToFileURL(require('../workspace.cjs').webPath('src/utils/customerBooking/')).href+'/';
+function fixture(){const branchId=randomUUID(),serviceId=randomUUID(),staffId=randomUUID(),input={branchId,selections:[{serviceId,quantity:1}]},unit={selectionOrder:0,unitOrdinal:0,serviceId,variantId:null,categorySnapshotId:randomUUID(),categoryNameSnapshot:'Test',serviceNameSnapshot:'Test service',variantNameSnapshot:null,durationSnapshot:30,priceOriginalSnapshot:'100.00',discountSnapshot:'10.00',priceFinalSnapshot:'90.00'},quote={items:[unit],totalOriginalAmount:'100.00',totalDiscountAmount:'10.00',totalEstimatedAmount:'90.00',durationMinutes:30,serverNow:'2026-10-20T00:00:00.000Z'},start='2026-10-21T03:00:00.000Z',end='2026-10-21T03:30:00.000Z',slot={start,end,staffId,staffName:'Test staff',assignments:[{selectionOrder:0,unitOrdinal:0,start,end,staffId,staffName:'Test staff'}]},available={date:'2026-10-21',timezone:'Asia/Ho_Chi_Minh',serverNow:quote.serverNow,durationMinutes:30,slotStepMinutes:30,slots:[slot]};return{branchId,serviceId,staffId,input,unit,quote,slot,available};}
+exports.fixture=fixture;
+test('Web price parser binds service, variant, integer cents and duration to the requested recipe',async()=>{
+ const {pricePreviewInput,publicPricePreview}=await import(base+'pricePreviewContract.js'),f=fixture();assert.equal(publicPricePreview(f.quote,pricePreviewInput(f.input)).totalEstimatedAmount,'90.00');
+ for(const change of [{totalEstimatedAmount:'80.00'},{durationMinutes:15},{items:[{...f.unit,serviceId:randomUUID()}]},{items:[{...f.unit,variantId:randomUUID(),variantNameSnapshot:'Other'}]},{items:[{...f.unit,priceFinalSnapshot:'-1.00'}]}])assert.throws(()=>publicPricePreview({...f.quote,...change},f.input));
+ for(const selections of [[],[{serviceId:f.serviceId,comboId:randomUUID(),quantity:1}],[{serviceId:f.serviceId,quantity:0}],[{serviceId:f.serviceId,quantity:101}]])assert.throws(()=>pricePreviewInput({...f.input,selections}));
+});
+test('Web availability rejects wrong day, duration, assignment, staff and stale slots',async()=>{
+ const {publicBookingAvailability}=await import(base+'bookingAvailabilityContract.js'),f=fixture(),input={...f.input,date:f.available.date};assert.equal(publicBookingAvailability(f.available,input,f.quote).slots.length,1);
+ for(const patch of [{date:'2026-10-22'},{timezone:'UTC'},{durationMinutes:60},{slots:[{...f.slot,end:'2026-10-21T04:00:00.000Z'}]},{slots:[{...f.slot,assignments:[]}]},{serverNow:'2026-10-22T00:00:00.000Z'}])assert.throws(()=>publicBookingAvailability({...f.available,...patch},input,f.quote));
+ assert.throws(()=>publicBookingAvailability(f.available,{...input,selections:[{serviceId:f.serviceId,quantity:1,staffId:randomUUID()}]},f.quote));
+});
+test('Web policy binds Business and uses server restriction/acknowledgment rather than the device clock',async()=>{
+ const {selfBookingPolicy}=await import(base+'selfBookingPolicyContract.js'),scope={branchId:randomUUID(),businessId:randomUUID()},body={businessId:scope.businessId,businessName:'Test',windowDays:90,lateCancellations:1,noShows:1,score:3,warningLevel:'WARNING_LEVEL_2',acknowledgmentRequired:true,selfBookingAllowed:true,restriction:null};assert.equal(selfBookingPolicy(body,scope).acknowledgmentRequired,true);
+ for(const patch of [{businessId:randomUUID()},{acknowledgmentRequired:false},{selfBookingAllowed:false},{warningLevel:'NORMAL'}])assert.throws(()=>selfBookingPolicy({...body,...patch},scope));
+});

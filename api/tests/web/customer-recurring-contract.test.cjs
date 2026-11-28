@@ -1,0 +1,10 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
+const base=require('node:url').pathToFileURL(require('../workspace.cjs').webPath('src/utils/customerBooking/')).href+'/';
+test('Web recurring calendar preserves month-end anchor, UTC+7 and all requested occurrences',async()=>{
+ const {recurringCalendar}=await import(base+'recurringCalendar.js'),calendar=recurringCalendar({frequency:'MONTHLY',startDate:'2027-01-31',preferredTime:'09:00',occurrenceCount:3});assert.deepEqual([...calendar.starts],['2027-01-31T02:00:00.000Z','2027-02-28T02:00:00.000Z','2027-03-31T02:00:00.000Z']);
+ assert.throws(()=>recurringCalendar({frequency:'WEEKLY',startDate:'2026-02-30',preferredTime:'09:00',occurrenceCount:2}));assert.throws(()=>recurringCalendar({frequency:'WEEKLY',startDate:'2027-01-31',endDate:'2027-02-01',preferredTime:'09:00',occurrenceCount:3}));
+});
+test('Web recurring input requires compatible staff mode, contact, finite count and atomic receipt with unique ordinal Booking IDs',async()=>{
+ const {recurringCreateInput,recurringCreateReceipt}=await import(base+'recurringCreateContract.js'),input={branchId:randomUUID(),selections:[{serviceId:randomUUID(),quantity:1}],staffMode:'ANY_AVAILABLE',frequency:'WEEKLY',startDate:'2027-01-01',preferredTime:'09:00',occurrenceCount:2,contact:{name:'Test Customer',phone:'0901234567'}},receipt={id:randomUUID(),resultVersion:1,occurrences:[{ordinal:0,bookingId:randomUUID()},{ordinal:1,bookingId:randomUUID()}]};assert.equal(recurringCreateInput(input).occurrenceCount,2);assert.equal(recurringCreateReceipt(receipt,2).occurrences.length,2);
+ for(const patch of [{occurrenceCount:13},{staffMode:'SAME_STAFF'},{staffId:randomUUID()},{contact:{name:'x',phone:'bad'}}])assert.throws(()=>recurringCreateInput({...input,...patch}));assert.throws(()=>recurringCreateReceipt({...receipt,occurrences:receipt.occurrences.slice(0,1)},2));assert.throws(()=>recurringCreateReceipt({...receipt,occurrences:[receipt.occurrences[0],{ordinal:1,bookingId:receipt.occurrences[0].bookingId}]},2));
+});

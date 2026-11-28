@@ -1,0 +1,14 @@
+.bb-package-options legend{font-size:18px;margin-bottom:8px}
+.bb-package-options__intro{font-size:15px;line-height:1.7;color:#796959;max-width:65ch;margin:0 0 18px}
+.bb-package-options .bb-booking-card-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.bb-package-options .bb-booking-selection{display:flex;align-items:center;gap:16px;padding:20px;border-radius:14px;text-align:left}
+.bb-package-options .bb-booking-selection__title{font-size:17px}
+.bb-package-options .bb-booking-selection__meta{display:block;font-size:15px;margin-top:6px}
+.bb-package-options__radio{display:grid;place-items:center;width:22px;height:22px;border:1.5px solid #ad9681;border-radius:50%;flex-shrink:0}
+.bb-package-options [aria-pressed=true] .bb-package-options__radio{border-color:#5e4632}
+.bb-package-options [aria-pressed=true] .bb-package-options__radio>span{width:12px;height:12px;border-radius:50%;background:#5e4632}
+.bb-package-options__selected{margin-left:auto;font-size:12px;font-weight:600;color:#725237;white-space:nowrap}
+.bb-package-options__help{padding:14px 16px;background:#f5efe6;border-radius:12px;font-size:14px;color:#796959;line-height:1.7;margin-top:16px}
+.bb-package-options__fixed{padding:16px 18px;background:#f5efe6;border-radius:12px;font-size:15px;color:#796959;line-height:1.7}
+.bb-package-options__fixed strong{color:#332b23}.bb-package-options__fixed>span{display:block;margin-top:4px}
+@media(max-width:540px){.bb-package-options .bb-booking-selection{padding:16px;gap:12px}.bb-package-options__selected{display:none}}

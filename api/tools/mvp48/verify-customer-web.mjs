@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {sourceManifest,verifyReceipt} from './customer-web-check-receipt.mjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),read=file=>fs.readFileSync(path.join(root,file)),json=file=>JSON.parse(read(file)),hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const core=json('docs/beautybook-mvp48/evidence/customer-web-booking.json'),access=json('docs/beautybook-mvp48/evidence/customer-web-access.json'),schema=json('docs/beautybook-mvp48/SCHEMA_STATE.json');
+const workflows=json('docs/beautybook-mvp48/evidence/customer-web-workflows.json');
+assert.equal(core.status,'PASS');assert.equal(access.status,'PASS');assert.equal(core.results.length,7);assert.equal(access.results.length,3);for(const row of [...core.results,...access.results])assert.equal(row.status,'PASS');
+assert.deepEqual(core.db,{bookings:2,cancelled:2,activeSessions:0});assert.deepEqual(access.db,{bookings:0,activeSessions:0});assert.equal(core.expectedLostAckFailures,1);assert.equal(core.expectedSlotConflicts,1);assert.equal(core.appliedPromotion,true);assert.equal(core.mandatoryVariant,true);assert.equal(core.cleanupVerified,true);assert.equal(access.cleanupVerified,true);assert.deepEqual(core.pageErrors,[]);assert.deepEqual(access.pageErrors,[]);
+assert.equal(core.sourcePinsRoot,'repository');assert.ok(core.files.length>100);
+for(const pin of core.files){const absolute=path.resolve(root,pin.file);assert.ok(absolute.startsWith(root+path.sep));assert.equal(hash(fs.readFileSync(absolute)),pin.sha256,pin.file+' changed since browser acceptance');}
+assert.equal(hash(read('tests/web/customer-web-access-browser.cjs')),access.runnerSha256);
+assert.equal(workflows.task,'CW-T006G');assert.equal(workflows.status,'PASS');assert.equal(workflows.results.length,8);for(const row of workflows.results)assert.equal(row.status,'PASS');
+assert.deepEqual(workflows.db,{plans:1,bookings:4,cancelled:4,changeRequests:4,approved:3,rejected:1,activeSessions:0});assert.deepEqual(workflows.pageErrors,[]);assert.equal(workflows.atomicRollbackChecked,true);assert.equal(workflows.authoritativeStoppedStatus,'CANCELLED');assert.equal(workflows.policyRestored,true);assert.equal(workflows.cleanupVerified,true);assert.equal(workflows.networkChecks.expectedLostCommandAcks,2);assert.equal(workflows.networkChecks.unexpectedFailures,0);assert.equal(hash(read('tests/web/customer-workflows-browser.cjs')),workflows.runnerSha256);
+assert.equal(schema.state,'FROZEN');assert.equal(hash(read(schema.path)),schema.frozenSha256);assert.equal(core.schemaSha,schema.frozenSha256);assert.equal([...read(schema.path).toString().matchAll(/^model /gm)].length,48);
+assert.ok(read('docs/IMPLEMENTATION_CONTRACT.md').equals(read('docs/beautybook-mvp48/IMPLEMENTATION_CONTRACT.md')));
+const checks=json('docs/beautybook-mvp48/evidence/customer-web-checks.json'),manifest=sourceManifest(root);assert.equal(checks.status,'PASS');assert.equal(checks.receipts.length,2);
+for(const [index,kind] of ['tests','build'].entries()){const receipt=checks.receipts[index],expectedLog='.local/mvp48/customer-web-'+(kind==='tests'?'full-tests':'build')+'.log';assert.equal(receipt.logPath,expectedLog);verifyReceipt(receipt,{kind,log:read(expectedLog).toString(),manifest});}
+const tests=read('.local/mvp48/customer-web-full-tests.log').toString(),build=read('.local/mvp48/customer-web-build.log').toString(),testCount=Number(/ℹ tests (\d+)/.exec(tests)?.[1]),passed=Number(/ℹ pass (\d+)/.exec(tests)?.[1]);
+const result={task:'CW-T006G',status:'PASS',verifiedAt:new Date().toISOString(),tests:{count:testCount,passed,durationMs:Number(/ℹ duration_ms ([\d.]+)/.exec(tests)?.[1]),logSha256:hash(Buffer.from(tests))},build:{durationSeconds:Number(/built in ([\d.]+)s/.exec(build)?.[1]),logSha256:hash(Buffer.from(build))},browserScenarios:core.results.length+access.results.length+workflows.results.length,sourcePins:core.files.length,schemaSha256:schema.frozenSha256,modelCount:48,contractMirror:'IDENTICAL',evidencePins:['customer-web-booking.json','customer-web-access.json','customer-web-workflows.json','customer-web-checks.json'].map(file=>({file,sha256:hash(read('docs/beautybook-mvp48/evidence/'+file))})),scope:'Post-baseline Customer Web service/combo booking, own history/cancellation, recurring plans and reviewed change requests. Mobile/Backend unchanged. No production/native claim.'};
+if(process.argv.includes('--record'))fs.writeFileSync(path.join(root,'docs/beautybook-mvp48/evidence/customer-web-acceptance.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

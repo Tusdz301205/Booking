@@ -1,0 +1,32 @@
+{
+ "model_name": "vinai/phobert-base",
+ "seed": 42,
+ "learning_rate": 2e-05,
+ "batch_size": 16,
+ "gradient_accumulation_steps": 1,
+ "eval_batch_size": 32,
+ "epochs": 20,
+ "weight_decay": 0.01,
+ "warmup_ratio": 0.1,
+ "max_length": 256,
+ "early_stopping_patience": 3,
+ "eval_strategy": "epoch",
+ "checkpoint_strategy": "keep best epoch by validation selection_metric",
+ "mixed_precision": "bf16",
+ "device": "cuda",
+ "dropout": 0.1,
+ "max_grad_norm": 1.0,
+ "preprocessing": "prep-v1",
+ "experiment": "E2-L step 1 (supplementary): PhoBERT intermediate on VLSP expanded, max 20 epochs",
+ "task": "vlsp",
+ "vlsp_variant": "expanded",
+ "vlsp_domains": [
+  "hotel",
+  "restaurant"
+ ],
+ "dataset_version": "VLSP2018 expanded train filtered (training_results/data/vlsp_*_expanded_train_filtered.csv); official dev/test from archive",
+ "selection_metric": "micro_e2e_f1",
+ "init_encoder": null,
+ "output_dir": "phobert_transfer/intermediate_vlsp_expanded_20ep/seed{seed}",
+ "rationale": "supplementary: 8-epoch intermediate validation F1 was still rising at the cap; identical budget for original and expanded"
+}

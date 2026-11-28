@@ -1,55 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { combosApi } from '../api/combos';
-import { branchesApi } from '../api/branches';
-import { servicesApi } from '../api/services';
-import { groupSearchRows, mapCategory, mapCombo, RemoteCombo, SearchVenue } from '../mappers/catalog';
-import type { Category } from '../data/catalogModels';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCategoryFeed, useSearchFeed } from './useCatalogFeed';
+import { useVenuePhotos } from './useVenuePhotos';
+import { groupSearchRows, mapCategory } from '../mappers/catalog';
+import { comboCatalogApi } from '../api/comboCatalog';
+import { createCatalogBinding } from '../context/catalogBinding';
+import { createCatalogFeed } from '../utils/catalogFeed';
+import type { ComboCardView } from '../types/comboView';
 
-export function useCatalog(location?: string) {
-  const [venues, setVenues] = useState<SearchVenue[]>([]);
-  const [combos, setCombos] = useState<RemoteCombo[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [isLoading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const requestRef = useRef(0);
-
-  const reload = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    setLoading(true);
-    setError(null);
-    try {
-      const extras = Promise.allSettled([combosApi.listPublic(), servicesApi.categories()]);
-      const searchResponse = await servicesApi.search({ location, sort: 'rating', limit: 50 });
-      if (requestRef.current !== requestId) return;
-      const searchVenues = groupSearchRows(searchResponse.data);
-      const byId = new Map(searchVenues.map((venue) => [venue.id, venue]));
-      setVenues(searchVenues);
-      setLoading(false);
-      const [comboResult, categoryResult] = await extras;
-      if (requestRef.current !== requestId) return;
-      setCombos(comboResult.status === 'fulfilled'
-        ? comboResult.value.map((combo) => mapCombo(combo, byId.get(combo.branchId)))
-        : []);
-      setCategories(categoryResult.status === 'fulfilled' ? categoryResult.value.map(mapCategory) : []);
-      const photoResults = await Promise.allSettled(searchVenues.slice(0, 8).map((venue) => branchesApi.detail(venue.id)));
-      if (requestRef.current !== requestId) return;
-      const photosById = new Map<string, string[]>();
-      photoResults.forEach((result, index) => {
-        if (result.status === 'fulfilled' && result.value) {
-          photosById.set(searchVenues[index].id, result.value.images?.flatMap((item) => item?.media?.url ? [item.media.url] : []) ?? []);
-        }
-      });
-      setVenues(searchVenues.map((venue) => ({ ...venue, imageUrls: photosById.get(venue.id) ?? [] })));
-    } catch (reason) {
-      if (requestRef.current === requestId) setError(reason instanceof Error ? reason.message : 'Không tải được trang khám phá');
-    } finally {
-      if (requestRef.current === requestId) setLoading(false);
-    }
-  }, [location]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  return { venues, combos, categories, isLoading, error, reload };
+const createHomeComboFeed = () => createCatalogFeed<ComboCardView, Readonly<{ limit: number }>>({
+  initial: {}, normalize: () => Object.freeze({ limit: 6 }), load: comboCatalogApi.page,
+});
+function useHomeCombos() {
+  const binding = useMemo(() => createCatalogBinding(createHomeComboFeed), []);
+  const snapshot = useSyncExternalStore(binding.subscribe, binding.getSnapshot, binding.getSnapshot);
+  useEffect(() => { binding.activate(); return binding.deactivate; }, [binding]);
+  return useMemo(() => Object.freeze({ ...snapshot, isLoading: snapshot.phase === 'IDLE' || snapshot.phase === 'LOADING', reload: binding.reload }), [snapshot, binding]);
+}
+// Preserve the original Home scope: District applies to Service discovery;
+// Category and Combo rails are global public HCMC pages. Each rail keeps its
+// own honest loading/error/page state instead of swallowing optional failures.
+export function useCatalog(districtId?: string, wardId?: string) {
+  const serviceFeed = useSearchFeed({ ...(districtId === undefined ? {} : { districtId }), ...(wardId === undefined ? {} : { wardId }), limit: 20, sort: 'name' });
+  const categoryFeed = useCategoryFeed({ limit: 20 }), comboFeed = useHomeCombos();
+  const grouped = useMemo(() => groupSearchRows(serviceFeed.items), [serviceFeed.items]);
+  const photos = useVenuePhotos(grouped.slice(0, 8).map(venue => venue.id), true, serviceFeed.items);
+  const scope = useMemo(() => ({ active: false }), [serviceFeed.reload]);
+  useEffect(() => { scope.active = true; return () => { scope.active = false; }; }, [scope]);
+  const venues = useMemo(() => Object.freeze(grouped.map(venue => Object.freeze({ ...venue, photo: photos.entries[venue.id] }))), [grouped, photos.entries]);
+  const categories = useMemo(() => Object.freeze(categoryFeed.items.map(mapCategory)), [categoryFeed.items]);
+  const reload = useMemo(() => () => scope.active ? Promise.all([serviceFeed.reload(), categoryFeed.reload(), comboFeed.reload()]).then(() => undefined) : Promise.resolve(),
+    [scope, serviceFeed.reload, categoryFeed.reload, comboFeed.reload]);
+  return useMemo(() => Object.freeze({ venues, categories, combos: comboFeed.items, isLoading: serviceFeed.isLoading, error: serviceFeed.error,
+    serviceFeed, categoryFeed, comboFeed, photos, reload }), [venues, categories, comboFeed, serviceFeed, categoryFeed, photos, reload]);
 }

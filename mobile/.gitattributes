@@ -1,0 +1,22 @@
+# Preserve byte-for-byte OLD instructions/config fingerprints on Windows checkout.
+AGENTS.md -text
+tsconfig.json -text
+app.json -text
+src/theme/index.ts -text
+src/ui/AppButton.tsx -text
+src/ui/TextField.tsx -text
+src/ui/IconButton.tsx -text
+src/ui/Notice.tsx -text
+src/components/AuthResult.tsx -text
+src/components/AuthField.tsx -text
+src/components/AuthScreenLayout.tsx -text
+src/components/editorialArt.ts -text
+assets/editorial/manifest.md -text
+src/ui/SheetModal.tsx -text
+src/ui/Chip.tsx -text
+src/ui/Segmented.tsx -text
+src/ui/ArtCover.tsx -text
+src/ui/Bits.tsx -text
+src/ui/States.tsx -text
+src/components/categoryArt.ts -text
+assets/illustrations/manifest.md -text

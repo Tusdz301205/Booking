@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   base: { overflow: 'hidden' },
   decor: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   blob: { position: 'absolute', borderRadius: 999 },
-  blobPeach: { width: 220, height: 220, right: -70, top: -90, backgroundColor: 'rgba(255,181,156,0.26)' },
-  blobLilac: { width: 160, height: 160, left: -60, bottom: -80, backgroundColor: 'rgba(188,169,243,0.24)' },
+  blobPeach: { width: 220, height: 220, right: -70, top: -90, backgroundColor: 'rgba(218,197,165,0.26)' },
+  blobLilac: { width: 160, height: 160, left: -60, bottom: -80, backgroundColor: 'rgba(180,190,154,0.24)' },
   ring: { position: 'absolute', width: 120, height: 120, borderRadius: 60, right: 36, bottom: -64, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.22)' },
 });

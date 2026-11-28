@@ -1,0 +1,14 @@
+const{randomUUID}=require('node:crypto'),{load}=require('./source-harness.cjs'),{setup:catalog}=require('./catalog-detail-fixture.cjs');
+const photo=(id,n=0)=>{const mediaId=randomUUID();return{id:randomUUID(),serviceId:id,mediaId,sortOrder:n,publishedAt:'2026-10-17T00:00:00.000Z',imageType:'RESULT',contentUrl:'/api/v1/media/public/'+mediaId,proofMediaId:'STRIP_PRIVATE',consentSubjectReference:'STRIP_PRIVATE'};};
+exports.photo=photo;
+exports.api=()=>{const calls=[],h=load('src/api/media.ts',{also:['src/api/client.ts'],mocks:{'../config/api':{API_BASE_URL:'https://mobile-test.invalid/api/v1'}},globals:{Error,fetch:(url,init)=>new Promise((resolve,reject)=>calls.push({url,init,resolve,reject}))}});return{api:h.entry.mediaApi,client:h.modules['src/api/client.ts'],calls,reply:(i,body,status=200,headers={})=>calls[i].resolve(new Response(JSON.stringify(body),{status,headers}))};};
+exports.setup=async(options={})=>{
+ const listeners=new Set(),historical=[],app={currentState:'active',isAvailable:true,addEventListener:(_kind,fn)=>{listeners.add(fn);historical.push(fn);return{remove:()=>listeners.delete(fn)}}},control={hold:false,status:200,headers:{},pending:[],photos:undefined};
+ const f=catalog({entry:'src/hooks/useResultPhotos.ts',also:['src/hooks/useResultPhotos.ts','src/api/media.ts','src/context/detailPages.ts',...(options.also??[])],mocks:{...options.mocks,'react-native':{AppState:app,...options.native}},handle:async(route,init,rows,url)=>{
+  if(!route.startsWith('/media/result-photos/public/'))return;control.photos??=Array.from({length:21},(_,i)=>photo(rows.service.id,i));const u=new URL(url),page=Number(u.searchParams.get('page')),limit=Number(u.searchParams.get('limit')),body=control.status===200?{items:control.photos.slice((page-1)*limit,page*limit),page,limit,total:control.photos.length}:{message:'TEST ONLY result read error'};
+  const response=()=>new Response(JSON.stringify(body),{status:control.status,headers:control.headers});if(control.hold){control.hold=false;return new Promise(resolve=>control.pending.push({release:()=>resolve(response()),signal:init.signal}));}return response();
+ }});
+ const primary=await f.api.service(f.rows.service.id);let live=true;const props={source:{primary,isCurrent:value=>live&&value===props.source?.primary},enabled:true};const render=()=>f.h.renderWith(f.h.modules['src/hooks/useResultPhotos.ts'].useResultPhotos,props.source,props.enabled),frame=()=>{const v=render();f.h.flush();return v;};
+ return{...f,props,primary,control,app,listeners,historical,render,frame,baseline:f.h.calls.length,revoke:()=>{live=false;},restore:()=>{live=true;},emit:state=>{app.currentState=state;for(const fn of[...listeners])fn(state);},dispose:()=>f.h.dispose()};
+};
+exports.settle=async()=>{for(let i=0;i<12;i++)await Promise.resolve();await new Promise(resolve=>setImmediate(resolve));};

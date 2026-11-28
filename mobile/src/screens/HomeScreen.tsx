@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,54 +8,69 @@ import type { NavigationProp } from '@react-navigation/native';
 import { colors, elevation, families, familyOf, fw, gradients, layout, radius, space, type } from '../theme';
 import { categoryArt } from '../components/categoryArt';
 import { editorial } from '../components/editorialArt';
+import BrandLogo from '../components/BrandLogo';
 import ComboCard from '../components/home/ComboCard';
-import { TAB_BAR_CLEARANCE } from '../navigation/CustomTabBar';
+import { TAB_BAR_CLEARANCE } from '../navigation/customerTypes';
 import { useCatalog } from '../hooks/useCatalog';
 import { useDistrict } from '../context/DistrictContext';
-import { useBookings } from '../context/BookingsContext';
+import { useNextBooking } from '../hooks/useNextBooking';
 import { useAuth } from '../context/AuthContext';
 import { bookingStatusMeta } from '../data/appointments';
-import { formatCurrency } from '../data/catalogModels';
-import { ArtCover, BrandGradient, EmptyState, Notice, RatingPill, SectionHeader, SkeletonBlock, StatusBarShade, StatusPill, useStatusBarShade } from '../ui';
-import type { HomeStackParamList } from '../navigation/HomeStack';
-import type { RootTabParamList } from '../navigation/RootTabs';
+import { ArtCover, BrandGradient, EmptyState, Notice, SectionHeader, SkeletonBlock, StatusBarShade, StatusPill, useStatusBarShade } from '../ui';
+import type { BrowseStackParamList, SearchTabParamList } from '../navigation/customerTypes';
+import type { NextBookingDetail } from '../types/bookings';
 
-type Props = NativeStackScreenProps<HomeStackParamList, 'HomeMain'>;
+type Props = NativeStackScreenProps<BrowseStackParamList, 'HomeMain'>;
+type ReadError = Readonly<{ message: string; retryAt: number | null }> | null;
+const readMessage = (error: ReadError) => error ? error.message + (error.retryAt != null && error.retryAt > Date.now()
+  ? ` Vui lòng chờ khoảng ${Math.ceil((error.retryAt - Date.now()) / 1000)} giây trước khi thử lại.` : '') : undefined;
+function nextCard(booking: NextBookingDetail) {
+  // The product's only booking timezone is HCMC (UTC+7, no DST). Use UTC
+  // getters after the offset so the device timezone cannot alter the card.
+  const local = new Date(Date.parse(booking.startAt) + 7 * 3600000), two = (value: number) => String(value).padStart(2, '0');
+  const labels = [...new Set(booking.items.map(item => item.comboNameSnapshot ?? [item.serviceNameSnapshot, item.variantNameSnapshot].filter(Boolean).join(' · ')))];
+  return { ...booking, serviceName: labels.join(' + '), shopName: booking.branch.name,
+    date: `${two(local.getUTCDate())}/${two(local.getUTCMonth() + 1)}/${local.getUTCFullYear()}`, time: `${two(local.getUTCHours())}:${two(local.getUTCMinutes())}` };
+}
 
 export default function HomeScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const shade = useStatusBarShade(140);
-  const { selectedDistrict, openPicker } = useDistrict();
-  const { userName, isLoggedIn } = useAuth();
-  const location = selectedDistrict === 'Tất cả khu vực' ? undefined : selectedDistrict;
-  const { venues, combos, categories, isLoading, error, reload } = useCatalog(location);
-  const { bookings } = useBookings();
-  const nextBooking = bookings
-    .filter((item) => item.status === 'upcoming' && new Date(item.appointmentStartAt).getTime() > Date.now())
-    .sort((a, b) => new Date(a.appointmentStartAt).getTime() - new Date(b.appointmentStartAt).getTime())[0];
-  const tabs = navigation.getParent<NavigationProp<RootTabParamList>>();
-  const openSearch = (query?: string) => tabs?.navigate('TimKiem', query ? { initialQuery: query } : undefined);
-  const nextMeta = nextBooking ? bookingStatusMeta(nextBooking.status, nextBooking.rawStatus) : null;
+  const { selectedDistrict: legacyLabel, selectedLocationLabel, selectedDistrictId, selectedWardId, openPicker } = useDistrict();
+  const auth = useAuth(), { userName, isLoggedIn } = auth;
+  const selectedDistrict = selectedLocationLabel ?? legacyLabel;
+  const catalog = useCatalog(selectedDistrictId, selectedWardId), next = useNextBooking();
+  const { venues, combos, categories, isLoading, error, categoryFeed, comboFeed, photos } = catalog;
+  const nextBooking = useMemo(() => next.booking ? nextCard(next.booking) : null, [next.booking]);
+  const scope = useMemo(() => ({ active: false }), [catalog.reload, next.reload]);
+  useEffect(() => { scope.active = true; return () => { scope.active = false; }; }, [scope]);
+  const perform = (work: () => void) => { if (scope.active) work(); };
+  const reload = () => scope.active ? Promise.all([catalog.reload(), next.reload()]).then(() => undefined) : Promise.resolve();
+  const tabs = navigation.getParent<NavigationProp<SearchTabParamList>>();
+  const openSearch = (query?: string, categoryId?: string) => perform(() => tabs?.navigate('TimKiem', query || categoryId
+    ? { ...(query ? { initialQuery: query } : {}), ...(categoryId ? { categoryId } : {}) } : undefined));
+  const nextMeta = nextBooking ? bookingStatusMeta(nextBooking.status) : null;
   const givenName = userName.trim().split(/\s+/).pop();
   const featured = venues.slice(0, 8);
   // Real rows from the catalogue search; never invented “popular” claims.
   const services = venues.flatMap((venue) => venue.servicesFromSearch.slice(0, 1).map((service) => ({ service, venue }))).slice(0, 5);
-  const anyRating = featured.some((venue) => venue.rating > 0);
   const firstLoad = isLoading && venues.length === 0;
+  const photoError = photos.error ?? Object.values(photos.entries).find(photo => photo.error)?.error ?? null;
+  const canShowIdentity = isLoggedIn && next.phase !== 'GUEST' && next.phase !== 'SUSPENDED';
 
   return (
     <View style={styles.screen}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} onScroll={shade.onScroll} scrollEventThrottle={16} refreshControl={<RefreshControl refreshing={isLoading && !firstLoad} onRefresh={() => void reload()} colors={[colors.primary]} tintColor={colors.white} progressViewOffset={insets.top} />}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} onScroll={shade.onScroll} scrollEventThrottle={16} refreshControl={<RefreshControl refreshing={!firstLoad && (isLoading || categoryFeed.isLoading || comboFeed.isLoading || next.isLoading || photos.isLoading)} onRefresh={() => void reload()} colors={[colors.primary]} tintColor={colors.white} progressViewOffset={insets.top} />}>
         <BrandGradient decor style={[styles.hero, { paddingTop: insets.top + space.sm }]}>
           <View style={styles.top}>
-            <Text style={styles.wordmark}>BeautyBook</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Khu vực: ${selectedDistrict}. Đổi khu vực`} onPress={openPicker} style={({ pressed }) => [styles.location, pressed && styles.locationPressed]}>
+            <BrandLogo compact />
+            <Pressable accessibilityRole="button" accessibilityLabel={`Khu vực: ${selectedDistrict}. Đổi khu vực`} onPress={() => perform(openPicker)} style={({ pressed }) => [styles.location, pressed && styles.locationPressed]}>
               <Ionicons accessible={false} name="location" size={15} color={colors.white} />
               <Text style={styles.locationText} numberOfLines={1}>{selectedDistrict}</Text>
               <Ionicons accessible={false} name="chevron-down" size={15} color={colors.white} />
             </Pressable>
           </View>
-          {isLoggedIn && givenName ? <Text style={styles.hello}>Chào {givenName},</Text> : null}
+          {canShowIdentity && givenName ? <Text style={styles.hello}>Chào {givenName},</Text> : null}
           <Text accessibilityRole="header" style={styles.greeting}>Hôm nay bạn muốn chăm sóc gì?</Text>
           <Pressable accessibilityRole="search" accessibilityLabel="Tìm dịch vụ hoặc cơ sở" onPress={() => openSearch()} style={({ pressed }) => [styles.search, pressed && styles.searchPressed]}>
             <Ionicons accessible={false} name="search" size={20} color={colors.primary} />
@@ -68,7 +83,7 @@ export default function HomeScreen({ navigation }: Props) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Lịch hẹn kế tiếp: ${nextBooking.serviceName}, ${nextBooking.date} lúc ${nextBooking.time} tại ${nextBooking.shopName}, ${nextMeta.label}`}
-            onPress={() => tabs?.navigate('LichHen')}
+            onPress={() => perform(() => tabs?.navigate('LichHen'))}
             style={({ pressed }) => [styles.upcoming, pressed && styles.pressed]}
           >
             <View style={styles.upcomingDate}>
@@ -84,38 +99,37 @@ export default function HomeScreen({ navigation }: Props) {
             <Ionicons accessible={false} name="chevron-forward" size={18} color={colors.secondaryText} />
           </Pressable>
         ) : null}
+        {next.isLoading ? <View accessibilityLiveRegion="polite" accessibilityLabel="Đang tải lịch hẹn kế tiếp" style={[styles.gutter, styles.notice]}><SkeletonBlock height={104} /></View> : next.phase === 'ERROR'
+          ? <Notice tone="warning" title="Chưa tải được lịch hẹn kế tiếp" message={readMessage(next.error)} actionLabel="Thử lại" onAction={() => void next.reload()} style={[styles.gutter, styles.notice]} />
+          : next.phase === 'SUSPENDED' && auth.phase !== 'GUEST' ? <Notice tone={auth.phase === 'RECOVERY' ? 'warning' : 'info'} title={auth.phase === 'RECOVERY' ? 'Chưa thể xác minh phiên đăng nhập' : undefined}
+            message={auth.phase === 'RECOVERY' ? auth.error || 'Vui lòng xác minh lại phiên để xem lịch hẹn.' : 'Đang xác minh phiên đăng nhập để xem lịch hẹn.'}
+            actionLabel={auth.canRetry ? 'Thử lại phiên' : undefined} onAction={() => perform(() => { void auth.retryRestore().catch(() => { /* Auth context exposes the recovery error. */ }); })} style={[styles.gutter, styles.notice]} /> : null}
+        {nextBooking && !nextBooking.branch.available ? <Notice tone="warning" message="Cơ sở hiện không nhận lịch mới. Lịch hẹn của bạn vẫn được giữ; mở mục Lịch hẹn để xem cập nhật." style={[styles.gutter, styles.notice]} /> : null}
+        {categoryFeed.error ? <Notice tone="warning" title="Chưa tải được loại dịch vụ" message={readMessage(categoryFeed.error)} actionLabel="Thử lại" onAction={() => void categoryFeed.reload()} style={[styles.gutter, styles.notice]} /> : null}
+        {comboFeed.error ? <Notice tone="warning" title="Chưa tải được gói dịch vụ" message={readMessage(comboFeed.error)} actionLabel="Thử lại" onAction={() => void comboFeed.reload()} style={[styles.gutter, styles.notice]} /> : null}
+        {photoError && featured.length ? <Notice tone="warning" title="Một số ảnh chưa tải được" message={readMessage(photoError)} actionLabel="Thử lại ảnh" onAction={() => void photos.reload()} style={[styles.gutter, styles.notice]} /> : null}
 
-        {firstLoad ? (
-          <View accessibilityLiveRegion="polite" accessibilityLabel="Đang tải dịch vụ và cơ sở" style={styles.skeleton}>
-            <SkeletonBlock height={24} width="55%" />
-            <View style={styles.skeletonRow}><SkeletonBlock height={150} width={124} /><SkeletonBlock height={150} width={124} /><SkeletonBlock height={150} width={124} /></View>
-            <SkeletonBlock height={24} width="65%" />
-            <SkeletonBlock height={210} />
-          </View>
-        ) : error && venues.length === 0 ? (
-          <EmptyState icon="cloud-offline-outline" tone="warning" title="Chưa thể tải thông tin" message={error} actionLabel="Thử lại" onAction={() => void reload()} />
-        ) : (
           <>
             {categories.length > 0 ? (
               <View style={styles.section}>
-                <SectionHeader title="Khám phá theo nhu cầu" style={styles.gutter} />
+                <SectionHeader title="Khám phá theo nhu cầu" actionLabel={categoryFeed.hasMore ? 'Tìm thêm' : undefined} onAction={() => openSearch()} style={styles.gutter} />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
                   {categories.map((item) => {
+                    const label = item.label + (item.businessName ? ` · ${item.businessName}` : '');
                     const artwork = categoryArt(item.label);
                     const look = families[familyOf(item.label)];
                     return (
-                      <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Tìm ${item.label}`} onPress={() => openSearch(item.label)} style={({ pressed }) => [styles.category, { backgroundColor: look.soft }, pressed && styles.pressed]}>
+                      <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Tìm ${label}`} onPress={() => openSearch(undefined, item.id)} style={({ pressed }) => [styles.category, { backgroundColor: look.soft }, pressed && styles.pressed]}>
                         {artwork ? (
                           <>
                             <Image source={artwork} style={styles.categoryImage} resizeMode="cover" accessibilityLabel={`Ảnh minh họa ${item.label}`} />
-                            <LinearGradient pointerEvents="none" colors={['rgba(42,18,48,0)', 'rgba(42,18,48,0.78)']} style={styles.categoryScrim} />
-                            <Text style={styles.illustration}>Minh họa</Text>
-                            <Text style={styles.categoryNameOnImage} numberOfLines={2}>{item.label}</Text>
+                            <LinearGradient pointerEvents="none" colors={['rgba(48,41,31,0)', 'rgba(48,41,31,0.78)']} style={styles.categoryScrim} />
+                            <Text style={styles.categoryNameOnImage} numberOfLines={3}>{label}</Text>
                           </>
                         ) : (
                           <>
                             <ArtCover name={item.label} height={96} />
-                            <Text style={[styles.categoryName, { color: look.fg }]} numberOfLines={2}>{item.label}</Text>
+                            <Text style={[styles.categoryName, { color: look.fg }]} numberOfLines={3}>{label}</Text>
                           </>
                         )}
                       </Pressable>
@@ -124,27 +138,29 @@ export default function HomeScreen({ navigation }: Props) {
                 </ScrollView>
               </View>
             ) : null}
+            {categoryFeed.isLoading ? <View accessibilityLabel="Đang tải loại dịch vụ" style={[styles.section, styles.gutter]}><SkeletonBlock height={150} width={124} /></View> : null}
 
             <View style={styles.section}>
-              <SectionHeader title={anyRating ? 'Cơ sở được đánh giá cao' : 'Cơ sở đang nhận lịch'} actionLabel="Xem tất cả" onAction={() => openSearch()} style={styles.gutter} />
-              {error ? <Notice tone="warning" message={`Danh sách có thể chưa mới nhất: ${error}`} actionLabel="Tải lại" onAction={() => void reload()} style={[styles.gutter, styles.notice]} /> : null}
-              {featured.length === 0 ? (
-                <EmptyState icon="storefront-outline" title="Chưa có cơ sở phù hợp" message="Thử chọn khu vực khác hoặc tìm theo tên dịch vụ." actionLabel="Đổi khu vực" onAction={openPicker} />
+              <SectionHeader title="Cơ sở đang nhận lịch" subtitle="Từ trang dịch vụ hiện tại" actionLabel="Xem tất cả" onAction={() => openSearch()} style={styles.gutter} />
+              {firstLoad ? <View accessibilityLiveRegion="polite" accessibilityLabel="Đang tải dịch vụ và cơ sở" style={styles.skeleton}>
+                <View style={styles.skeletonRow}><SkeletonBlock height={150} width={124} /><SkeletonBlock height={150} width={124} /><SkeletonBlock height={150} width={124} /></View>
+                <SkeletonBlock height={210} />
+              </View> : error ? <EmptyState icon="cloud-offline-outline" tone="warning" title="Chưa thể tải thông tin cơ sở" message={readMessage(error)} actionLabel="Thử lại" onAction={() => void catalog.serviceFeed.reload()} /> : featured.length === 0 ? (
+                <EmptyState icon="storefront-outline" title="Chưa có cơ sở phù hợp" message="Thử chọn khu vực khác hoặc tìm theo tên dịch vụ." actionLabel="Đổi khu vực" onAction={() => perform(openPicker)} />
               ) : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail} snapToInterval={272} decelerationRate="fast">
                   {featured.map((venue) => {
                     const lead = venue.servicesFromSearch[0];
-                    const photo = venue.imageUrls?.[0];
+                    const photoState = venue.photo, photo = photoState?.image?.uri;
                     return (
-                      <Pressable key={venue.id} accessibilityRole="button" accessibilityLabel={`${venue.name}, ${venue.address}${venue.rating > 0 ? `, đánh giá ${venue.rating.toFixed(1)}` : ''}. Xem cơ sở`} onPress={() => navigation.navigate('VenueDetail', { venueId: venue.id })} style={({ pressed }) => [styles.venue, pressed && styles.pressed]}>
+                      <Pressable key={venue.id} accessibilityRole="button" accessibilityLabel={`${venue.name}, ${venue.address}. Xem cơ sở`} onPress={() => perform(() => navigation.navigate('VenueDetail', { venueId: venue.id }))} style={({ pressed }) => [styles.venue, pressed && styles.pressed]}>
                         <View>
-                          {photo ? <Image source={{ uri: photo }} style={styles.venueImage} resizeMode="cover" accessibilityLabel={`Ảnh cơ sở ${venue.name}`} /> : <ArtCover name={lead?.categoryName || lead?.name || venue.name} monogram={venue.logoText} height={132} />}
-                          {venue.rating > 0 ? <RatingPill value={venue.rating} count={venue.reviewCount || undefined} style={styles.venueRating} /> : null}
+                          {photo ? <Image source={{ uri: photo, cache: 'reload' }} style={styles.venueImage} resizeMode="cover" accessibilityLabel={`Ảnh cơ sở ${venue.name}`} onError={photoState ? () => photos.reportFailure(venue.id, photoState) : undefined} /> : <ArtCover name={lead?.categoryName || lead?.displayName || venue.name} monogram={venue.logoText} height={132} />}
                         </View>
                         <View style={styles.venueBody}>
                           <Text style={styles.venueName} numberOfLines={2}>{venue.name}</Text>
                           <View style={styles.row}><Ionicons accessible={false} name="location-outline" size={14} color={colors.secondaryText} /><Text style={styles.venueAddress} numberOfLines={1}>{venue.address}</Text></View>
-                          {lead ? <Text style={styles.venueLead} numberOfLines={1}>{lead.name} · <Text style={styles.venuePrice}>{lead.price > 0 ? formatCurrency(lead.price) : 'Liên hệ'}</Text></Text> : null}
+                          {lead ? <Text style={styles.venueLead} numberOfLines={1}>{lead.displayName} · <Text style={styles.venuePrice}>{lead.priceLabel}</Text></Text> : null}
                         </View>
                       </Pressable>
                     );
@@ -169,15 +185,15 @@ export default function HomeScreen({ navigation }: Props) {
                 <SectionHeader title="Dịch vụ đang nhận lịch" actionLabel="Tìm thêm" onAction={() => openSearch()} />
                 <View style={styles.list}>
                   {services.map(({ service, venue }, index) => (
-                    <Pressable key={service.id} accessibilityRole="button" accessibilityLabel={`${service.name} tại ${venue.name}, ${service.price > 0 ? formatCurrency(service.price) : 'liên hệ cơ sở'}, ${service.duration}`} onPress={() => navigation.navigate('VenueDetail', { venueId: venue.id, serviceId: service.id })} style={({ pressed }) => [styles.listRow, index < services.length - 1 && styles.listDivider, pressed && styles.pressed]}>
-                      <ArtCover name={service.categoryName || service.name} height={52} width={52} rounded={radius.md} />
+                    <Pressable key={service.id} accessibilityRole="button" accessibilityLabel={`${service.displayName} tại ${venue.name}, ${service.priceLabel}, ${service.durationMinutes} phút`} onPress={() => perform(() => navigation.navigate('VenueDetail', { venueId: venue.id, serviceId: service.id }))} style={({ pressed }) => [styles.listRow, index < services.length - 1 && styles.listDivider, pressed && styles.pressed]}>
+                      <ArtCover name={service.categoryName || service.displayName} height={52} width={52} rounded={radius.md} />
                       <View style={styles.flex}>
-                        <Text style={styles.listTitle} numberOfLines={2}>{service.name}</Text>
+                        <Text style={styles.listTitle} numberOfLines={2}>{service.displayName}</Text>
                         <Text style={styles.listMeta} numberOfLines={1}>{venue.name}</Text>
                       </View>
                       <View style={styles.listPriceCol}>
-                        <Text style={styles.listPrice}>{service.price > 0 ? formatCurrency(service.price) : 'Liên hệ'}</Text>
-                        <Text style={styles.listMeta}>{service.duration}</Text>
+                        <Text style={styles.listPrice}>{service.priceLabel}</Text>
+                        <Text style={styles.listMeta}>{service.durationMinutes} phút</Text>
                       </View>
                     </Pressable>
                   ))}
@@ -187,14 +203,14 @@ export default function HomeScreen({ navigation }: Props) {
 
             {combos.length > 0 ? (
               <LinearGradient colors={[...gradients.lilac]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.comboBand}>
-                <SectionHeader title="Gói dịch vụ đang áp dụng" style={styles.gutter} />
+                <SectionHeader title="Gói dịch vụ tại TP.HCM" subtitle={selectedDistrictId || selectedWardId ? 'Gói của các cơ sở trên toàn TP.HCM' : undefined} style={styles.gutter} />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-                  {combos.slice(0, 6).map((combo) => <ComboCard key={combo.id} combo={combo} onPress={() => navigation.navigate('ComboDetail', { comboId: combo.id })} />)}
+                  {combos.slice(0, 6).map((combo) => <ComboCard key={combo.id} combo={combo} onPress={() => perform(() => navigation.navigate('ComboDetail', { comboId: combo.id }))} />)}
                 </ScrollView>
               </LinearGradient>
             ) : null}
+            {comboFeed.isLoading ? <View accessibilityLabel="Đang tải gói dịch vụ" style={[styles.section, styles.gutter]}><SkeletonBlock height={196} width={240} /></View> : null}
           </>
-        )}
       </ScrollView>
       <StatusBarShade visible={shade.shaded} />
     </View>
@@ -231,10 +247,10 @@ const styles = StyleSheet.create({
   skeletonRow: { flexDirection: 'row', gap: space.md, overflow: 'hidden' },
   section: { marginTop: layout.sectionGap },
   rail: { paddingHorizontal: layout.gutter, gap: space.md, paddingTop: space.md, paddingBottom: space.xs },
-  category: { width: 124, height: 156, borderRadius: radius.lg, overflow: 'hidden', justifyContent: 'flex-end' },
+  category: { width: 124, minHeight: 192, borderRadius: radius.lg, overflow: 'hidden', justifyContent: 'flex-end' },
   categoryImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   categoryScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' },
-  illustration: { position: 'absolute', left: space.sm, top: space.sm, ...type.caption, color: colors.white, backgroundColor: 'rgba(42,18,48,0.6)', borderRadius: radius.sm, paddingHorizontal: space.xs + 2, overflow: 'hidden' },
+  illustration: { position: 'absolute', left: space.sm, top: space.sm, ...type.caption, color: colors.white, backgroundColor: 'rgba(48,41,31,0.6)', borderRadius: radius.sm, paddingHorizontal: space.xs + 2, overflow: 'hidden' },
   categoryNameOnImage: { ...type.secondaryStrong, color: colors.white, padding: space.md },
   categoryName: { ...type.secondaryStrong, padding: space.md, minHeight: 60 },
   notice: { marginTop: space.md },

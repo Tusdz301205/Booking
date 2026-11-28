@@ -1,0 +1,15 @@
+const {currentClientFetch}=require('./current-client.cjs');
+const assert=require('node:assert/strict'),{randomUUID,randomBytes}=require('node:crypto');
+async function setup(){const url=await require('./isolated-db.cjs').isolatedDatabase();process.env.DATABASE_URL=url.href;process.env.JWT_ACCESS_SECRET=randomBytes(48).toString('hex');process.env.JWT_REFRESH_SECRET=randomBytes(48).toString('hex');const {createApp}=await import('../../dist/main.js'),{PrismaService}=await import('../../dist/prisma/prisma.service.js'),app=await createApp();await app.listen(0,'127.0.0.1');const db=app.get(PrismaService).client,base=await app.getUrl(),f=await require('./booking-fixture.cjs').bookingFixture(db),customer=await f.account('CUSTOMER'),call=(method,path,data,token=customer.token)=>currentClientFetch(base+'/api/v1/'+path,{method,headers:{...(data?{'content-type':'application/json'}:{}),authorization:'Bearer '+token},...(data?{body:JSON.stringify(data)}:{})});let day=0;
+ const make=async(status='COMPLETED',who=customer,selections)=>{day++;const r=await currentClientFetch(base+'/api/v1/bookings',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+who.token,'idempotency-key':'test-key-'+randomUUID()},body:JSON.stringify({...f.body('2068-03-'+String(day).padStart(2,'0')+'T09:00:00+07:00',f.staff[0].id),...(selections?{selections}:{})})});assert.equal(r.status,201,await r.clone().text());const book=await r.json(),act=async(target,version)=>{const r=await call('PATCH','bookings/'+book.id+'/status',{status:target,expectedVersion:version,reason:'TEST ONLY review lifecycle'},f.ownerToken);assert.equal(r.status,200,await r.clone().text());};
+  if(status==='PENDING')return book;
+  if(status==='CANCELLED'){assert.equal((await call('POST','bookings/'+book.id+'/cancel',{expectedVersion:0,reason:'TEST ONLY cancelled'},who.token)).status,200);return book;}
+  if(status==='REJECTED'){await act('REJECTED',0);return book;}
+  await act('CONFIRMED',0);
+  if(status==='CONFIRMED')return book;
+  // Explicit clock fixtures only: lifecycle decisions remain real Owner API.
+  const start=new Date(Date.now()+(status==='NO_SHOW'?-3600000:300000)),purchased=await db.bookingService.findMany({where:{bookingId:book.id},orderBy:[{selectionOrder:'asc'},{unitOrdinal:'asc'}]}),end=new Date(+start+purchased.reduce((sum,i)=>sum+i.durationSnapshot,0)*60000);await db.$transaction(async tx=>{await tx.booking.update({where:{id:book.id},data:{startAt:start,endAt:end}});let cursor=+start;for(const item of purchased){const itemEnd=cursor+item.durationSnapshot*60000;await tx.bookingService.update({where:{id:item.id},data:{startAt:new Date(cursor),endAt:new Date(itemEnd)}});cursor=itemEnd;}});
+  if(status==='NO_SHOW'){await act('NO_SHOW',1);return book;}
+  assert.equal((await call('POST','bookings/'+book.id+'/checkin',{expectedVersion:1},f.ownerToken)).status,200);if(status==='CHECKED_IN')return book;await act('COMPLETED',2);return book;
+ };return {app,db,url,f,customer,call,make};}
+exports.reviewSetup=setup;

@@ -1,0 +1,23 @@
+.bb-waitlist-join.bb-waitlist-signup{margin:24px 0;padding:0;border:1px solid #e5d5c6;border-radius:20px;background:#fffdfa;overflow:hidden;color:#332b23;line-height:1.6}
+.bb-waitlist-signup>summary{display:flex;align-items:center;gap:14px;padding:22px 24px;list-style:none;cursor:pointer;outline:none}
+.bb-waitlist-signup>summary::-webkit-details-marker{display:none}
+.bb-waitlist-signup>summary:focus-visible{box-shadow:inset 0 0 0 2px #99765b;border-radius:19px}
+.bb-waitlist-signup>summary strong{display:block;font-size:18px;font-weight:650}
+.bb-waitlist-signup__subtitle{display:block;margin-top:3px;font-size:14px;font-weight:400;color:#796959}
+.bb-waitlist-signup__icon{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:14px;background:#f1e9df;color:#84664c;font-size:26px}
+.bb-waitlist-signup__chevron{margin-left:auto;font-size:24px;color:#84664c;transition:transform .15s}
+.bb-waitlist-signup[open] .bb-waitlist-signup__chevron{transform:rotate(180deg)}
+.bb-waitlist-signup__body{padding:0 24px 22px}
+.bb-waitlist-signup__intro{margin:0 0 20px;padding-top:18px;border-top:1px solid #eee3d8;font-size:15px;color:#796959;max-width:70ch}
+.bb-waitlist-signup .bb-waitlist-signup__body fieldset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:16px;align-items:end;border:0;padding:0;margin:0 0 20px;min-width:0}
+.bb-waitlist-signup__legend{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bb-waitlist-signup fieldset label{display:grid;gap:8px;min-width:0;font-size:14px;font-weight:600}
+.bb-waitlist-signup fieldset input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:52px;padding:12px 14px;border:1px solid #e5d5c6;border-radius:12px;background:#fffdfa;color:#332b23;font:inherit;font-size:16px;font-weight:400;color-scheme:light}
+.bb-waitlist-signup fieldset input:focus-visible{outline:2px solid #99765b;outline-offset:2px}
+.bb-waitlist-signup fieldset button{height:52px;padding:0 24px;white-space:nowrap;font-size:15px}
+.bb-waitlist-signup footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #eee3d8;font-size:13px;color:#796959}
+.bb-waitlist-signup .bb-waitlist-signup__body a{color:#78583f;font-weight:600;text-decoration:none}
+.bb-waitlist-signup .bb-waitlist-signup__body a:hover{text-decoration:underline;text-underline-offset:4px}
+.bb-waitlist-signup__success{padding:14px 16px;background:#eff4ed;border-radius:12px;color:#3e623b;margin:0 0 20px}
+.bb-waitlist-signup__error{padding:12px 14px;background:#fff0ec;border-radius:12px;color:#a23728;margin-bottom:16px}
+@media(max-width:640px){.bb-waitlist-signup>summary{padding:18px 16px;gap:10px}.bb-waitlist-signup>summary strong{font-size:16px}.bb-waitlist-signup__subtitle{font-size:13px}.bb-waitlist-signup__body{padding:0 16px 18px}.bb-waitlist-signup .bb-waitlist-signup__body fieldset{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.bb-waitlist-signup fieldset button{grid-column:1/-1;width:100%}.bb-waitlist-signup footer{align-items:flex-start;flex-direction:column}}

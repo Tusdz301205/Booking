@@ -1,0 +1,170 @@
+# Beauty Services ABSA - mệnh đề PRICE (mức giá, hợp lý, minh bạch, phụ phí). Chỉ nêu giá -> PRICE neutral.
+# Định dạng: "@<NHÃN> [<NHÃN> ...]" mở một khối; mỗi dòng "[phạm vi] câu".
+# Mã nhãn: SQ=SERVICE_QUALITY, SA=STAFF_ATTITUDE, WT=WAIT_TIME, PR=PRICE; + tích cực, - tiêu cực, ~ trung tính.
+# Phạm vi: cut, chem, hair (=cut|chem), nail, spa, skin, other, * (mọi dịch vụ).
+# Slot: {svc} {staff} {price} {price2} {wl} {ws} {wm} {late} {time} {dur}
+
+@PR+
+[*] Giá phải chăng, ai cũng làm được
+[*] Giá rẻ hơn chỗ cũ mình hay đi mà không thua kém gì
+[hair] Được tặng kèm gói gội nên tính ra rất rẻ
+[hair] Không tính phụ thu dù tóc mình dài và dày
+[*] Giá công khai trên fanpage, đến tiệm đúng y như vậy
+[*] Chỉ {price} cho cả {svc}, quá hợp lý
+[*] Mức giá dễ chịu, làm định kỳ không lo tốn
+[*] Thanh toán xong thấy hóa đơn rõ ràng từng mục
+[*] Học sinh sinh viên còn được giảm thêm 10%
+[*] Giá ưu đãi ngày thường rẻ hơn nhiều so với cuối tuần
+[*] Giá không hề đắt như mình tưởng
+[*] Trả {price} mà được làm thêm cả dưỡng, quá lời
+[*] Giá rẻ hơn mình dự tính khá nhiều
+[*] Mức giá phù hợp với túi tiền dân văn phòng
+[*] Đi đông người được giảm giá theo nhóm
+[*] Giá dịch vụ minh bạch, không phát sinh khi thanh toán
+[*] Thanh toán đúng như giá trên bảng, không thêm đồng nào
+[*] Tháng sinh nhật được giảm 30%, rất có lời
+[*] {svc} giá chỉ {price}, quá hợp lý
+[*] Giá ổn áp so với khu này
+[*] Có báo giá chi tiết trước khi làm, không lo bị tính thêm
+[*] Giá phải chăng mà còn được tặng thêm phần dưỡng
+[*] Khách quen được giảm giá, quá chu đáo
+[*] Mình thấy {price} cho {svc} là rất đáng
+[*] Giá ngày thường rẻ, phù hợp sinh viên
+[*] Không phụ thu dù đi vào giờ cao điểm
+[*] Giá cả dễ chịu nhất trong mấy tiệm mình từng đi
+[*] Giá tốt so với nhiều tiệm mình từng thử
+[*] Thanh toán xong thấy rẻ hơn mình nhẩm tính
+[*] Giá cả rõ ràng, không bị vẽ thêm khoản nào
+[*] Có gói tiết kiệm cho khách làm định kỳ, tính ra rẻ hẳn
+[*] Giá ở đây hợp lý cho cả sinh viên lẫn người đi làm
+[*] Làm {svc} có {price}, mình thấy quá hời
+[*] Đi hai người được giảm thêm, chia ra rất rẻ
+[*] Giá niêm yết sao tính vậy, không có phí ẩn
+[*] Bỏ ra {price} mà thấy xứng đáng từng đồng
+[*] Giá cuối tuần vẫn giữ như ngày thường
+[*] Tiệm còn làm tròn xuống tiền lẻ cho khách
+[*] Ưu đãi khai trương nên giá rất mềm
+[*] Giá rẻ hơn hẳn tiệm trong trung tâm thương mại
+[*] Không bị tính thêm dù mình đổi mẫu giữa chừng
+[*] Mức giá vừa túi tiền, làm hằng tháng cũng không lo
+[*] Giá {svc} chỉ {price}, rẻ hơn hẳn mấy chỗ quanh đây
+[*] Giá cả hợp lý so với mặt bằng chung
+[*] Bảng giá niêm yết rõ ràng, thanh toán đúng như báo trước
+[*] Không phát sinh phụ phí gì
+[*] Có voucher giảm 20% cho khách mới nên rất hời
+[*] {price} cho {svc} là quá ổn
+[*] Giá sinh viên, ví mỏng vẫn làm được
+[*] Đáng đồng tiền bát gạo
+[hair] Combo {svc} kèm gội chỉ {price}, rất đáng tiền
+[*] Giá mềm, lại hay có ưu đãi cho khách quen
+[*] Báo giá trước khi làm nên mình yên tâm
+[*] Tiền nào của nấy, {price} là xứng đáng
+[*] Giá rẻ bất ngờ so với khu trung tâm
+[*] Có thẻ thành viên tích điểm, làm vài lần là được giảm giá
+[*] {svc} có {price} thôi, quá rẻ
+[*] Giá trọn gói, không tính thêm bất kỳ khoản nào
+
+@PR-
+[chem] Tưởng {price} hóa ra chưa gồm thuốc, trả gấp đôi
+[hair] Phụ thu đủ kiểu, nào là tóc dày, nào là tóc dài
+[*] Đắt hơn tiệm bên cạnh cả trăm nghìn
+[*] Giá trên mạng một kiểu, đến nơi lại báo giá khác
+[*] Mình thấy {price} cho {svc} là không đáng
+[*] Đã đắt lại còn thu thêm phí gửi đồ
+[*] Giá chẳng rõ ràng, tính tiền xong mới biết bị cộng thêm
+[*] Khuyến mãi chỉ là chiêu, tính ra vẫn đắt
+[*] Giá cuối tuần bị đội lên mà không thông báo
+[*] So với mặt bằng chung trong khu thì giá quá cao
+[*] Hóa đơn không ghi rõ từng mục, hỏi thì nói chung chung
+[*] Giá đắt đến mức làm một lần là sợ
+[*] Báo giá miệng một kiểu, lúc thanh toán thêm đủ thứ
+[*] Giá trên trời, làm một lần là hết nửa tháng lương
+[*] Giá cao hơn mặt bằng chung mà không có lý do rõ ràng
+[*] {svc} {price}, mình thấy hơi chát
+[hair] Bị tính thêm tiền gội dù đã nói không gội
+[*] Thu phí tháo cũ cao hơn cả tiền làm mới
+[*] Giá trên app khác hẳn giá ở tiệm
+[*] Cầm hóa đơn mới thấy bị tính thêm tiền dưỡng mà mình không yêu cầu
+[*] Đắt đỏ quá, chắc chỉ dám làm dịp đặc biệt
+[*] Hỏi giá thì bảo tùy, làm xong mới chốt một con số rất cao
+[hair] Tính phí theo độ dài mà đo kiểu gì cũng rơi vào mức cao nhất
+[*] Phí dịch vụ thêm 10% không hề được báo trước
+[*] Giá nâng lên mà không thông báo cho khách quen
+[*] Giá cao hơn tiệm cùng phố gần gấp rưỡi
+[*] Giảm giá ảo, giá gốc bị đẩy lên rồi mới giảm
+[*] Tính tiền xong mới biết bị cộng thêm phí dịch vụ
+[*] Giá cao mà không có thêm ưu đãi gì cho khách quen
+[*] Mỗi lần đến lại thấy bảng giá tăng thêm một chút
+[*] Bị thu thêm tiền khăn và nước uống, khá bất ngờ
+[*] Gói {svc} giá {price}, mình thấy đắt so với mặt bằng
+[*] Đổi mẫu khác một chút là bị tính thêm gần gấp đôi
+[*] Giá ghi trên fanpage là giá khuyến mãi đã hết hạn từ lâu
+[*] Tiền {svc} lên tới {price2}, gấp rưỡi báo giá ban đầu
+[*] Phải trả thêm tiền chỉ để chọn người làm
+[*] Giá đắt nhưng không có hóa đơn rõ ràng
+[*] Thanh toán chuyển khoản lại bị thu thêm phí
+[*] Giá khá chát so với một tiệm nhỏ trong hẻm
+[*] Mua gói trả trước rồi mới biết mỗi lần đến vẫn phải bù tiền
+[*] Mức giá không tương xứng với một tiệm bình dân
+[*] Tính thêm tiền vì đi vào giờ cao điểm, không ai báo trước
+[*] {svc} báo {price} mà lúc tính tiền thành {price2}
+[*] Giá chát, gần gấp đôi những tiệm khác
+[*] Tính thêm phụ phí mà không hề báo trước
+[*] {price} cho {svc} như vậy là quá đắt
+[*] Bảng giá ghi một đằng, thu tiền một nẻo
+[*] Cái gì cũng tính thêm tiền, cộng lại gần gấp rưỡi giá ban đầu
+[*] Giá cao hơn hẳn mặt bằng chung trong khu
+[*] Không có bảng giá, hỏi mới nói mà mỗi lần một giá
+[*] Lấy giá kiểu chặt chém khách lạ
+[*] Giá đắt mà không có ưu đãi gì
+[*] Tốn {price} cho {svc}, thấy phí tiền
+[*] Hóa đơn ra {price2}, cao hơn báo giá cả trăm nghìn
+[*] Giá tăng liên tục, lần nào đến cũng thấy đắt hơn
+[*] Tiền {svc} quá cao so với mặt bằng chung
+[hair] Tóc dài bị tính thêm tiền, lúc đầu không ai nói
+[nail] Mỗi viên đá đính lại tính riêng, cộng lại đắt hơn cả tiền sơn
+
+@PR~
+[*] Giá dịch vụ ghi rõ trên menu, {svc} {price}
+[*] Hôm đó mình trả tổng cộng {price}
+[*] Giá có thay đổi tùy chi nhánh
+[*] Giá của {svc} khoảng {price}
+[*] Chi phí khoảng {price} cho một lần
+[*] Mình mua gói 5 buổi, mỗi buổi tính ra {price}
+[*] Giá {svc} niêm yết là {price}
+[*] Mình trả {price} cho cả buổi
+[*] Hóa đơn hôm đó là {price}
+[*] {svc} có hai mức giá, mình chọn mức {price}
+[chem] Giá thay đổi theo độ dài tóc và loại thuốc
+[*] Tiệm có bảng giá in sẵn trên bàn
+[*] Tính ra mỗi lần làm hết khoảng {price}
+[*] Giá ngày lễ tăng nhẹ so với ngày thường
+[*] Gói {svc} ở đây là {price}
+[*] Bill cuối cùng {price} cho {svc}
+[*] Giá ở đây cũng tầm tầm như những nơi khác
+[*] Thanh toán bằng tiền mặt hoặc chuyển khoản, tổng {price}
+[*] Mình mua gói 10 buổi, giá tính theo gói
+[*] Giá dịch vụ chưa gồm tip
+[*] {svc} khoảng {price} một lần
+[*] Mình trả theo bảng giá niêm yết, tổng {price}
+[*] Giá tùy loại sản phẩm, mình chọn loại ở mức giữa
+[*] {svc} hôm đó tính {price}, chưa gồm tip
+[*] Tiệm có cả giá lẻ và giá theo gói
+[*] Giá {svc} khoảng {price} một lần
+[*] Hóa đơn ghi đủ từng dịch vụ, tổng cộng {price}
+[*] Mình thanh toán bằng ví điện tử, hết {price}
+[*] Giá ở mức trung bình của khu này
+[*] Một lần làm {svc} tốn {price}
+[*] Giá có niêm yết theo từng gói
+[*] {svc} giá {price}
+[*] Tổng bill hôm đó {price}
+[*] Giá {svc} khoảng {price}, tùy loại
+[*] Mình thanh toán {price}, chuyển khoản được
+[*] Giá như mặt bằng chung, không rẻ cũng không đắt
+[*] Giá cả thì tầm trung
+[*] {svc} hết {price}, chưa tính tip
+[*] Mình làm gói {price}
+[*] Giá thì cũng bình thường
+[*] Lần này mình trả {price} cho {svc}
+[*] Bảng giá có nhiều mức tùy độ dài và loại sản phẩm
+[*] Giá ở đây ngang với mấy tiệm cùng phân khúc

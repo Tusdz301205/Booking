@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),path=require('node:path'),{randomUUID}=require('node:crypto'),{test}=require('node:test'),{Client}=require('pg');
+const {apiRoot:root}=require('../../tests/workspace.cjs'),file=path.resolve(process.env.GLOWME_DB_CASE||'');
+assert.equal(path.dirname(file),path.join(root,'tests/db'));assert.match(path.basename(file),/^[a-z-]+\.test\.cjs$/);
+let savepoint=0;
+const quote=name=>{assert.match(name,/^[a-z_][a-z0-9_]*$/);return '"'+name+'"';};
+const connect=async(database=process.env.TEST_DB_CONFIRM)=>{assert.equal(database,process.env.TEST_DB_CONFIRM);const c=new Client({connectionString:process.env.TEST_DATABASE_URL,connectionTimeoutMillis:5000});await c.connect();return c;};
+const insert=async(c,table,fields)=>{const data={...fields,updated_at:new Date()},keys=Object.keys(data);return(await c.query('INSERT INTO '+quote(table)+' ('+keys.map(quote).join(',')+') VALUES ('+keys.map((_,i)=>'$'+(i+1)).join(',')+') RETURNING *',keys.map(k=>data[k]))).rows[0];};
+const transaction=async fn=>{const c=await connect();try{await c.query('BEGIN');await fn(c);await c.query('SET CONSTRAINTS ALL IMMEDIATE');}finally{await c.query('ROLLBACK');await c.end();}};
+const rejects=async(c,fn,code,constraint)=>{const key='negative_'+(++savepoint);await c.query('SAVEPOINT '+key);let observed;try{await fn();await c.query('SET CONSTRAINTS ALL IMMEDIATE');}catch(error){observed=error;}await c.query('ROLLBACK TO SAVEPOINT '+key);await c.query('RELEASE SAVEPOINT '+key);await c.query('SET CONSTRAINTS ALL DEFERRED');assert.ok(observed,'Expected database rejection');assert.equal(observed.code,code);if(constraint)assert.equal(observed.constraint,constraint);};
+for(const[name,fn]of Object.entries(require(file)))test(name,async()=>{await require('../../tests/backend/isolated-db.cjs').isolatedDatabase();await fn({assert,connect,transaction,insert,rejects,randomUUID,root,database:process.env.TEST_DB_CONFIRM});});

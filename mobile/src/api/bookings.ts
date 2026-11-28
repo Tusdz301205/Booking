@@ -1,80 +1,33 @@
-import { apiRequest, withQuery } from './client';
-import type { ApiAvailableSlotsResponse, ApiBooking, ApiPricePreview } from '../types/api';
+import { apiRequest, assertApiSessionCurrent, captureApiSession, withQuery } from './client';
+import type { SessionLease } from './client';
+import type { NextBookingResult } from '../types/bookings';
+import { nextBookingDetail, nextBookingSummary } from '../utils/nextBookingContract';
+import { catalogPage, invalidCatalog, record } from '../utils/catalogContract';
+import { ApiError } from '../utils/requestError';
 
-export interface CreateBookingInput {
-  branchId: string;
-  serviceIds?: string[];
-  comboId?: string;
-  variantSelections?: Record<string, string>;
-  appointmentDate: string;
-  staffId?: string;
-  note?: string;
-  voucherCode?: string;
-  violationAcknowledged?: boolean;
-}
-
-export interface SelfBookingPolicy {
-  selfBookingAllowed: boolean;
-  acknowledgmentRequired: boolean;
-  score: number;
-  businessName: string;
-}
-
-export const bookingsApi = {
-  selfBookingPolicy: (branchId: string) => apiRequest<SelfBookingPolicy>(withQuery('/bookings/self-booking-policy', { branchId })),
-  availableSlots: (input: { branchId: string; serviceIds: string[]; date: string; staffId?: string; variantSelections?: Record<string, string> }) =>
-    apiRequest<ApiAvailableSlotsResponse>(withQuery('/bookings/available-slots', {
-      branchId: input.branchId,
-      serviceIds: input.serviceIds.join(','),
-      date: input.date,
-      staffId: input.staffId,
-      variantSelections: input.variantSelections && Object.keys(input.variantSelections).length
-        ? JSON.stringify(input.variantSelections)
-        : undefined,
-    })),
-  previewPrice: (input: {
-    branchId: string;
-    serviceIds: string[];
-    comboId?: string;
-    appointmentDate: string;
-    variantSelections?: Record<string, string>;
-    voucherCode?: string;
-  }) => apiRequest<ApiPricePreview>('/bookings/preview-price', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  }),
-  create: (input: CreateBookingInput, idempotencyKey: string) =>
-    apiRequest<ApiBooking>('/bookings', {
-      method: 'POST',
-      headers: { 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify({ ...input, source: 'ONLINE_APP' }),
-    }),
-  mine: async () => {
-    // A single snapshot cannot lose an unchanged check-in crossing into history.
-    const response = await apiRequest<{ data: ApiBooking[]; serverNow?: string }>(
-      withQuery('/bookings/my-appointments', { tab: 'all' }),
-    );
-    return response.data.map(booking => ({ ...booking, serverNow: response.serverNow ?? booking.serverNow }));
+// This is the minimal Home read projection, not the full Booking mutation or
+// history API. Purchased names come from detail snapshots, never live catalog.
+export const bookingsApi = Object.freeze({
+  next: async (lease: SessionLease = captureApiSession(), options: Readonly<{ signal?: AbortSignal }> = {}): Promise<NextBookingResult> => {
+    const owner = Object.freeze({ generation: lease.generation, userId: lease.userId, sessionId: lease.sessionId });
+    const current = () => { assertApiSessionCurrent(owner); if (options.signal?.aborted) throw new ApiError('Yêu cầu tải lịch hẹn đã dừng.', 0); };
+    current();
+    const query = Object.freeze({ page: 1, limit: 1, tab: 'upcoming', futureOnly: 'true' });
+    const response = await apiRequest<unknown>(withQuery('/bookings/mine', query), { signal: options.signal }, 'customer.booking');
+    current();
+    const raw = record(response);
+    if (raw.tab !== 'upcoming') invalidCatalog();
+    const page = catalogPage(raw, query, nextBookingSummary);
+    if (page.items.length !== Math.min(page.total, 1) || page.items.some(item => !['PENDING', 'CONFIRMED', 'CHECKED_IN'].includes(item.status))) invalidCatalog();
+    const first = page.items[0];
+    if (!first) return Object.freeze({ booking: null, total: 0 });
+    current();
+    const detailResponse = await apiRequest<unknown>(`/bookings/${first.id}`, { signal: options.signal }, 'customer.booking');
+    current();
+    const detail = nextBookingDetail(detailResponse);
+    if (detail.id !== first.id || detail.status !== first.status || detail.version !== first.version || detail.startAt !== first.startAt
+      || detail.endAt !== first.endAt || detail.branch.id !== first.branch.id || detail.serviceUnitCount !== first.serviceUnitCount)
+      throw new ApiError('Lịch hẹn đã thay đổi. Vui lòng tải lại.', 409);
+    return Object.freeze({ booking: detail, total: page.total });
   },
-  cancel: (id: string, reason?: string) =>
-    apiRequest<ApiBooking>(`/bookings/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        status: 'CANCELLED',
-        note: reason?.trim() || 'Khách hủy lịch trên ứng dụng',
-      }),
-    }),
-  requestCancellation: (id: string, reason?: string) =>
-    apiRequest(`/bookings/${id}/change-requests`, {
-      method: 'POST',
-      body: JSON.stringify({
-        requestType: 'CANCEL',
-        reason: reason?.trim() || 'Khách gửi yêu cầu hủy sát giờ trên ứng dụng',
-      }),
-    }),
-  requestReschedule: (id: string, input: { proposedStartTime: string; proposedEndTime: string; proposedStaffId?: string; reason: string }) =>
-    apiRequest(`/bookings/${id}/change-requests`, {
-      method: 'POST',
-      body: JSON.stringify({ requestType: 'RESCHEDULE', ...input }),
-    }),
-};
+});

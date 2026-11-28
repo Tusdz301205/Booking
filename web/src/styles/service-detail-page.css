@@ -1,0 +1,73 @@
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page { width: min(calc(100% - 2rem),1180px); grid-template-columns: minmax(0,1fr) 300px; gap: 0 1.5rem; margin-top: 6.5rem; }
+.bb-service-detail-page .bb-detail-hero { grid-template-columns: minmax(0,1fr) minmax(0,1fr); border: 1px solid #eee3e9; border-radius: 24px; background: #fff; box-shadow: 0 8px 30px #5b354408; overflow: hidden; }
+.bb-service-detail-page .bb-detail-hero__media { order: -1; min-height: 390px; margin: .65rem; border-radius: 18px; }
+.bb-service-detail-page .bb-detail-hero__copy { padding: 1.75rem 1.75rem 1.75rem 1rem; }
+.bb-service-detail-page .bb-detail-hero h1 { font-size: clamp(1.7rem,3vw,2.5rem); font-weight: 650; line-height: 1.25; letter-spacing: -.045em; }
+.bb-service-detail-page .bb-detail-back { font-size: .7rem; color: #96818f; margin-bottom: 1rem; }
+.bb-service-detail-page .bb-detail-hero .bb-home-kicker { padding: .25rem .5rem; font-size: .57rem; letter-spacing: .08em; border-radius: 6px; }
+.bb-service-detail-page .bb-detail-hero__meta { font-size: .76rem; font-weight: 500; color: #8f7586; line-height: 1.6; }
+.bb-service-detail-page .bb-detail-hero__description { font-size: .8rem; line-height: 1.85; color: #8a7683; margin-top: .8rem; }
+.bb-service-detail-page .bb-detail-facts { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.25rem; gap: .5rem; }
+.bb-service-detail-page .bb-detail-facts > div,.bb-service-detail-page .bb-detail-facts > div:nth-child(even) { border: 0; border-radius: 10px; padding: .75rem; background: #fbf7fa; }
+.bb-service-detail-page .bb-detail-facts > div:last-child { grid-column: 1 / -1; background: transparent; padding: .2rem 0; }
+.bb-service-detail-page .bb-detail-facts dt { font-size: .58rem; color: #a08a99; letter-spacing: 0; text-transform: none; }
+.bb-service-detail-page .bb-detail-facts dd { font-size: .85rem; font-weight: 600; color: #684559; }
+.bb-service-detail-page .bb-detail-hero__actions { padding-top: 1rem; gap: .5rem; }
+.bb-service-detail-page .bb-detail-hero__actions :is(.bb-home-button,.bb-detail-action) { border-radius: 10px; min-height: 42px; font-size: .7rem; padding-inline: .75rem; }
+.bb-service-detail-page .bb-service-review-preview { flex: 0 0 100%; margin: 0 0 .5rem; min-height: 22px; font-size: .72rem; }
+.bb-service-detail-page .bb-service-review-preview blockquote { display: none; }
+.bb-service-detail-page .bb-service-review-preview__rating { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; font-size: .72rem; color: #78616f; }
+.bb-service-detail-page .bb-service-review-preview__rating svg { color: #d79a3b; }
+.bb-service-detail-page .bb-service-review-preview__empty,.bb-service-detail-page .bb-service-review-preview__retry { display: flex; gap: .35rem; align-items: center; color: #a18b99; font-size: .68rem; }
+.bb-service-detail-page .bb-service-review-preview__loading { font-size: .65rem; color: #a18b99; }
+.bb-service-detail-page .bb-detail-section-nav { top: 6.2rem; border-radius: 13px; padding: .35rem; background: #fffffff5; border-color: #eee3e9; box-shadow: 0 4px 18px #45293805; }
+.bb-service-detail-page .bb-detail-section-nav a { font-size: .72rem; padding-inline: .8rem; min-height: 38px; border-radius: 8px; }
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page .bb-detail-section { scroll-margin-top: 10.5rem; border-color: #eee3e9; border-radius: 18px; box-shadow: none; background: #fff; }
+.bb-service-detail-page .bb-detail-section__heading > span { display: none; }
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page .bb-detail-section__heading { padding: 1.4rem 1.4rem 0; }
+.bb-service-detail-page .bb-detail-section__heading .bb-home-kicker { font-size: .58rem; letter-spacing: .1em; color: #b26790; }
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page .bb-detail-section__heading h2 { font-size: 1.12rem; font-weight: 650; margin-top: .35rem; }
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page .bb-detail-section__heading div > p:last-child:not(.bb-home-kicker) { font-size: .75rem; color: #9a8593; }
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page .bb-detail-section__body { padding: 1.1rem 1.4rem 1.4rem; }
+.bb-service-detail-page .bb-detail-empty { min-height: 95px; padding: 1.25rem; font-size: .75rem; line-height: 1.7; background: #fcfafb; border-color: #eee5eb; }
+.bb-service-detail-page .bb-detail-empty small { color: #9f8c99; font-size: .65rem; }
+.bb-service-detail-page .bb-detail-directory > article { border-radius: 12px; background: #fcfafb; border-color: #eee3e9; }
+.bb-service-detail-page .bb-detail-directory h3 { font-size: .9rem; }
+.bb-service-detail-page .bb-detail-directory article p { font-size: .75rem; line-height: 1.8; }
+.bb-service-detail-page .bb-detail-staff-card { border-radius: 12px; background: #fcfafb; border-color: #eee3e9; padding: 1rem; }
+.bb-service-detail-page .bb-detail-staff-card__avatar { border-radius: 12px; background: #f8edf3; }
+.bb-service-detail-page .bb-detail-staff-card__copy strong { font-size: .9rem; }
+.bb-service-detail-page .bb-detail-staff-card__copy small { font-size: .6rem; }
+.bb-detail-document.bb-detail-document--refined.bb-service-detail-page .bb-detail-booking-dock { top: 6.2rem; background: #fff; border-color: #eee3e9; border-radius: 18px; padding: 1.25rem; box-shadow: 0 8px 28px #61334d07; }
+.bb-service-detail-page .bb-detail-booking-dock small { font-size: .68rem; color: #a08a99; line-height: 1.8; }
+.bb-service-detail-page .bb-detail-booking-dock strong { font-size: .95rem; line-height: 1.5; }
+.bb-service-detail-page .bb-detail-booking-dock > p { color: #a3316b; font-size: 1.05rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #f0e6ed; }
+.bb-service-detail-page .bb-detail-booking-dock .bb-home-button { min-height: 44px; border-radius: 10px; font-size: .74rem; padding-inline: .75rem; }
+.bb-service-detail-page .bb-detail-loading { min-height: 140px; padding: 1rem; }
+.bb-service-detail-page .bb-detail-error { min-height: 180px; padding: 1rem; border: 0; }
+.bb-service-detail-stars { display: inline-flex; gap: 2px; color: #d99b39; }
+.bb-service-detail-reviews__summary { display: flex; align-items: center; gap: 1.25rem; padding: 1.2rem; border-radius: 14px; background: #fcf6f9; margin-bottom: 1.4rem; }
+.bb-service-detail-reviews__summary > div:first-child { white-space: nowrap; }
+.bb-service-detail-reviews__summary strong { font-size: 2.8rem; font-weight: 650; letter-spacing: -.06em; color: #a1376e; }
+.bb-service-detail-reviews__summary > div:first-child > span { font-size: .75rem; color: #a08a99; margin-left: .25rem; }
+.bb-service-detail-reviews__summary p { margin-top: .35rem; font-size: .72rem; line-height: 1.7; color: #8c7484; }
+.bb-service-detail-reviews__summary small { display: flex; align-items: center; gap: .3rem; font-size: .62rem; color: #ad98a5; margin-top: .35rem; }
+.bb-service-detail-reviews__list > article { padding-block: 1.25rem; border-bottom: 1px solid #f0e7ed; overflow-wrap: anywhere; }
+.bb-service-detail-reviews__list > article:first-child { padding-top: 0; }
+.bb-service-detail-reviews__list > article:last-child { border-bottom: 0; padding-bottom: 0; }
+.bb-service-detail-reviews__list header { display: flex; align-items: center; gap: .65rem; }
+.bb-service-detail-reviews__avatar { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #f5e8f0; color: #aa4a7b; font-size: .7rem; font-weight: 650; }
+.bb-service-detail-reviews__list header > div { flex: 1; min-width: 0; }
+.bb-service-detail-reviews__list header strong { display: block; font-size: .8rem; }
+.bb-service-detail-reviews__list header small,.bb-service-detail-reviews__list time { display: block; font-size: .62rem; color: #a28f9c; margin-top: .2rem; }
+.bb-service-detail-reviews__overall { display: flex; align-items: center; gap: .5rem; margin-top: .85rem; font-size: .65rem; color: #a18b99; }
+.bb-service-detail-reviews__comment { margin-top: .7rem; line-height: 1.85; font-size: .8rem; color: #6e5867; white-space: pre-wrap; }
+.bb-service-detail-reviews__units { display: grid; gap: .5rem; margin-top: .9rem; }
+.bb-service-detail-reviews__units > div { padding: .8rem; border-radius: 10px; background: #faf8fa; border: 1px solid #f2ecf0; }
+.bb-service-detail-reviews__units > div > div { display: flex; justify-content: space-between; gap: .5rem; }
+.bb-service-detail-reviews__units strong { font-size: .73rem; font-weight: 600; }
+.bb-service-detail-reviews__units span { display: inline-flex; gap: .25rem; align-items: center; flex-shrink: 0; font-size: .68rem; color: #ca9140; }
+.bb-service-detail-reviews__units small { display: flex; gap: .3rem; align-items: center; color: #9f8b98; font-size: .62rem; margin-top: .35rem; }
+.bb-service-detail-reviews__units p { font-size: .73rem; line-height: 1.8; margin-top: .5rem; color: #816b7a; }
+@media(max-width:1000px) { .bb-detail-document.bb-detail-document--refined.bb-service-detail-page { grid-template-columns: minmax(0,1fr) 260px; gap: 0 1rem; } .bb-service-detail-page .bb-detail-hero { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); } .bb-service-detail-page .bb-detail-hero__media { min-height: 350px; } .bb-service-detail-page .bb-detail-hero__copy { padding: 1.25rem; } }
+@media(max-width:760px) { .bb-detail-document.bb-detail-document--refined.bb-service-detail-page { display: block; width: calc(100% - 1.5rem); margin-top: 6rem; } .bb-service-detail-page .bb-detail-hero { display: flex; flex-direction: column; border-radius: 18px; } .bb-service-detail-page .bb-detail-hero__media { width: calc(100% - 1rem); min-height: 220px; height: 220px; margin: .5rem; border-radius: 13px; } .bb-service-detail-page .bb-detail-hero__copy { padding: 1rem; } .bb-service-detail-page .bb-detail-hero h1 { font-size: 1.7rem; } .bb-service-detail-page .bb-detail-section-nav { top: 5.6rem; } .bb-service-detail-page .bb-detail-section-nav a { font-size: .68rem; } .bb-service-detail-reviews__summary { gap: .8rem; padding: .9rem; } .bb-service-detail-reviews__summary strong { font-size: 2.3rem; } .bb-service-detail-reviews__list header { flex-wrap: wrap; } .bb-service-detail-reviews__list time { margin-left: auto; } }

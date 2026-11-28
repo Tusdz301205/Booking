@@ -2,8 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, space, tones, type } from '../theme';
-import { formatCurrency } from '../data/catalogModels';
-import { Appointment, OVERDUE_META, bookingStatusMeta, isPastUpcoming } from '../data/appointments';
+import { formatCatalogPrice } from '../utils/catalogPrice';
+import { bookingStatusMeta } from '../data/appointments';
+import { isPastPending, type Appointment } from '../mappers/appointments';
 import { AppButton, StatusPill } from '../ui';
 
 interface Props {
@@ -13,8 +14,9 @@ interface Props {
 }
 
 export default function AppointmentCard({ item, onPress, onRebook }: Props) {
-  const pastPending = isPastUpcoming(item) && ['PENDING', 'CONFIRMED'].includes(item.rawStatus || '');
-  const meta = pastPending ? OVERDUE_META : bookingStatusMeta(item.status, item.rawStatus);
+  const meta = isPastPending(item)
+    ? { label: 'Quá giờ hẹn · chờ cập nhật', tone: 'warning' as const, icon: 'alert-circle-outline' }
+    : bookingStatusMeta(item.status);
   return (
     <View style={styles.card}>
       <Pressable
@@ -35,7 +37,7 @@ export default function AppointmentCard({ item, onPress, onRebook }: Props) {
             <Ionicons accessible={false} name="person-outline" size={14} color={colors.secondaryText} />
             <Text style={styles.meta}>{item.staffName}</Text>
           </View>
-          <Text style={styles.price}>{formatCurrency(item.price)}</Text>
+          <Text style={styles.price}>{formatCatalogPrice(item.price)}</Text>
         </View>
         <Ionicons accessible={false} name="chevron-forward" size={18} color={colors.secondaryText} />
       </Pressable>

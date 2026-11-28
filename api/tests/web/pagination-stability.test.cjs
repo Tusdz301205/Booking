@@ -1,0 +1,7 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');const {load}=require('./presentation-harness.cjs'),{webPath}=require('../workspace.cjs');
+test('loading surface preserves measured geometry without retaining previous page data, and releases on ready/error',async()=>{
+ const {default:Surface}=await load(webPath('src/components/ui/StableSurface.jsx'));const surface=new Surface({as:'section',children:'NEW CONTENT'});let loading=true;const node={style:{},matches:()=>false,querySelector:()=>loading?{}:null,querySelectorAll:()=>[],getBoundingClientRect:()=>({height:720})};surface.node.current=node;const snapshot=surface.getSnapshotBeforeUpdate();surface.componentDidUpdate({},null,snapshot);assert.equal(node.style.minHeight,'720px');assert.equal(node.style.overflowAnchor,'none');assert.equal(surface.render().props.children,'NEW CONTENT');assert.equal(surface.render().type,'section');loading=false;surface.componentDidUpdate({},null,720);assert.equal(node.style.minHeight,'');assert.equal(node.style.overflowAnchor,'');
+});
+test('surface does not mistake a permanent status message for loading or erase caller minimum height',async()=>{
+ const {default:Surface}=await load(webPath('src/components/ui/StableSurface.jsx'));const surface=new Surface({style:{minHeight:'12rem'}}),node={style:{},matches:()=>false,querySelector:()=>null,querySelectorAll:()=>[{textContent:'Yêu cầu chưa hoàn tất.'}]};surface.node.current=node;surface.componentDidUpdate({},null,600);assert.equal(node.style.minHeight,'12rem');
+});

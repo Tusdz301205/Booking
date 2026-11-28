@@ -1,0 +1,6 @@
+{
+  "task": "P06-T046",
+  "origin": "OLD/mobile/src/components/home/ComboCard.tsx",
+  "originSha256": "b0871790e715926bdf6710a300acb4ed99fac3cd9b58dcce82597f18a8c852a8",
+  "styleSource": "const styles = StyleSheet.create({\n  card: { minHeight: 196, borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden', ...elevation.card },\n  body: { flex: 1, padding: space.md, gap: space.xs },\n  pressed: { backgroundColor: colors.surfacePressed },\n  badge: { position: 'absolute', right: space.sm, top: space.sm, ...type.caption, ...fw.bold, color: colors.accent, backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2, overflow: 'hidden' },\n  title: { ...type.h3 },\n  shop: { ...type.secondary },\n  priceRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: space.sm, marginTop: 'auto', paddingTop: space.sm },\n  price: { ...type.price, color: colors.primary },\n  original: { ...type.caption, textDecorationLine: 'line-through' },\n});\n"
+}

@@ -1,0 +1,8 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
+test('actual Zustand persistence runtime hydrates only workspace hint and never trusts stored identity, permissions or tokens',async()=>{
+ const storage=new Map(),oldStorage=globalThis.localStorage,key='beautybook-mvp48-web';globalThis.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ storage.set(key,JSON.stringify({state:{workspaceHint:'PLATFORM',user:{id:'FORGED',permissions:['reports.admin']},accessToken:'FORGED',initialized:true},version:0}));
+ try{const {useAuthStore}=await import(require('node:url').pathToFileURL(require('../workspace.cjs').webPath("src/store/authStore.js")).href),state=useAuthStore.getState();assert.equal(state.workspaceHint,'PLATFORM');assert.equal(state.user,null);assert.equal(state.accessToken,null);assert.equal(state.initialized,false);assert.equal(state.can('reports.admin'),false);
+  const userId=randomUUID(),sessionId=randomUUID();state.setSession({accessToken:'TEST ONLY token',sessionId,workspace:'PLATFORM',user:{id:userId,email:'test@example.invalid',fullName:'TEST ONLY'},scopes:[{role:'PLATFORM_ADMIN',businessId:null,branchId:null}]});assert.ok(useAuthStore.getState().can('reports.admin'));assert.deepEqual(JSON.parse(storage.get(key)).state,{workspaceHint:'PLATFORM'});assert.equal(storage.get(key).includes(userId),false);assert.equal(storage.get(key).includes('token'),false);useAuthStore.getState().clearSession();assert.equal(useAuthStore.getState().user,null);
+ }finally{if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;}
+});

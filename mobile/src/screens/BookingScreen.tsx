@@ -1,844 +1,245 @@
+import WaitlistJoin from '../components/WaitlistJoin';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { usePreventRemove } from '@react-navigation/native';
-
-import { BookingServiceLine, HomeStackParamList } from '../navigation/HomeStack';
+import { useIsFocused, usePreventRemove } from '@react-navigation/native';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { bookingResultState } from '../navigation/bookingResultState';
+import type { BrowseStackParamList, SearchTabParamList } from '../navigation/customerTypes';
+import type { AuthStackParamList } from '../navigation/authTypes';
+import type { PublicServiceDetail } from '../types/catalogDetail';
+import type { PublicBookingSelection } from '../types/bookingSelection';
+import type { PublicService } from '../types/catalog';
 import { colors, elevation, layout, radius, space, tones, type, fw } from '../theme';
-import { formatCurrency } from '../data/catalogModels';
-import SelectListSheet from '../components/SelectListSheet';
-import { useBookings } from '../context/BookingsContext';
-import { bookingsApi, type CreateBookingInput, type SelfBookingPolicy } from '../api/bookings';
-import { ApiError, createIdempotencyKey, getApiSessionGeneration, subscribeApiAccessToken } from '../api/client';
-import { recurringApi, type CreateRecurringInput, type RecurringFrequency, type RecurringPreview, type RecurringStaffMode } from '../api/recurring';
+import { formatCatalogPrice } from '../utils/catalogPrice';
+import { bookingReference, recurringPlanReference } from '../utils/humanReference';
+import { moneyCents } from '../utils/catalogContract';
+import { useBookingFlow, bookingClock, bookingDate, bookingDay } from '../hooks/useBookingFlow';
+import { useDetailPages } from '../hooks/useDetailPages';
+import { EmptyState, LoadingState } from '../ui';
+import DetailPageStatus, { detailErrorMessage } from '../components/DetailPageStatus';
+import BookingPromotions from '../components/BookingPromotions';
+import BookingBill from '../components/BookingBill';
 import BookingRecurrence from '../components/BookingRecurrence';
-import { recurringInput, recurringPreviewReady, validOccurrenceCount } from '../utils/bookingRecurrence';
-import { servicesApi } from '../api/services';
-import { staffApi } from '../api/staff';
-import type { ApiAvailableSlot, ApiPricePreview, ApiService, ApiStaff } from '../types/api';
-import { useAuth } from '../context/AuthContext';
-import { navigationRef } from '../navigation/navigationRef';
-import { slotClock, slotDate, slotHour } from '../utils/bookingClock';
+import BookingSuccess from '../components/BookingSuccess';
 
-const ANY_STAFF = 'Bất kỳ';
-
-function isSlotConflict(error: unknown): error is ApiError {
-  return error instanceof ApiError && error.status === 409
-    && /khung giờ này (vừa|đang)|không còn (nhân viên phù hợp|khả dụng) trong khung giờ|nhân viên này không còn khả dụng trong khung giờ|nhân viên đã có lịch trùng|vui lòng chọn lại giờ/i.test(error.message);
-}
-
-type Props = NativeStackScreenProps<HomeStackParamList, 'Booking'>;
-
+type Props = NativeStackScreenProps<BrowseStackParamList, 'Booking'>;
+type VariantGuard = (id: string, guard: (() => boolean) | null, proof: PublicBookingSelection) => void;
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const WEEK_COUNT = 5;
-
-function mondayOf(date: Date): Date {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function dateKey(date: Date): string {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
+const dayOffset = (day: string, days: number) => new Date(Date.parse(day + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
 function StepTitle({ index, title, hint }: { index: number; title: string; hint?: string }) {
-  return (
-    <View style={styles.stepHead}>
-      <Text style={styles.stepIndex}>{index}</Text>
-      <View style={styles.flex}>
-        <Text accessibilityRole="header" style={styles.stepTitle}>{title}</Text>
-        {hint ? <Text style={styles.helperText}>{hint}</Text> : null}
-      </View>
-    </View>
-  );
+  return <View style={styles.stepHead}><Text style={styles.stepIndex}>{index}</Text><View style={styles.flex}><Text accessibilityRole="header" style={styles.stepTitle}>{title}</Text>{hint ? <Text style={styles.helperText}>{hint}</Text> : null}</View></View>;
 }
-
-export default function BookingScreen({ route, navigation }: Props) {
-  const { branchId, shopName, addresses, service, serviceIds, comboId, staffOptions: routeStaff = [] } = route.params;
-  const { addBooking, reload, rememberBookings } = useBookings();
-  const { isLoggedIn, user } = useAuth();
-  const currentUserIdRef = useRef(user?.id);
-  currentUserIdRef.current = user?.id;
-  const [sessionEpoch, setSessionEpoch] = useState(getApiSessionGeneration);
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    const unsubscribe = subscribeApiAccessToken(() => setSessionEpoch(getApiSessionGeneration()));
-    return () => { mountedRef.current = false; unsubscribe(); };
-  }, []);
-  const [addedServices, setAddedServices] = useState<BookingServiceLine[]>([]);
-  const [publicStaff, setPublicStaff] = useState<ApiStaff[]>(
-    routeStaff.map((staff) => ({ id: staff.id, fullName: staff.name })),
-  );
-  const [isLoadingStaff, setLoadingStaff] = useState(false);
-  const [staffError, setStaffError] = useState<string | null>(null);
-  const staffChoices = useMemo(() => {
-    const labels = publicStaff.map((person) => `${person.fullName} · ${person.professionalTitle || person.position || 'Chuyên viên'}`);
-    const seen = new Map<string, number>();
-    return publicStaff.map((person, index) => {
-      const base = labels[index];
-      const occurrence = (seen.get(base) || 0) + 1;
-      seen.set(base, occurrence);
-      return { id: person.id, label: labels.filter((value) => value === base).length > 1 ? `${base} (${occurrence})` : base };
-    });
-  }, [publicStaff]);
-  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(route.params.initialStaffId ?? null);
-  const selectedStaffLabel = staffChoices.find((choice) => choice.id === selectedStaffId)?.label || ANY_STAFF;
-
-  const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
-
-  const allDays = useMemo(() => {
-    const start = mondayOf(today);
-    return Array.from({ length: WEEK_COUNT * 7 }, (_, i) => {
-      const date = new Date(start);
-      date.setDate(start.getDate() + i);
-      return date;
-    });
-  }, [today]);
-
-  const todayIndex = allDays.findIndex((date) => dateKey(date) === dateKey(today));
-
-  const [selectedAddress, setSelectedAddress] = useState(addresses[0]);
-  const [isAddressPickerVisible, setAddressPickerVisible] = useState(false);
-  const [weekIndex, setWeekIndex] = useState(Math.floor(todayIndex / 7));
-  const [selectedDateIndex, setSelectedDateIndex] = useState(todayIndex);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [availableSlots, setAvailableSlots] = useState<ApiAvailableSlot[]>([]);
-  const [isLoadingSlots, setLoadingSlots] = useState(false);
-  const [slotsError, setSlotsError] = useState<string | null>(null);
-  const [slotsRefreshKey, setSlotsRefreshKey] = useState(0);
-  const [isSubmitting, setSubmitting] = useState(false);
-  const submitLockRef = useRef(false);
-  const [isReviewVisible, setReviewVisible] = useState(false);
-  const checkoutAttemptRef = useRef<({ kind: 'single'; input: CreateBookingInput } | { kind: 'recurring'; input: CreateRecurringInput }) & { key: string; userId: string } | null>(null);
-  const [isOutcomeUnknown, setOutcomeUnknown] = useState(false);
-  const [selectedApiServices, setSelectedApiServices] = useState<ApiService[]>([]);
-  const [isLoadingServiceInfo, setLoadingServiceInfo] = useState(true);
-  const [variantSelections, setVariantSelections] = useState<Record<string, string>>({});
-  const [pricePreview, setPricePreview] = useState<ApiPricePreview | null>(null);
-  const [isLoadingPrice, setLoadingPrice] = useState(false);
-  const [priceError, setPriceError] = useState<string | null>(null);
-  const serviceQuantity = 1;
-  const [note, setNote] = useState('');
-  const [voucherCode, setVoucherCode] = useState('');
-  const [policy, setPolicy] = useState<SelfBookingPolicy | null>(null);
-  const [policyError, setPolicyError] = useState<string | null>(null);
-  const [acknowledged, setAcknowledged] = useState(false);
-  const [recurringEnabled, setRecurringEnabled] = useState(false);
-  const [frequency, setFrequency] = useState<RecurringFrequency>('WEEKLY');
-  const [occurrenceCount, setOccurrenceCount] = useState('4');
-  const [staffMode, setStaffMode] = useState<RecurringStaffMode>('ANY_AVAILABLE');
-  const [skipConflicts, setSkipConflicts] = useState(false);
-  const [recurringResult, setRecurringResult] = useState<{ key: object; preview: RecurringPreview } | null>(null);
-  const [recurringFailure, setRecurringFailure] = useState<{ key: object; message: string } | null>(null);
-  const [recurringRefreshKey, setRecurringRefreshKey] = useState(0);
-
-  const weekDays = allDays.slice(weekIndex * 7, weekIndex * 7 + 7);
-  const selectedDate = allDays[selectedDateIndex];
-  const selectedServiceIds = [...new Set([...serviceIds, ...addedServices.map((item) => item.id)])];
-  const selectedServiceKey = selectedServiceIds.join(',');
-  const variantsComplete = Boolean(comboId) || (selectedApiServices.every((item) =>
-    !item.variants?.length || Boolean(variantSelections[item.id]),
-  ) && selectedApiServices.length === selectedServiceIds.length);
-  const recurrenceUnsupported = Object.keys(variantSelections).length > 0
-    || (!comboId && selectedApiServices.some((item) => Boolean(item.variants?.length)));
-  const count = validOccurrenceCount(occurrenceCount);
-  const recurringPayload = selectedTime && count !== null ? recurringInput({
-    branchId, serviceIds: selectedServiceIds, comboId, slot: selectedTime,
-    staffId: selectedStaffId || undefined, staffMode, frequency, occurrenceCount: count,
-  }) : null;
-  const recurringSignature = recurringEnabled && isLoggedIn && !recurrenceUnsupported && !isLoadingServiceInfo && recurringPayload
-    ? JSON.stringify([user?.id, sessionEpoch, recurringPayload, recurringRefreshKey]) : null;
-  // Identity also changes when returning to an earlier selection: never reuse its old availability.
-  const recurringKey = useMemo(() => recurringSignature ? { signature: recurringSignature } : null, [recurringSignature]);
-  const recurringPreview = recurringKey && recurringResult?.key === recurringKey ? recurringResult.preview : null;
-  const recurringError = recurringKey && recurringFailure?.key === recurringKey ? recurringFailure.message : null;
-  const previewingRecurring = Boolean(recurringKey && !recurringPreview && !recurringError);
-  const recurringReady = !recurringEnabled || Boolean(recurringKey && recurringPreviewReady(recurringPreview, skipConflicts));
-
-  useEffect(() => {
-    if (!selectedStaffId) setStaffMode('ANY_AVAILABLE');
-  }, [selectedStaffId]);
-
-  useEffect(() => {
-    if (!recurringKey || !recurringPayload) return;
-    let active = true;
-    const generation = getApiSessionGeneration();
-    recurringApi.preview(recurringPayload).then((preview) => {
-      if (active && generation === getApiSessionGeneration()) setRecurringResult({ key: recurringKey, preview });
-    }).catch((reason) => {
-      if (active && generation === getApiSessionGeneration()) setRecurringFailure({ key: recurringKey, message: reason instanceof Error ? reason.message : 'Không kiểm tra được chuỗi lịch.' });
-    });
-    return () => { active = false; };
-  }, [recurringKey]);
-
-  useEffect(() => {
-    if (!isLoggedIn) { setPolicy(null); return; }
-    let active = true;
-    const generation = getApiSessionGeneration();
-    setPolicy(null);
-    setPolicyError(null);
-    setAcknowledged(false);
-    bookingsApi.selfBookingPolicy(branchId).then((result) => {
-      if (active && generation === getApiSessionGeneration()) setPolicy(result);
-    }).catch((reason) => {
-      if (active && generation === getApiSessionGeneration()) setPolicyError(reason instanceof Error ? reason.message : 'Không kiểm tra được chính sách đặt lịch');
-    });
-    return () => { active = false; };
-  }, [branchId, isLoggedIn, user?.id, sessionEpoch]);
-
-  useEffect(() => {
-    setVariantSelections((current) => Object.fromEntries(
-      Object.entries(current).filter(([serviceId]) => selectedServiceIds.includes(serviceId)),
-    ));
-  }, [selectedServiceKey]);
-
-  useEffect(() => {
-    let active = true;
-    setLoadingServiceInfo(true);
-    servicesApi.list(branchId)
-      .then((rows) => {
-        if (!active) return;
-        setSelectedApiServices(rows.filter((item) => selectedServiceIds.includes(item.id)));
-      })
-      .catch(() => {
-        if (active) setSelectedApiServices([]);
-      })
-      .finally(() => {
-        if (active) setLoadingServiceInfo(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [branchId, selectedServiceKey]);
-
-  useEffect(() => {
-    let active = true;
-    setLoadingStaff(true);
-    setStaffError(null);
-    staffApi.publicByServices(branchId, selectedServiceIds)
-      .then((rows) => {
-        if (!active) return;
-        setPublicStaff(rows);
-        setSelectedStaffId((current) => rows.some((item) => item.id === current) ? current : null);
-      })
-      .catch((reason) => {
-        if (!active) return;
-        setStaffError(reason instanceof Error ? reason.message : 'Không tải được chuyên viên');
-      })
-      .finally(() => {
-        if (active) setLoadingStaff(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [branchId, selectedServiceKey]);
-
-  useEffect(() => {
-    let active = true;
-    setSelectedTime(null);
-    if (!selectedServiceIds.length || isLoadingServiceInfo || !variantsComplete) {
-      setAvailableSlots([]);
-      setLoadingSlots(false);
-      return () => {
-        active = false;
-      };
-    }
-    setLoadingSlots(true);
-    setSlotsError(null);
-    const date = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
-    bookingsApi.availableSlots({
-      branchId,
-      serviceIds: selectedServiceIds,
-      date,
-      staffId: selectedStaffId || undefined,
-      variantSelections,
-    })
-      .then((response) => {
-        if (active) setAvailableSlots(response.slots);
-      })
-      .catch((reason) => {
-        if (!active) return;
-        setAvailableSlots([]);
-        setSlotsError(reason instanceof Error ? reason.message : 'Không tải được giờ trống');
-      })
-      .finally(() => {
-        if (active) setLoadingSlots(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [branchId, selectedDate, selectedStaffId, selectedServiceKey, variantsComplete, isLoadingServiceInfo, slotsRefreshKey, JSON.stringify(variantSelections)]);
-
-  useEffect(() => {
-    let active = true;
-    if (!isLoggedIn || !selectedTime || !variantsComplete) {
-      setPricePreview(null);
-      setPriceError(null);
-      return () => {
-        active = false;
-      };
-    }
-    setLoadingPrice(true);
-    const generation = getApiSessionGeneration();
-    setPriceError(null);
-    const timer = setTimeout(() => {
-      bookingsApi.previewPrice({
-        branchId,
-        serviceIds: selectedServiceIds,
-        comboId,
-        appointmentDate: selectedTime,
-        variantSelections,
-        voucherCode: recurringEnabled ? undefined : voucherCode.trim() || undefined,
-      })
-        .then((result) => {
-          if (active && generation === getApiSessionGeneration()) setPricePreview(result);
-        })
-        .catch((reason) => {
-          if (!active || generation !== getApiSessionGeneration()) return;
-          setPricePreview(null);
-          setPriceError(reason instanceof Error ? reason.message : 'Chưa tính được giá. Vui lòng thử lại.');
-        })
-        .finally(() => {
-          if (active) setLoadingPrice(false);
-        });
-    }, 300);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [isLoggedIn, user?.id, sessionEpoch, selectedTime, variantsComplete, branchId, selectedServiceKey, comboId, voucherCode, recurringEnabled, JSON.stringify(variantSelections)]);
-
-  // Slots are instants from the backend booking zone; group and label them in that zone.
-  const slotGroups = [
-    { label: 'Sáng', slots: availableSlots.filter((slot) => slotHour(slot.start) < 12) },
-    { label: 'Chiều', slots: availableSlots.filter((slot) => slotHour(slot.start) >= 12 && slotHour(slot.start) < 17) },
-    { label: 'Tối', slots: availableSlots.filter((slot) => slotHour(slot.start) >= 17) },
-  ].filter((group) => group.slots.length > 0);
-
-  const extraTotal = addedServices.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const localTotalPrice = service.price * serviceQuantity + extraTotal;
-  const totalPrice = Number(pricePreview?.finalAmount ?? localTotalPrice);
-  const totalSavings = (service.originalPrice - service.price) * serviceQuantity;
-  const canContinue = Boolean(
-    selectedTime
-    && variantsComplete
-    && !isLoadingServiceInfo
-    && !isSubmitting
-    && !isOutcomeUnknown
-    && (!isLoggedIn || recurringReady)
-    && (!isLoggedIn || (pricePreview && !isLoadingPrice && policy?.selfBookingAllowed
-      && (!policy.acknowledgmentRequired || acknowledged))),
-  );
-
-  usePreventRemove(isSubmitting || isOutcomeUnknown, () => {
-    Alert.alert('Đang kiểm tra đặt lịch', 'Hãy kiểm tra Lịch hẹn hoặc thử lại yêu cầu đã gửi trước khi rời màn hình này.');
-  });
-
-  useEffect(() => {
-    if (!isReviewVisible) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (isSubmitting) return true;
-      setReviewVisible(false);
-      return true;
-    });
-    return () => subscription.remove();
-  }, [isReviewVisible, isSubmitting]);
-
-  const submitBooking = async () => {
-    if (submitLockRef.current || !user) return;
-    const previousAttempt = checkoutAttemptRef.current;
-    if (previousAttempt && previousAttempt.userId !== user.id) {
-      Alert.alert('Tài khoản đã thay đổi', 'Vui lòng đăng nhập lại tài khoản đã gửi yêu cầu và kiểm tra Lịch hẹn.');
-      return;
-    }
-    if (!previousAttempt && !canContinue) return;
-    const generation = getApiSessionGeneration();
-    const ownsSession = () => mountedRef.current && currentUserIdRef.current === user.id && generation === getApiSessionGeneration();
-    submitLockRef.current = true;
-    setSubmitting(true);
-    let submitted = false;
-    let bookingId: string | undefined;
-    let createdSeries = false;
-    try {
-      if (!previousAttempt) {
-        if (!selectedTime || !pricePreview) return;
-        const freshPrice = await bookingsApi.previewPrice({
-          branchId,
-          serviceIds: selectedServiceIds,
-          comboId,
-          appointmentDate: selectedTime,
-          variantSelections,
-          voucherCode: recurringEnabled ? undefined : voucherCode.trim() || undefined,
-        });
-        if (!ownsSession()) return;
-        if (Number(freshPrice.finalAmount) !== Number(pricePreview.finalAmount)) {
-          setPricePreview(freshPrice);
-          setReviewVisible(false);
-          Alert.alert('Giá đã thay đổi', 'Giá mới đã được cập nhật. Vui lòng xem lại trước khi xác nhận.');
-          return;
-        }
-        const checkoutInput = {
-          branchId,
-          serviceIds: comboId ? undefined : selectedServiceIds,
-          comboId,
-          variantSelections,
-          appointmentDate: selectedTime,
-          staffId: selectedStaffId || undefined,
-          note: note.trim() || undefined,
-          voucherCode: voucherCode.trim() || undefined,
-          violationAcknowledged: acknowledged,
-        };
-        // Snapshot the body as well as the key: an uncertain retry must replay the same request.
-        const attemptBody = recurringEnabled && recurringPayload
-          ? { kind: 'recurring' as const, input: JSON.parse(JSON.stringify({ ...recurringPayload, skipConflicts, note: note.trim() || undefined, violationAcknowledged: acknowledged })) as CreateRecurringInput }
-          : { kind: 'single' as const, input: JSON.parse(JSON.stringify(checkoutInput)) as CreateBookingInput };
-        checkoutAttemptRef.current = {
-          ...attemptBody,
-          key: createIdempotencyKey('mobile-booking'),
-          userId: user.id,
-        };
-      }
-      const attempt = checkoutAttemptRef.current!;
-      if (!ownsSession() || attempt.userId !== currentUserIdRef.current) {
-        throw new ApiError('Tài khoản đã thay đổi. Vui lòng kiểm tra Lịch hẹn.', 401);
-      }
-      submitted = true;
-      if (attempt.kind === 'recurring') {
-        const plan = await recurringApi.create(attempt.input, attempt.key);
-        if (!ownsSession()) {
-          if (mountedRef.current) setOutcomeUnknown(true);
-          return;
-        }
-        createdSeries = true;
-        bookingId = plan.bookings?.[0]?.id;
-        // Creation is settled before refreshing the list. Refresh failure must never replay it.
-        checkoutAttemptRef.current = null;
-        setOutcomeUnknown(false);
-        setReviewVisible(false);
-        rememberBookings(plan.bookings ?? [], generation);
-        void reload().catch(() => {});
-        const created = plan.bookings?.length ?? plan.createdOccurrenceCount ?? 0;
-        Alert.alert('Đã tạo chuỗi lịch', `Đã tạo ${created} lịch hẹn · bỏ qua ${Math.max(0, attempt.input.occurrenceCount - created)} kỳ.`);
-      } else {
-        const booking = await addBooking(attempt.input, attempt.key);
-        if (!ownsSession()) {
-          if (mountedRef.current) setOutcomeUnknown(true);
-          return;
-        }
-        bookingId = booking.id;
-      }
-      checkoutAttemptRef.current = null;
-      setOutcomeUnknown(false);
-      setReviewVisible(false);
-    } catch (reason) {
-      if (!ownsSession()) {
-        // A request may have reached the server before a session replacement.
-        if (submitted && mountedRef.current) { setOutcomeUnknown(true); setReviewVisible(false); }
-        return;
-      }
-      const failureCode = reason instanceof ApiError ? (reason.payload as { code?: string } | undefined)?.code : undefined;
-      const settledRecurringFailure = checkoutAttemptRef.current?.kind === 'recurring' && failureCode
-        && ['RECURRING_CREATE_ROLLED_BACK', 'RECURRING_PREVIEW_CONFLICT', 'RECURRING_NO_AVAILABILITY'].includes(failureCode);
-      if (settledRecurringFailure) {
-        checkoutAttemptRef.current = null;
-        setOutcomeUnknown(false);
-        setReviewVisible(false);
-        setRecurringRefreshKey(value => value + 1);
-        Alert.alert('Không thể tạo chuỗi lịch', failureCode === 'RECURRING_CREATE_ROLLED_BACK'
-          ? `${(reason as ApiError).message}\nCác kỳ đã tạo đã được hoàn tác. Bạn có thể điều chỉnh rồi thử lại.`
-          : (reason as ApiError).message);
-      } else if (previousAttempt || (submitted && (!(reason instanceof ApiError) || reason.status === 0 || reason.status >= 500 || reason.status === 408
-        || (reason.status === 409 && (/idempotency|request trùng đang được xử lý/i.test(reason.message)
-          || (checkoutAttemptRef.current?.kind === 'recurring' && !/Một số kỳ bị trùng lịch|Không có kỳ nào còn chỗ/i.test(reason.message))))))) {
-        setOutcomeUnknown(true);
-        setReviewVisible(false);
-      } else if (checkoutAttemptRef.current?.kind === 'recurring' && reason instanceof ApiError && reason.status === 409) {
-        checkoutAttemptRef.current = null;
-        setOutcomeUnknown(false);
-        setReviewVisible(false);
-        setRecurringRefreshKey((value) => value + 1);
-        Alert.alert('Chuỗi lịch cần kiểm tra lại', reason.message);
-      } else if (isSlotConflict(reason)) {
-        checkoutAttemptRef.current = null;
-        setOutcomeUnknown(false);
-        setReviewVisible(false);
-        setSelectedTime(null);
-        setSlotsRefreshKey((current) => current + 1);
-        Alert.alert('Khung giờ không còn trống', 'Khung giờ vừa có người đặt. Danh sách giờ trống đã được cập nhật, vui lòng chọn lại.');
-      } else {
-        checkoutAttemptRef.current = null;
-        setOutcomeUnknown(false);
-        Alert.alert('Không thể đặt lịch', reason instanceof Error ? reason.message : 'Vui lòng thử lại.');
-      }
-    } finally {
-      submitLockRef.current = false;
-      if (mountedRef.current) setSubmitting(false);
-    }
-    if (ownsSession()) {
-      if (bookingId) navigation.navigate('BookingSuccess', { bookingId });
-      else if (createdSeries) navigation.getParent()?.navigate('LichHen');
-    }
+function ServiceVariants({ selection, service, selectedId, locked, focused, onSelect, onGuard, onRefresh }: {
+  selection: PublicBookingSelection; service: PublicService; selectedId?: string; locked: boolean; focused: boolean;
+  onSelect: (serviceId: string, variantId: string | undefined) => void; onGuard: VariantGuard; onRefresh: () => void;
+}) {
+  const primary = useMemo<PublicServiceDetail>(() => ({ kind: 'service', service, branch: selection.branch, business: selection.business }), [selection, service]);
+  const feed = useDetailPages('variants', primary, focused && !locked);
+  const live = useRef(false), current = useRef<() => boolean>(() => false);
+  current.current = () => live.current && focused && !locked && AppState.currentState === 'active' && feed.error?.status !== 409 && feed.moreError?.status !== 409
+    && (selectedId === undefined || feed.phase === 'READY' && feed.items.some(row => row.id === selectedId));
+  const guard = useMemo(() => () => current.current(), []);
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  useEffect(() => { onGuard(service.id, guard, selection); return () => onGuard(service.id, null, selection); }, [onGuard, service.id, guard, selection, feed.items, feed.error, feed.moreError, feed.phase, selectedId, focused, locked]);
+  const select = (variantId?: string) => {
+    if (!guard() || variantId !== undefined && !feed.items.some(row => row.id === variantId)) return;
+    onSelect(service.id, variantId);
   };
-
-  const locked = isSubmitting || isOutcomeUnknown;
-  const priceIsServerQuote = Boolean(pricePreview);
-  const blockedReason = !isLoggedIn ? (selectedTime ? 'Đăng nhập để xem giá chính xác và gửi yêu cầu.' : 'Chọn giờ trước, rồi đăng nhập để xem giá chính xác và gửi yêu cầu.')
-    : isLoadingServiceInfo ? 'Đang kiểm tra dịch vụ…'
-      : !variantsComplete ? 'Chọn lựa chọn cho từng dịch vụ để xem giờ trống.'
-        : !selectedTime ? 'Chọn giờ để tiếp tục.'
-          : recurringEnabled && recurrenceUnsupported ? 'Lựa chọn dịch vụ này chưa hỗ trợ lịch lặp. Hãy tắt lịch lặp.'
-            : recurringEnabled && count === null ? 'Nhập số kỳ từ 2 đến 52.'
-              : recurringEnabled && !recurringReady ? (previewingRecurring ? 'Đang kiểm tra chuỗi lịch…' : recurringError || 'Kiểm tra chuỗi lịch và chọn bỏ qua xung đột, hoặc đổi ngày/giờ.')
-          : policy && !policy.selfBookingAllowed ? 'Tài khoản đang bị hạn chế tự đặt lịch tại cơ sở này.'
-            : policy?.acknowledgmentRequired && !acknowledged ? 'Xác nhận cảnh báo chính sách để tiếp tục.'
-              : isLoadingPrice ? 'Đang tính giá…'
-                : !pricePreview ? 'Chưa tính được giá. Kiểm tra kết nối hoặc chọn lại giờ.'
-                  : null;
-
-  return (
-    <View style={styles.screen}>
-      <SafeAreaView edges={['top']} style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.backButton} disabled={locked} onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={locked ? colors.disabledText : colors.heading} />
-        </TouchableOpacity>
-        <View style={styles.headerCenter}>
-          <Text accessibilityRole="header" style={styles.headerTitle}>Đặt lịch</Text>
-          <Text style={styles.headerSubtitle} numberOfLines={1}>{shopName}</Text>
+  return <View style={styles.card}>
+    <Text style={styles.variantTitle}>Lựa chọn cho {service.name}</Text>
+    <TouchableOpacity accessibilityRole="radio" accessibilityLabel={`Tiêu chuẩn ${service.name}`} accessibilityState={{ checked: selectedId === undefined, disabled: locked }} disabled={locked}
+      style={[styles.option, selectedId === undefined && styles.optionSelected]} onPress={() => { if (!locked && focused && live.current && AppState.currentState === 'active') onSelect(service.id, undefined); }}>
+      <Ionicons name={selectedId === undefined ? 'radio-button-on' : 'radio-button-off'} size={22} color={colors.primary} />
+      <View style={styles.flex}><Text style={styles.optionTitle}>Tiêu chuẩn</Text><Text style={styles.helperText}>{formatCatalogPrice(service.price)} · {service.durationMinutes} phút</Text></View>
+    </TouchableOpacity>
+    {feed.items.map(variant => <TouchableOpacity key={variant.id} accessibilityRole="radio" accessibilityLabel={`Chọn ${variant.name} cho ${service.name}`}
+      accessibilityState={{ checked: selectedId === variant.id, disabled: locked }} disabled={locked} style={[styles.option, selectedId === variant.id && styles.optionSelected]} onPress={() => select(variant.id)}>
+      <Ionicons name={selectedId === variant.id ? 'radio-button-on' : 'radio-button-off'} size={22} color={colors.primary} />
+      <View style={styles.flex}><Text style={styles.optionTitle}>{variant.name}</Text><Text style={styles.helperText}>{formatCatalogPrice(variant.price)} · {variant.durationMinutes} phút</Text></View>
+    </TouchableOpacity>)}
+    {selectedId && !feed.items.some(row => row.id === selectedId) ? <Text style={styles.errorText}>Cần tải lựa chọn đã chọn trước khi tiếp tục; không tự thay bằng tiêu chuẩn.</Text> : null}
+    {!locked ? <DetailPageStatus feed={feed} loadingLabel="Đang tải lựa chọn…" emptyLabel="Chưa có lựa chọn bổ sung." errorLabel="Chưa kiểm tra được lựa chọn" moreLabel="Xem thêm lựa chọn" onConflict={onRefresh} /> : null}
+  </View>;
+}
+// ADR-013: original BookingScreen StyleSheet is retained verbatim below.
+export default function BookingScreen({ route, navigation }: Props) {
+  const focused = useIsFocused(), flow = useBookingFlow(route.params, focused), primary = flow.primary;
+  const branchProof = useMemo(() => {
+    const selection = flow.activePrimary;
+    if (!selection) return undefined;
+    const venue = { branch: selection.branch, business: selection.business };
+    // A single-service booking must offer only active, qualified specialists.
+    return selection.kind === 'services' && selection.services.length === 1
+      ? { ...venue, kind: 'service' as const, service: selection.services[0] }
+      : { ...venue, kind: 'branch' as const };
+  }, [flow.activePrimary]);
+  const staff = useDetailPages('staff', branchProof, flow.visible && !flow.locked);
+  const [slotHeight,setSlotHeight]=useState(180);
+  const [weekIndex, setWeekIndex] = useState(0), [, forceOptions] = useState(0);
+  const variantGuards = useRef(new Map<string, { proof: PublicBookingSelection; guard: () => boolean; value: boolean }>()), mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const onGuard = useMemo<VariantGuard>(() => (id, guard, proof) => {
+    if (!mounted.current || proof !== flow.activePrimary || !flow.selection.isCurrent(proof)) return;
+    const before = variantGuards.current.get(id);
+    if (guard === null) { if (before?.proof === proof) { variantGuards.current.delete(id); forceOptions(value => value + 1); } return; }
+    const value = guard(); if (before?.proof === proof && before.guard === guard && before.value === value) return;
+    variantGuards.current.set(id, { proof, guard, value }); forceOptions(tick => tick + 1);
+  }, [flow.activePrimary]);
+  const optionsReady = () => staff.error?.status !== 409 && staff.moreError?.status !== 409 && (primary?.kind !== 'services' || primary.services.every(service => {
+    const entry = variantGuards.current.get(service.id); return entry?.proof === primary && entry.guard();
+  }));
+  const binding = useMemo(() => ({}), [flow, staff.items, staff.error, staff.moreError, weekIndex]), rendered = useRef(binding); rendered.current = binding;
+  const current = () => rendered.current === binding && flow.visible && AppState.currentState === 'active';
+  const run = (action: () => unknown) => { if (current()) void action(); };
+  const ready = flow.ready && optionsReady(), unknown = flow.state.phase === 'UNKNOWN' || flow.state.phase === 'SUSPENDED' && flow.state.locked;
+  const today = bookingDay(flow.quote?.serverNow ?? Date.now()), weekday = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const monday = dayOffset(today, -weekday), weekDays = Array.from({ length: 7 }, (_, index) => dayOffset(monday, weekIndex * 7 + index));
+  const selectedDate = flow.form.date, selectedTime = flow.selectedSlot?.start;
+  const selectedStaff = primary?.kind === 'services' && primary.requestedStaff?.id === flow.form.staffId ? primary.requestedStaff : staff.items.find(row => row.id === flow.form.staffId);
+  const staffChoices = [...staff.items]; if (selectedStaff && !staffChoices.some(row => row.id === selectedStaff.id)) staffChoices.push(selectedStaff);
+  const staffLabel = flow.assignedStaffLabel ?? selectedStaff?.name ?? (flow.form.staffId ? 'Đang kiểm tra nhân viên đã chọn' : 'Cơ sở tự phân công');
+  const slots = flow.availability.slots ?? [];
+  const groups = [{ label: 'Buổi sáng', slots: slots.filter(slot => Number(bookingClock(slot.start).slice(0, 2)) < 12) },
+    { label: 'Buổi chiều', slots: slots.filter(slot => { const hour = Number(bookingClock(slot.start).slice(0, 2)); return hour >= 12 && hour < 18; }) },
+    { label: 'Buổi tối', slots: slots.filter(slot => Number(bookingClock(slot.start).slice(0, 2)) >= 18) }].filter(group => group.slots.length);
+  const canRetry = flow.state.phase === 'UNKNOWN' && !flow.preparing && (flow.retryAt === null || flow.retryAt <= Date.now());
+  const blockedReason = flow.error?.message ?? (!flow.authenticated ? 'Đăng nhập bằng tài khoản khách hàng để gửi đặt lịch.' : !flow.policy.data?.selfBookingAllowed && !flow.locked
+    ? flow.policy.error?.message ?? (flow.policy.data ? 'Tài khoản đang bị hạn chế tự đặt lịch tại cơ sở này.' : 'Đang kiểm tra chính sách đặt lịch…')
+    : !flow.shownStart ? 'Chọn giờ trống còn hiệu lực để tiếp tục.' : !flow.form.name.trim() || !flow.form.phone.trim() ? 'Nhập họ tên và số điện thoại liên hệ.'
+      : !flow.form.consent ? 'Đồng ý xử lý thông tin liên hệ trước khi gửi.' : !optionsReady() ? 'Cần kiểm tra lại lựa chọn dịch vụ hoặc nhân viên.' : flow.policy.data?.acknowledgmentRequired && !flow.acknowledged ? 'Xác nhận cảnh báo chính sách để tiếp tục.' : !ready && !flow.locked ? 'Kiểm tra thông tin liên hệ, giá và giờ trống trước khi tiếp tục.' : null);
+  const completed = flow.state.phase === 'CREATED' ? flow.state.receipt : undefined;
+  const openedReceipt = useRef<string | null>(null);
+  const viewCreatedBooking = () => {
+    if (!mounted.current || !flow.visible || AppState.currentState !== 'active' || !completed || openedReceipt.current === completed.id) return false;
+    let tabs = navigation.getParent<BottomTabNavigationProp<SearchTabParamList>>();
+    while (tabs && !tabs.getState().routeNames.includes('LichHen')) tabs = tabs.getParent();
+    const next = tabs && bookingResultState(tabs.getState(), navigation.getState(), route.key, { id: completed.id, recurring: 'occurrences' in completed });
+    if (!tabs || !next || !flow.finish()) return false;
+    openedReceipt.current = completed.id;
+    tabs.reset(next);
+    return true;
+  };
+  usePreventRemove(flow.navigationLocked, () => { Alert.alert('Chưa rõ kết quả đặt lịch', 'Vui lòng kiểm tra cùng yêu cầu đã gửi trước khi đặt lịch khác.'); });
+  useEffect(() => {
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (flow.navigationLocked) return true;
+      if (completed && flow.visible) { viewCreatedBooking(); return true; }
+      if (flow.reviewVisible) { flow.closeReview(); return true; }
+      return false;
+    });
+    return () => listener.remove();
+  }, [binding, flow.navigationLocked, flow.reviewVisible, flow.closeReview, completed, flow.visible]);
+  const login = () => navigation.getParent<NativeStackNavigationProp<AuthStackParamList>>()?.navigate('Login', { returnTo: 'previous' });
+  const appointments = () => navigation.getParent<BottomTabNavigationProp<SearchTabParamList>>()?.navigate('LichHen');
+  if (completed && flow.visible && primary) return <BookingSuccess bookingIds={'occurrences' in completed ? completed.occurrences.map(o=>o.bookingId) : [completed.id]}
+    reference={'occurrences' in completed ? recurringPlanReference(completed.id) : bookingReference(completed.bookingCode, flow.shownStart)}
+    serviceName={primary.kind === 'combo' ? primary.combo.name : primary.services.map(service => service.name).join(', ')}
+    branchName={primary.branch.name} address={primary.branch.address}
+    when={flow.shownStart ? `${bookingClock(flow.shownStart)} · ${bookingDate(flow.shownStart)}` : 'Xem trong lịch hẹn'}
+    staffName={staffLabel} amount={flow.quote?.totalEstimatedAmount}
+    occurrenceCount={'occurrences' in completed ? completed.occurrences.length : undefined}
+    onView={viewCreatedBooking}
+  />;
+  return <View style={styles.screen}>
+    <SafeAreaView edges={['top']} style={styles.header}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.backButton} disabled={flow.navigationLocked} onPress={() => run(() => navigation.goBack())}><Ionicons name="chevron-back" size={24} color={flow.navigationLocked ? colors.disabledText : colors.heading} /></TouchableOpacity>
+      <View style={styles.headerCenter}><Text accessibilityRole="header" style={styles.headerTitle}>Đặt lịch</Text><Text style={styles.headerSubtitle}>{primary?.branch.name ?? 'Chọn dịch vụ và giờ hẹn'}</Text></View>
+      <View style={styles.backButton} />
+    </SafeAreaView>
+    {!flow.visible ? null : !primary ? flow.selection.loading ? <LoadingState message="Đang kiểm tra dịch vụ…" /> : unknown ? <View style={styles.unknownBox}><Text style={styles.errorText}>Yêu cầu đã gửi thuộc phiên khách hàng trước. Đăng nhập lại đúng tài khoản để kiểm tra cùng yêu cầu.</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Đăng nhập lại để kiểm tra yêu cầu đã gửi" style={styles.outlineButton} onPress={() => run(login)}><Text style={styles.outlineButtonText}>Đăng nhập lại</Text></TouchableOpacity></View>
+      : <EmptyState title="Chưa mở được đặt lịch" message={flow.selection.error?.message} actionLabel="Thử lại" onAction={flow.refreshSelection} /> : <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <View style={styles.section}><StepTitle index={1} title="Dịch vụ" />
+        <View style={[styles.card, styles.summaryCard]}>
+          <Text style={styles.serviceName}>{primary.kind === 'combo' ? primary.combo.name : primary.services.map(service => service.name).join(', ')}</Text>
+          {primary.kind === 'combo' ? <View style={styles.extraServiceRow}><Text style={styles.helperText}>Số lượng combo</Text><View style={styles.chipRow}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Giảm số lượng combo" disabled={flow.locked||flow.form.comboQuantity<=1} style={styles.chip} onPress={()=>run(()=>flow.setComboQuantity(flow.form.comboQuantity-1))}><Text>−</Text></TouchableOpacity><Text style={styles.helperText}>{flow.form.comboQuantity}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Tăng số lượng combo" disabled={flow.locked||flow.form.comboQuantity>=100||(flow.form.comboQuantity+1)*primary.combo.totalUnits>100} style={styles.chip} onPress={()=>run(()=>flow.setComboQuantity(flow.form.comboQuantity+1))}><Text>+</Text></TouchableOpacity></View></View>:null}
+          {primary.kind === 'combo' ? <><Text style={styles.servicePrice}>{formatCatalogPrice(primary.combo.price)}</Text><Text style={styles.helperText}>Giá niêm yết combo · {primary.combo.totalUnits} dịch vụ · {primary.combo.durationMinutes} phút</Text></>
+            : primary.services.map(service => <View key={service.id} style={styles.extraServiceRow}><View style={styles.flex}><Text style={styles.extraServiceName}>{service.name}</Text><Text style={styles.helperText}>{service.durationMinutes} phút · số lượng {flow.state.input?.selections.find(row => row.serviceId === service.id)?.quantity ?? flow.form.choices.find(row => row.serviceId === service.id)?.quantity ?? 1}</Text></View><Text style={styles.extraServicePrice}>{formatCatalogPrice(service.price)} / lần</Text></View>)}
+          <View style={styles.addressRow}><Ionicons name="location-outline" size={16} color={colors.secondaryText} /><Text style={styles.addressText}>{primary.branch.address}</Text></View>
         </View>
-        <View style={styles.backButton} />
+        {flow.locked ? flow.quote?.items.map(item => <View key={`${item.selectionOrder}:${item.unitOrdinal}`} style={styles.card}><Text style={styles.optionTitle}>{item.serviceNameSnapshot}{item.variantNameSnapshot ? ` · ${item.variantNameSnapshot}` : ''}</Text><Text style={styles.helperText}>{formatCatalogPrice(item.priceFinalSnapshot)} · {item.durationSnapshot} phút</Text></View>) : primary.kind === 'services' ? primary.services.map(service => <ServiceVariants key={service.id} selection={primary} service={service} selectedId={flow.form.variants[service.id]}
+          locked={flow.locked} focused={flow.visible} onSelect={flow.selectVariant} onGuard={onGuard} onRefresh={flow.refreshSelection} />) : primary.combo.members.map(member => <Text key={member.serviceId} style={styles.helperText}>{member.service.name}{member.variant ? ` · ${member.variant.name}` : ''} × {member.quantity}</Text>)}
+        {primary.kind === 'services' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Thêm hoặc sửa dịch vụ" disabled={flow.locked} style={styles.outlineButton} onPress={() => run(() => { const params = flow.addServiceParams(); if (params) navigation.navigate('AddService', params); })}><Ionicons name="add" size={20} color={colors.primary} /><Text style={styles.outlineButtonText}>Thêm hoặc sửa dịch vụ</Text></TouchableOpacity> : null}
+      </View>
+      <View style={styles.section}><StepTitle index={2} title="Nhân viên" hint="Đổi nhân viên sẽ kiểm tra lại giờ trống." />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+          {[{ id: undefined, name: 'Cơ sở tự phân công' }, ...staffChoices].map(choice => <TouchableOpacity key={choice.id ?? 'any'} accessibilityRole="radio" accessibilityLabel={`Nhân viên: ${choice.name}`} accessibilityState={{ checked: flow.form.staffId === choice.id, disabled: flow.locked }} disabled={flow.locked} style={[styles.chip, flow.form.staffId === choice.id && styles.chipSelected]} onPress={() => run(() => { if (choice.id === undefined || staff.items.includes(choice as typeof staff.items[number]) || selectedStaff === choice) flow.selectStaff(choice.id); })}><Text style={[styles.chipText, flow.form.staffId === choice.id && styles.chipTextSelected]}>{choice.name}</Text></TouchableOpacity>)}
+        </ScrollView>
+        {flow.form.staffId ? <Text style={styles.helperText}>Đã chọn: {staffLabel}</Text> : null}
+        {!flow.locked ? <DetailPageStatus feed={staff} loadingLabel="Đang tải nhân viên…" emptyLabel="Bạn có thể để cơ sở tự phân công." errorLabel="Chưa tải được nhân viên" moreLabel="Xem thêm nhân viên" onConflict={flow.refreshSelection} /> : null}
+      </View>
+      <View style={styles.section}><StepTitle index={3} title="Ngày" />
+        <View style={styles.card}><View style={styles.monthNavRow}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tuần trước" disabled={flow.locked || weekIndex === 0} style={styles.navButton} onPress={() => run(() => setWeekIndex(value => Math.max(0, value - 1)))}><Ionicons name="chevron-back" size={22} color={colors.heading} /></TouchableOpacity>
+          <Text style={styles.monthLabel}>Tháng {weekDays[0].slice(5, 7)}/{weekDays[0].slice(0, 4)}</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tuần sau" disabled={flow.locked || weekIndex === WEEK_COUNT - 1} style={styles.navButton} onPress={() => run(() => setWeekIndex(value => Math.min(WEEK_COUNT - 1, value + 1)))}><Ionicons name="chevron-forward" size={22} color={colors.heading} /></TouchableOpacity>
+        </View><View style={styles.daysRow}>{weekDays.map((day, index) => {
+          const disabled = flow.locked || day < today, selected = day === selectedDate;
+          return <TouchableOpacity key={day} accessibilityRole="button" accessibilityLabel={`${WEEKDAY_LABELS[index]}, ngày ${day}`} accessibilityState={{ selected, disabled }} disabled={disabled} style={[styles.dayCell, disabled && styles.dayCellDisabled, selected && styles.dayCellSelected]} onPress={() => run(() => flow.selectDate(day))}>
+            <Text style={[styles.dayWeekday, selected && styles.dayTextSelected, disabled && styles.dayTextDisabled]}>{WEEKDAY_LABELS[index]}</Text><Text style={[styles.dayNumber, selected && styles.dayTextSelected, disabled && styles.dayTextDisabled]}>{Number(day.slice(8, 10))}</Text>{day === today ? <View style={[styles.todayDot, selected && styles.todayDotSelected]} /> : null}
+          </TouchableOpacity>;
+        })}</View></View>
+      </View>
+      <View style={styles.section}><StepTitle index={4} title="Giờ" hint="Giờ theo múi giờ Việt Nam (GMT+7)." /><View style={styles.card}>
+        <View onLayout={event=>{if(!flow.availability.loading){const height=Math.ceil(event.nativeEvent.layout.height);if(height!==slotHeight)setSlotHeight(height);}}} style={flow.availability.loading?{minHeight:slotHeight}:undefined}>
+        {groups.map(group => <View key={group.label} style={styles.slotGroup}><Text style={styles.timeGroupLabel}>{group.label}</Text><View style={styles.slotGrid}>{group.slots.map(slot => <TouchableOpacity key={slot.start} accessibilityRole="radio" accessibilityLabel={`${bookingClock(slot.start)}, còn trống`} accessibilityState={{ checked: selectedTime === slot.start, disabled: flow.locked }} disabled={flow.locked} style={[styles.timeSlot, selectedTime === slot.start && styles.timeSlotSelected]} onPress={() => run(() => flow.selectSlot(slot))}><Text style={[styles.timeSlotTime, selectedTime === slot.start && styles.timeSlotTextSelected]}>{bookingClock(slot.start)}</Text></TouchableOpacity>)}</View></View>)}
+        {flow.availability.loading ? <ActivityIndicator color={colors.primary} style={styles.slotLoader} /> : null}
+        </View>
+        {flow.availability.error ? <Text style={styles.errorText}>{detailErrorMessage(flow.availability.error)}</Text> : null}
+        {!flow.locked && flow.availability.slotTime === 'UNKNOWN' ? <Text style={styles.errorText}>Chưa xác định được thời gian hiện tại. Vui lòng tải lại giờ trống.</Text> : null}
+        {!flow.locked && flow.availability.slotTime === 'KNOWN' && !slots.length ? <Text style={styles.helperText}>{flow.availability.expiredSlotCount ? 'Các giờ đã tải đã qua. Vui lòng cập nhật giờ trống.' : 'Không còn giờ trống cho lựa chọn trong ngày này. Thử ngày hoặc nhân viên khác.'}</Text> : null}
+        {!flow.locked ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tải lại giờ trống" style={styles.linkButton} onPress={() => run(flow.refreshSlots)}><Text style={styles.linkText}>Tải lại giờ trống</Text></TouchableOpacity> : null}
+        {!flow.locked&&flow.authenticated&&!flow.recurring&&flow.recipe&&<WaitlistJoin key={JSON.stringify([flow.recipe,flow.form.date,flow.session?.sessionId])} recipe={flow.recipe} date={flow.form.date} disabled={!flow.visible||flow.locked||!flow.policy.data?.selfBookingAllowed} onOpen={()=>run(()=>navigation.getParent<BottomTabNavigationProp<SearchTabParamList>>()?.navigate('LichHen',{screen:'Waitlist'}))}/>}
+        {flow.locked && flow.shownStart ? <Text style={styles.helperText}>Giờ đã gửi: {bookingDate(flow.shownStart)} · {bookingClock(flow.shownStart)}</Text> : null}
+        {primary.kind === 'combo' && flow.shownSlot && flow.quote ? <View style={styles.slotGroup}><Text style={styles.timeGroupLabel}>Thứ tự dịch vụ dự kiến</Text>
+          {flow.shownSlot.assignments.map((assignment, index) => { const item = flow.quote?.items[index];
+            return item ? <View key={`${assignment.selectionOrder}:${assignment.unitOrdinal}`} style={styles.extraServiceRow}><View style={styles.flex}><Text style={styles.extraServiceName}>{index + 1}. {item.serviceNameSnapshot}{item.variantNameSnapshot ? ` · ${item.variantNameSnapshot}` : ''}</Text><Text style={styles.helperText}>{bookingClock(assignment.start)}–{bookingClock(assignment.end)} · {assignment.staffName}</Text></View><Text style={styles.extraServicePrice}>{formatCatalogPrice(item.priceFinalSnapshot)}</Text></View> : null;
+          })}<Text style={styles.helperText}>Phân công và giá sẽ được kiểm tra lại khi gửi đặt lịch.</Text></View> : null}
+      </View></View>
+      <BookingRecurrence flow={flow} run={run} />
+      <BookingPromotions flow={flow}/>
+      <BookingBill flow={flow}/>
+      <View style={styles.section}><StepTitle index={5} title="Thông tin và ghi chú" />
+        <Text style={styles.fieldLabel}>Họ tên liên hệ</Text><TextInput accessibilityLabel="Họ tên liên hệ" style={styles.input} editable={!flow.locked} value={flow.form.name} onChangeText={flow.setName} maxLength={120} />
+        <Text style={[styles.fieldLabel, styles.fieldSpacing]}>Số điện thoại liên hệ</Text><TextInput accessibilityLabel="Số điện thoại liên hệ" style={styles.input} editable={!flow.locked} value={flow.form.phone} onChangeText={flow.setPhone} keyboardType="phone-pad" maxLength={20} />
+        <Text style={[styles.fieldLabel,styles.fieldSpacing]}>Email · không bắt buộc</Text><TextInput accessibilityLabel="Email liên hệ" style={styles.input} editable={!flow.locked} value={flow.form.email} onChangeText={flow.setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" maxLength={254}/>
+        <TouchableOpacity accessibilityRole="checkbox" accessibilityLabel="Đồng ý xử lý thông tin đặt lịch" accessibilityState={{checked:flow.form.consent,disabled:flow.locked}} disabled={flow.locked} style={styles.ackRow} onPress={()=>run(()=>flow.setConsent(!flow.form.consent))}><Ionicons name={flow.form.consent?'checkbox':'square-outline'} size={24} color={colors.primary}/><Text style={styles.ackText}>Tôi đồng ý để cơ sở xử lý thông tin liên hệ nhằm tiếp nhận và xác nhận lịch hẹn.</Text></TouchableOpacity>
+        <View style={{minHeight:24}}>{flow.price.loading ? <ActivityIndicator color={colors.primary} style={styles.inlineLoader} /> : null}</View>
+        {flow.price.error ? <Text style={styles.errorText}>{detailErrorMessage(flow.price.error)}</Text> : null}
+
+        <Text style={styles.helperText}>Chỉ ghi hướng dẫn liên hệ hoặc hỗ trợ di chuyển. Không nhập thông tin sức khỏe.</Text>
+        {!flow.locked ? <TouchableOpacity accessibilityRole="button" style={styles.linkButton} onPress={() => run(flow.refreshPrice)}><Text style={styles.linkText}>Cập nhật giá dự kiến</Text></TouchableOpacity> : null}
+        <Text style={[styles.fieldLabel, styles.fieldSpacing]}>Ghi chú cho cơ sở · không bắt buộc</Text><TextInput accessibilityLabel="Ghi chú cho cơ sở, không bắt buộc" style={[styles.input, styles.noteInput]} editable={!flow.locked} multiline maxLength={1000} value={flow.form.note} onChangeText={flow.setNote} placeholder="Ví dụ: hướng dẫn liên hệ hoặc hỗ trợ di chuyển" placeholderTextColor={colors.disabledText} />
+        {flow.policy.error ? <Text style={styles.errorText}>{detailErrorMessage(flow.policy.error)}</Text> : null}
+        {!flow.locked && flow.policy.data && flow.policy.data.score > 0 ? <Text style={styles.helperText}>Trong {flow.policy.data.windowDays} ngày: {flow.policy.data.score} điểm vi phạm, {flow.policy.data.noShows} lần không đến, {flow.policy.data.lateCancellations} lần hủy sát giờ.</Text> : null}
+        {!flow.locked && flow.authenticated && !flow.policy.data?.selfBookingAllowed ? <TouchableOpacity accessibilityRole="button" style={styles.linkButton} onPress={() => run(flow.refreshPolicy)}><Text style={styles.linkText}>Kiểm tra lại chính sách đặt lịch</Text></TouchableOpacity> : null}
+        {!flow.locked && flow.policy.data?.acknowledgmentRequired ? <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(flow.acknowledged) }} style={styles.ackRow} onPress={() => run(flow.acknowledge)}><Ionicons name={flow.acknowledged ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} /><Text style={styles.ackText}>Tôi hiểu cảnh báo {flow.policy.data.score} điểm vi phạm và vẫn muốn đặt lịch.</Text></TouchableOpacity> : null}
+      </View>
+    </ScrollView>}
+    {flow.visible ? <SafeAreaView edges={['bottom']} style={styles.bottomBar}>
+      {unknown ? <View accessibilityLiveRegion="polite" style={styles.unknownBox}><View style={styles.unknownHead}><Ionicons name="warning-outline" size={20} color={tones.warning.fg} /><Text style={styles.unknownTitle}>Chưa rõ kết quả đặt lịch</Text></View><Text style={styles.unknownText}>Yêu cầu có thể đã được tạo. Hãy kiểm tra Lịch hẹn. Thử lại sẽ kiểm tra cùng yêu cầu đã gửi, không tạo yêu cầu mới. Cần đăng nhập đúng tài khoản đã gửi yêu cầu.</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel="Xem lịch hẹn của tôi" style={styles.outlineButton} onPress={() => run(appointments)}><Text style={styles.outlineButtonText}>Xem lịch hẹn của tôi</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="Thử lại yêu cầu đặt lịch đã gửi" disabled={!canRetry} style={[styles.nextButton, !canRetry && styles.nextButtonDisabled]} onPress={() => run(flow.retry)}><Text style={styles.nextButtonText}>Thử lại yêu cầu đã gửi</Text></TouchableOpacity></View> : null}
+      <View style={styles.totalRow}><View style={styles.flex}><Text style={styles.totalLabel}>{flow.recurring ? 'Dự kiến mỗi lần hẹn' : 'Tổng dự kiến'}</Text>{flow.quote && moneyCents(flow.quote.totalDiscountAmount) > 0n ? <Text style={styles.savingsText}>Giảm so với mua lẻ {formatCatalogPrice(flow.quote.totalDiscountAmount)}</Text> : null}</View><Text style={styles.totalValue}>{flow.quote ? formatCatalogPrice(flow.quote.totalEstimatedAmount) : 'Chưa xác định'}</Text></View>
+      {!unknown && blockedReason ? <Text style={styles.blockedText}>{blockedReason}</Text> : null}
+      {!unknown && flow.state.phase !== 'CREATED' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={flow.authenticated ? 'Xem lại đặt lịch' : 'Đăng nhập để tiếp tục đặt lịch'} accessibilityState={{ disabled: flow.authenticated ? !ready : flow.locked }} disabled={flow.authenticated ? !ready : flow.locked} style={[styles.nextButton, flow.authenticated && !ready && styles.nextButtonDisabled]} onPress={() => run(() => { if (!flow.authenticated) login(); else if (optionsReady()) flow.openReview(); })}>{flow.preparing || flow.state.phase === 'SUBMITTING' ? <ActivityIndicator color={colors.white} /> : <Text style={styles.nextButtonText}>{flow.authenticated ? 'Xem lại đặt lịch' : 'Đăng nhập để tiếp tục'}</Text>}</TouchableOpacity> : null}
+    </SafeAreaView> : null}
+    {flow.visible && flow.reviewVisible && primary ? <View style={styles.reviewBackdrop} accessibilityViewIsModal>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Đóng xem lại đặt lịch" style={styles.reviewDismissArea} disabled={flow.locked} onPress={() => run(flow.closeReview)} />
+      <SafeAreaView edges={['bottom']} style={styles.reviewSheet}><View style={styles.reviewHandle} /><View style={styles.reviewHeading}><View style={styles.flex}><Text style={styles.reviewEyebrow}>Bước cuối</Text><Text accessibilityRole="header" style={styles.reviewTitle}>Xem lại đặt lịch</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Đóng xem lại đặt lịch" disabled={flow.locked} onPress={() => run(flow.closeReview)} style={styles.backButton}><Ionicons name="close" size={24} color={colors.heading} /></TouchableOpacity></View>
+        <ScrollView style={styles.reviewScroll} contentContainerStyle={styles.reviewContent}>
+          <Text style={styles.reviewLabel}>Cơ sở</Text><Text style={styles.reviewValue}>{primary.business.name}</Text><Text style={styles.reviewSubvalue}>{primary.branch.name} · {primary.branch.address}</Text><View style={styles.reviewDivider} />
+          <Text style={styles.reviewLabel}>Dịch vụ</Text>{flow.quote?.items.map(item => <Text key={`${item.selectionOrder}:${item.unitOrdinal}`} style={styles.reviewValue}>{item.serviceNameSnapshot}{item.variantNameSnapshot ? ` · ${item.variantNameSnapshot}` : ''}{item.comboNameSnapshot ? ` · ${item.comboNameSnapshot}` : ''}</Text>)}<View style={styles.reviewDivider} />
+          <Text style={styles.reviewLabel}>Thời gian</Text><Text style={styles.reviewValue}>{flow.shownStart ? `${bookingDate(flow.shownStart)} · ${bookingClock(flow.shownStart)}` : 'Cần chọn lại giờ'}</Text><Text style={styles.reviewSubvalue}>Nhân viên: {staffLabel}</Text><View style={styles.reviewDivider} />
+          {flow.recurring && flow.recurrencePreview ? <><Text style={styles.reviewLabel}>Toàn bộ {flow.recurrencePreview.occurrenceCount} lần hẹn · tạo đủ hoặc không tạo</Text>{flow.recurrencePreview.occurrences.map(row => <Text key={row.ordinal} style={styles.reviewValue}>{bookingDate(row.startAt)} · {bookingClock(row.startAt)} · {formatCatalogPrice(row.quote.totalEstimatedAmount)}</Text>)}<View style={styles.reviewDivider} /></> : null}
+          <Text style={styles.reviewLabel}>Liên hệ</Text><Text style={styles.reviewValue}>{flow.form.name} · {flow.form.phone}{flow.form.email?' · '+flow.form.email:''}</Text><View style={styles.reviewDivider} />
+          <BookingBill flow={flow}/><Text style={styles.reviewLabel}>Giá dự kiến</Text><Text style={styles.reviewPrice}>{flow.quote ? formatCatalogPrice(flow.quote.totalEstimatedAmount) : 'Chưa xác định'}</Text><Text style={styles.reviewNote}>Cơ sở có thể cần xác nhận trước khi lịch có hiệu lực. Giá, chính sách và giờ trống được kiểm tra lại khi bạn gửi.</Text>
+        </ScrollView>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Xác nhận gửi đặt lịch" style={[styles.nextButton, !ready && styles.nextButtonDisabled]} disabled={!ready} onPress={() => run(() => { if (optionsReady()) void flow.submit(); })}>{flow.preparing ? <ActivityIndicator color={colors.white} /> : <Text style={styles.nextButtonText}>Xác nhận đặt lịch</Text>}</TouchableOpacity>
       </SafeAreaView>
-
-      <ScrollView pointerEvents={locked ? 'none' : 'auto'} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <View style={styles.section}>
-          <StepTitle index={1} title="Dịch vụ" hint={comboId ? 'Gói dịch vụ áp dụng nguyên gói.' : undefined} />
-          <View style={[styles.card, styles.summaryCard]}>
-            <Text style={styles.serviceName}>{service.name}</Text>
-            <Text style={styles.helperText}>{service.duration}</Text>
-            <View style={styles.servicePriceRow}>
-              <Text style={styles.servicePrice}>{formatCurrency(service.price)}</Text>
-              {service.originalPrice > service.price ? <Text style={styles.serviceOriginalPrice}>{formatCurrency(service.originalPrice)}</Text> : null}
-            </View>
-            {addedServices.map((item) => (
-              <View key={item.id} style={styles.extraServiceRow}>
-                <Ionicons name="add-circle-outline" size={18} color={colors.secondaryText} />
-                <View style={styles.flex}>
-                  <Text style={styles.extraServiceName}>{item.name}</Text>
-                  <Text style={styles.helperText}>{item.duration}</Text>
-                </View>
-                <Text style={styles.extraServicePrice}>{formatCurrency(item.price * item.quantity)}</Text>
-              </View>
-            ))}
-            <View style={styles.addressRow}>
-              <Ionicons name="location-outline" size={16} color={colors.secondaryText} />
-              <Text style={styles.addressText}>{selectedAddress}</Text>
-              {addresses.length > 1 ? (
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Đổi chi nhánh" style={styles.linkButton} onPress={() => setAddressPickerVisible(true)}>
-                  <Text style={styles.linkText}>Đổi</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          </View>
-
-          {!comboId && selectedApiServices.map((item) => {
-            const variants = (item.variants ?? []).filter((variant) => variant.priceType !== 'QUOTE' && !variant.consultationRequired);
-            if (!item.variants?.length) return null;
-            return (
-              <View key={`variants-${item.id}`} style={styles.card}>
-                <Text style={styles.variantTitle}>Lựa chọn cho {item.name}</Text>
-                {variants.length ? variants.map((variant) => {
-                  const selected = variantSelections[item.id] === variant.id;
-                  return (
-                    <TouchableOpacity
-                      key={variant.id}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected }}
-                      style={[styles.option, selected && styles.optionSelected]}
-                      onPress={() => setVariantSelections((current) => ({ ...current, [item.id]: variant.id }))}
-                    >
-                      <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.primary : colors.borderStrong} />
-                      <View style={styles.flex}>
-                        <Text style={[styles.optionTitle, selected && styles.optionTitleSelected]}>{variant.name}</Text>
-                        <Text style={styles.helperText}>{variant.priceDisplay || formatCurrency(Number(variant.price ?? item.price))} · {variant.durationMinutes ?? item.durationMinutes} phút</Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                }) : <Text style={styles.errorText}>Dịch vụ này cần tư vấn và chưa thể đặt trực tuyến.</Text>}
-              </View>
-            );
-          })}
-          {!isLoadingServiceInfo && selectedApiServices.length !== selectedServiceIds.length && (
-            <Text style={styles.errorText}>Có dịch vụ không còn khả dụng. Vui lòng quay lại chi nhánh và chọn lại dịch vụ.</Text>
-          )}
-          {!comboId && (
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={styles.outlineButton}
-              onPress={() => navigation.navigate('AddService', {
-                branchId,
-                shopName,
-                selected: Object.fromEntries(addedServices.map((item) => [item.id, item.quantity])),
-                onConfirm: setAddedServices,
-              })}
-            >
-              <Ionicons name="add" size={20} color={colors.primary} />
-              <Text style={styles.outlineButtonText}>{addedServices.length ? 'Sửa dịch vụ thêm' : 'Thêm dịch vụ'}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <View style={styles.section}>
-          <StepTitle index={2} title="Chuyên viên" hint="Chọn trước khi xem giờ trống; đổi chuyên viên sẽ cập nhật lại giờ." />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            {[{ id: null as string | null, label: ANY_STAFF }, ...staffChoices].map((choice) => {
-              const selected = selectedStaffId === choice.id;
-              return (
-                <TouchableOpacity
-                  key={choice.id ?? 'any'}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected, disabled: isLoadingStaff }}
-                  disabled={isLoadingStaff}
-                  style={[styles.chip, selected && styles.chipSelected]}
-                  onPress={() => { setSelectedStaffId(choice.id); setSelectedTime(null); }}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{choice.id ? choice.label : 'Bất kỳ chuyên viên'}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          {isLoadingStaff && <ActivityIndicator color={colors.primary} style={styles.inlineLoader} />}
-          {!!staffError && <Text style={styles.helperText}>{staffError}. Bạn vẫn có thể để cơ sở tự phân công.</Text>}
-        </View>
-
-        <View style={styles.section}>
-          <StepTitle index={3} title="Ngày" />
-          <View style={styles.card}>
-            <View style={styles.monthNavRow}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tuần trước" accessibilityState={{ disabled: weekIndex === 0 }} style={styles.navButton} disabled={weekIndex === 0} onPress={() => setWeekIndex((prev) => Math.max(0, prev - 1))}>
-                <Ionicons name="chevron-back" size={22} color={weekIndex === 0 ? colors.disabledText : colors.heading} />
-              </TouchableOpacity>
-              <Text style={styles.monthLabel}>
-                Tháng {weekDays[0].getMonth() + 1}/{weekDays[0].getFullYear()}
-                {(weekDays[0].getMonth() !== weekDays[weekDays.length - 1].getMonth() || weekDays[0].getFullYear() !== weekDays[weekDays.length - 1].getFullYear()) && ` – ${weekDays[weekDays.length - 1].getMonth() + 1}/${weekDays[weekDays.length - 1].getFullYear()}`}
-              </Text>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tuần sau" accessibilityState={{ disabled: weekIndex === WEEK_COUNT - 1 }} style={styles.navButton} disabled={weekIndex === WEEK_COUNT - 1} onPress={() => setWeekIndex((prev) => Math.min(WEEK_COUNT - 1, prev + 1))}>
-                <Ionicons name="chevron-forward" size={22} color={weekIndex === WEEK_COUNT - 1 ? colors.disabledText : colors.heading} />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.daysRow}>
-              {weekDays.map((date, index) => {
-                const dateIndex = weekIndex * 7 + index;
-                const isSelected = dateIndex === selectedDateIndex;
-                const isDisabled = date.getTime() < today.getTime();
-                return (
-                  <TouchableOpacity
-                    key={dateKey(date)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${WEEKDAY_LABELS[index]}, ngày ${date.getDate()}/${date.getMonth() + 1}${dateIndex === todayIndex ? ', hôm nay' : ''}`}
-                    accessibilityState={{ selected: isSelected, disabled: isDisabled }}
-                    style={[styles.dayCell, isDisabled && styles.dayCellDisabled, isSelected && styles.dayCellSelected]}
-                    disabled={isDisabled}
-                    onPress={() => { setSelectedDateIndex(dateIndex); setSelectedTime(null); }}
-                  >
-                    <Text style={[styles.dayWeekday, isDisabled && styles.dayTextDisabled, isSelected && styles.dayTextSelected]}>{WEEKDAY_LABELS[index]}</Text>
-                    <Text style={[styles.dayNumber, isDisabled && styles.dayTextDisabled, isSelected && styles.dayTextSelected]}>{date.getDate()}</Text>
-                    {dateIndex === todayIndex ? <View style={[styles.todayDot, isSelected && styles.todayDotSelected]} /> : null}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <StepTitle index={4} title="Giờ" hint="Giờ theo múi giờ Việt Nam (GMT+7)." />
-          <View style={styles.card}>
-            {slotGroups.map((group) => (
-              <View key={group.label} style={styles.slotGroup}>
-                <Text style={styles.timeGroupLabel}>{group.label}</Text>
-                <View style={styles.slotGrid}>
-                  {group.slots.map((slot) => {
-                    const isSelected = selectedTime === slot.start;
-                    return (
-                      <TouchableOpacity
-                        key={slot.start}
-                        accessibilityRole="radio"
-                        accessibilityLabel={`${slotClock(slot.start)}, còn trống`}
-                        accessibilityState={{ checked: isSelected }}
-                        style={[styles.timeSlot, isSelected && styles.timeSlotSelected]}
-                        onPress={() => setSelectedTime(slot.start)}
-                      >
-                        <Text style={[styles.timeSlotTime, isSelected && styles.timeSlotTextSelected]}>{slotClock(slot.start)}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-            ))}
-            {isLoadingSlots && <ActivityIndicator color={colors.primary} style={styles.slotLoader} />}
-            {!!slotsError && (
-              <View style={styles.inlineNotice}>
-                <Text style={styles.errorText}>{slotsError}</Text>
-                <TouchableOpacity accessibilityRole="button" style={styles.linkButton} onPress={() => setSlotsRefreshKey((current) => current + 1)}><Text style={styles.linkText}>Tải lại giờ trống</Text></TouchableOpacity>
-              </View>
-            )}
-            {!isLoadingSlots && !slotsError && availableSlots.length === 0 && (
-              <Text style={styles.helperText}>{variantsComplete ? 'Không còn giờ trống trong ngày đã chọn. Thử ngày khác hoặc chuyên viên khác.' : 'Chọn lựa chọn dịch vụ ở bước 1 để xem giờ trống.'}</Text>
-            )}
-          </View>
-        </View>
-
-        {isLoggedIn && <BookingRecurrence
-          enabled={recurringEnabled} onEnabled={setRecurringEnabled}
-          frequency={frequency} onFrequency={setFrequency}
-          count={occurrenceCount} onCount={setOccurrenceCount}
-          staffMode={staffMode} onStaffMode={setStaffMode} hasStaff={Boolean(selectedStaffId)}
-          skipConflicts={skipConflicts} onSkipConflicts={setSkipConflicts}
-          preview={recurringPreview} loading={previewingRecurring} error={recurringError}
-          onRetry={() => setRecurringRefreshKey((value) => value + 1)} unsupported={recurrenceUnsupported}
-        />}
-
-        <View style={styles.section}>
-          <StepTitle index={5} title="Ưu đãi và ghi chú" />
-          <Text style={styles.fieldLabel}>Mã voucher <Text style={styles.helperText}>· không bắt buộc</Text></Text>
-          <TextInput
-            accessibilityLabel="Mã voucher, không bắt buộc"
-            style={styles.input}
-            value={voucherCode}
-            onChangeText={setVoucherCode}
-            editable={!locked && !recurringEnabled}
-            autoCapitalize="characters"
-            placeholder="Nhập mã nếu có"
-            placeholderTextColor={colors.disabledText}
-          />
-          {recurringEnabled && <Text style={styles.helperText}>Voucher không áp dụng cho chuỗi lịch.</Text>}
-          {isLoadingPrice && <ActivityIndicator color={colors.primary} style={styles.inlineLoader} />}
-          {!!priceError && <Text style={styles.errorText}>{priceError}</Text>}
-          {!!pricePreview?.promotionDiscount && <Text style={styles.discountText}>Khuyến mãi tự động: -{formatCurrency(pricePreview.promotionDiscount)}</Text>}
-          {!!pricePreview?.voucherDiscount && <Text style={styles.discountText}>Voucher: -{formatCurrency(pricePreview.voucherDiscount)}</Text>}
-          <Text style={[styles.fieldLabel, styles.fieldSpacing]}>Ghi chú cho cơ sở <Text style={styles.helperText}>· không bắt buộc</Text></Text>
-          <TextInput
-            accessibilityLabel="Ghi chú cho cơ sở, không bắt buộc"
-            style={[styles.input, styles.noteInput]}
-            placeholder="Ví dụ: da nhạy cảm, xin nhẹ tay"
-            placeholderTextColor={colors.disabledText}
-            multiline
-            editable={!locked}
-            value={note}
-            onChangeText={setNote}
-          />
-          {!!policyError && <Text style={styles.errorText}>{policyError}</Text>}
-          {policy && !policy.selfBookingAllowed && (
-            <Text style={styles.errorText}>Tài khoản đang bị hạn chế tự đặt lịch tại {policy.businessName}. Vui lòng liên hệ cơ sở.</Text>
-          )}
-          {policy?.acknowledgmentRequired && (
-            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: acknowledged }} onPress={() => setAcknowledged((value) => !value)} style={styles.ackRow}>
-              <Ionicons name={acknowledged ? 'checkbox' : 'square-outline'} size={24} color={acknowledged ? colors.primary : colors.borderStrong} />
-              <Text style={styles.ackText}>Tôi hiểu cảnh báo {policy.score} điểm vi phạm và vẫn muốn đặt lịch.</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      </ScrollView>
-
-      <SafeAreaView edges={['bottom']} style={styles.bottomBar}>
-        {isOutcomeUnknown && <View accessibilityLiveRegion="polite" style={styles.unknownBox}>
-          <View style={styles.unknownHead}>
-            <Ionicons name="warning-outline" size={20} color={tones.warning.fg} />
-            <Text style={styles.unknownTitle}>Chưa rõ kết quả đặt lịch</Text>
-          </View>
-          <Text style={styles.unknownText}>Yêu cầu có thể đã được tạo. Hãy kiểm tra Lịch hẹn. Thử lại sẽ kiểm tra cùng yêu cầu đã gửi, không tạo yêu cầu mới.</Text>
-          <TouchableOpacity accessibilityRole="button" style={styles.outlineButton} onPress={() => navigation.getParent()?.navigate('LichHen')}>
-            <Text style={styles.outlineButtonText}>Xem lịch hẹn của tôi</Text>
-          </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Thử lại yêu cầu đặt lịch đã gửi" style={[styles.nextButton, isSubmitting && styles.nextButtonDisabled]} disabled={isSubmitting} onPress={() => void submitBooking()}>
-            {isSubmitting ? <ActivityIndicator color={colors.white} /> : <Text style={styles.nextButtonText}>Thử lại yêu cầu đã gửi</Text>}
-          </TouchableOpacity>
-        </View>}
-        <View style={styles.totalRow}>
-          <View style={styles.flex}>
-            <Text style={styles.totalLabel}>{recurringEnabled ? 'Dự kiến kỳ đầu tiên' : priceIsServerQuote ? 'Tổng dự kiến' : 'Tạm tính'}</Text>
-            {totalSavings > 0 && <Text style={styles.savingsText}>Tiết kiệm {formatCurrency(totalSavings)}</Text>}
-          </View>
-          <Text style={styles.totalValue}>{formatCurrency(totalPrice)}</Text>
-        </View>
-        {!isOutcomeUnknown && !!blockedReason && <Text style={styles.blockedText}>{blockedReason}</Text>}
-        {!isOutcomeUnknown && <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={isLoggedIn ? 'Xem lại đặt lịch' : 'Đăng nhập để tiếp tục đặt lịch'}
-          accessibilityState={{ disabled: !canContinue }}
-          style={[styles.nextButton, !canContinue && styles.nextButtonDisabled]}
-          disabled={!canContinue}
-          onPress={() => {
-            if (!selectedTime) return;
-            if (!isLoggedIn) {
-              if (navigationRef.isReady()) {
-                navigationRef.navigate('Login', { returnTo: 'previous' });
-              }
-              return;
-            }
-            setReviewVisible(true);
-          }}
-        >
-          <Text style={[styles.nextButtonText, !canContinue && styles.nextButtonTextDisabled]}>{isLoggedIn ? 'Xem lại đặt lịch' : 'Đăng nhập để tiếp tục'}</Text>
-        </TouchableOpacity>}
-      </SafeAreaView>
-
-      {isReviewVisible && <View style={styles.reviewBackdrop} accessibilityViewIsModal>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Đóng xem lại đặt lịch" style={styles.reviewDismissArea} disabled={isSubmitting} onPress={() => setReviewVisible(false)} />
-        <SafeAreaView edges={['bottom']} style={styles.reviewSheet}>
-          <View style={styles.reviewHandle} />
-          <View style={styles.reviewHeading}>
-            <View style={styles.flex}><Text style={styles.reviewEyebrow}>Bước cuối</Text><Text accessibilityRole="header" style={styles.reviewTitle}>Xem lại đặt lịch</Text></View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Đóng xem lại đặt lịch" disabled={isSubmitting} onPress={() => setReviewVisible(false)} style={styles.backButton}><Ionicons name="close" size={24} color={colors.heading} /></TouchableOpacity>
-          </View>
-          <ScrollView style={styles.reviewScroll} contentContainerStyle={styles.reviewContent}>
-            <Text style={styles.reviewLabel}>Cơ sở</Text><Text style={styles.reviewValue}>{shopName}</Text><Text style={styles.reviewSubvalue}>{selectedAddress}</Text>
-            <View style={styles.reviewDivider} />
-            <Text style={styles.reviewLabel}>Dịch vụ</Text><Text style={styles.reviewValue}>{selectedApiServices.map((item) => item.name).join(', ') || service.name}</Text>
-            <View style={styles.reviewDivider} />
-            <Text style={styles.reviewLabel}>Thời gian</Text><Text style={styles.reviewValue}>{selectedTime ? `${slotDate(selectedTime)} · ${slotClock(selectedTime)}` : ''}</Text>
-            <Text style={styles.reviewSubvalue}>Chuyên viên: {recurringEnabled && staffMode === 'ANY_AVAILABLE' ? 'Bất kỳ người phù hợp cho từng kỳ' : selectedStaffLabel}</Text>
-            {recurringEnabled && <>
-              <View style={styles.reviewDivider} />
-              <Text style={styles.reviewLabel}>Chuỗi lịch · {frequency === 'WEEKLY' ? 'Mỗi tuần' : frequency === 'BIWEEKLY' ? 'Mỗi 2 tuần' : 'Mỗi tháng'}</Text>
-              <Text style={styles.reviewValue}>{occurrenceCount} kỳ · {recurringPreview?.availableCount ?? 0} còn chỗ · {recurringPreview?.conflictCount ?? 0} xung đột{skipConflicts ? ' sẽ bỏ qua' : ''}</Text>
-              <Text style={styles.reviewSubvalue}>{staffMode === 'SAME_STAFF' ? `Giữ cùng chuyên viên: ${selectedStaffLabel}` : 'Bất kỳ chuyên viên phù hợp cho từng kỳ'}</Text>
-            </>}
-            <View style={styles.reviewDivider} />
-            <Text style={styles.reviewLabel}>{recurringEnabled ? 'Giá dự kiến kỳ đầu tiên' : 'Giá dự kiến'}</Text><Text style={styles.reviewPrice}>{formatCurrency(pricePreview?.finalAmount ?? totalPrice)}</Text>
-            {recurringEnabled && <Text style={styles.reviewNote}>Giá từng kỳ được xác định khi tạo chuỗi lịch. Voucher không áp dụng.</Text>}
-            <Text style={styles.reviewNote}>Cơ sở có thể cần xác nhận trước khi lịch có hiệu lực. Giá được kiểm tra lại khi bạn gửi.</Text>
-          </ScrollView>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={recurringEnabled ? 'Xác nhận chuỗi lịch' : 'Xác nhận gửi đặt lịch'} style={[styles.nextButton, !canContinue && styles.nextButtonDisabled]} disabled={!canContinue} onPress={() => void submitBooking()}>
-            {isSubmitting ? <ActivityIndicator color={colors.white} /> : <Text style={styles.nextButtonText}>{recurringEnabled ? 'Xác nhận chuỗi lịch' : 'Xác nhận đặt lịch'}</Text>}
-          </TouchableOpacity>
-        </SafeAreaView>
-      </View>}
-
-      <SelectListSheet
-        visible={isAddressPickerVisible}
-        title="Chọn chi nhánh"
-        options={addresses}
-        selectedValue={selectedAddress}
-        onSelect={(address) => {
-          setSelectedAddress(address);
-          setAddressPickerVisible(false);
-        }}
-        onClose={() => setAddressPickerVisible(false)}
-        columns={1}
-      />
-    </View>
-  );
+    </View> : null}
+  </View>;
 }
 
 const styles = StyleSheet.create({

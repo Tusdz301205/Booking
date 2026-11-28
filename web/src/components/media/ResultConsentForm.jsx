@@ -1,0 +1,14 @@
+import React, {useRef, useState} from 'react';
+import {promotionInstant} from '../promotions/promotionPayload';
+import {Button, Dialog, Field, Input, Textarea} from '../ui';
+
+export function resultConsentPayload({capturedAt,source,version,acknowledged},now=Date.now()) {
+  const instant=promotionInstant(capturedAt),normalizedSource=source.normalize('NFC').trim(),normalizedVersion=version.normalize('NFC').trim();
+  if(!acknowledged||+new Date(instant)>now||!normalizedSource||normalizedSource.length>1000||!normalizedVersion||normalizedVersion.length>120)throw new Error('Xác nhận đã có sự đồng ý, nhập thời điểm đã xảy ra, nguồn bằng chứng và phiên bản hợp lệ.');
+  return{capturedAt:instant,source:normalizedSource,version:normalizedVersion};
+}
+export default function ResultConsentForm({busy,canEdit,error,onClose,onConfirm}) {
+  const [form,setForm]=useState({capturedAt:'',source:'',version:'',acknowledged:false}),[validation,setValidation]=useState(''),pending=useRef(false),editable=()=>!pending.current&&!busy&&canEdit(),change=(name,value)=>{if(editable())setForm(s=>({...s,[name]:value}));},close=()=>{if(editable())onClose();};
+  const submit=async event=>{event.preventDefault();if(!editable())return;let body;try{body=resultConsentPayload(form);setValidation('');}catch(e){setValidation(e.message);return;}pending.current=true;try{await onConfirm(body);}finally{pending.current=false;}};
+  return <Dialog open title="Ghi nhận đồng ý công khai ảnh" onClose={close} footer={<><Button variant="secondary" disabled={busy} onClick={close}>Quay lại</Button><Button type="submit" form="result-consent-form" disabled={busy} loading={busy}>Lưu thông tin đồng ý</Button></>}><p className="mb-4 text-sm text-[var(--bb-muted)]">Ghi nhận sự đồng ý đã có bằng chứng. Ảnh vẫn riêng tư sau bước này; công khai là thao tác riêng.</p><form id="result-consent-form" className="space-y-4" onSubmit={submit}><Field label="Thời điểm đồng ý (TP. Hồ Chí Minh)" required><Input required type="datetime-local" step="0.001" value={form.capturedAt} disabled={busy} onChange={e=>change('capturedAt',e.target.value)}/></Field><Field label="Nguồn bằng chứng đồng ý" required><Textarea required maxLength={1000} value={form.source} disabled={busy} onChange={e=>change('source',e.target.value)}/></Field><Field label="Phiên bản nội dung đồng ý" required><Input required maxLength={120} value={form.version} disabled={busy} onChange={e=>change('version',e.target.value)}/></Field><label className="flex gap-2 text-sm"><input type="checkbox" checked={form.acknowledged} disabled={busy} onChange={e=>change('acknowledged',e.target.checked)}/>Tôi đã có bằng chứng đồng ý cho việc công khai ảnh này.</label>{(validation||error)&&<p role="alert" className="text-sm text-[var(--bb-danger)]">{validation||error}</p>}</form></Dialog>;
+}

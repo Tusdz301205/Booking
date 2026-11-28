@@ -1,0 +1,310 @@
+{
+  "note": "Current user-requested GlowMe presentation. Historical source provenance remains unchanged; this baseline does not prove historical parity.",
+  "preserved": [
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/utils/sessionGeneration.js",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/utils/sessionGeneration.js",
+      "sha256": "19192d6e03bfb3a7218cba04ec5f1051040f297d954acbe09e5dd4e6769b699a",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "19192d6e03bfb3a7218cba04ec5f1051040f297d954acbe09e5dd4e6769b699a",
+      "historicalSha256": "19192d6e03bfb3a7218cba04ec5f1051040f297d954acbe09e5dd4e6769b699a",
+      "historicalCanonicalSha256": "19192d6e03bfb3a7218cba04ec5f1051040f297d954acbe09e5dd4e6769b699a"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/utils/requestError.js",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/utils/requestError.js",
+      "sha256": "1899ade3ad187d23264922fe8d92f8ae03cf9792227a7e226465dd8c90b5dfb0",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "1899ade3ad187d23264922fe8d92f8ae03cf9792227a7e226465dd8c90b5dfb0",
+      "historicalSha256": "1899ade3ad187d23264922fe8d92f8ae03cf9792227a7e226465dd8c90b5dfb0",
+      "historicalCanonicalSha256": "1899ade3ad187d23264922fe8d92f8ae03cf9792227a7e226465dd8c90b5dfb0"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/package-lock.json",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/package-lock.json",
+      "sha256": "10142e0a7660a44f9b071c3cd6c0b42cb7f8c5e2d78f4a691965998014e5db07",
+      "disposition": "UPDATED_SECURITY_LOCKFILE_REMAINING_FIXES",
+      "canonicalSha256": "10142e0a7660a44f9b071c3cd6c0b42cb7f8c5e2d78f4a691965998014e5db07",
+      "historicalSha256": "2f3a040dde16c3edf8b1c1a230cc7a9b4bd5ee18dfe522ece3f8338973dc8ee9",
+      "historicalCanonicalSha256": "dc1c5c8f5f6a9e053fc284d0c15274fc741fada5588fd998b52dbda7b1398546",
+      "stage5PreviousSha256": "2f3a040dde16c3edf8b1c1a230cc7a9b4bd5ee18dfe522ece3f8338973dc8ee9",
+      "stage5PreviousCanonicalSha256": "dc1c5c8f5f6a9e053fc284d0c15274fc741fada5588fd998b52dbda7b1398546",
+      "stage5Reason": "Authorized dependency security patches; root declarations, UI source/styles/images unchanged; historical and stage4 hashes retained.",
+      "remainingFixesPreviousSha256": "714afd908a1433c3f1ba77d73322d7d9b6978e45e22d5c045ceb712fe70222cb",
+      "remainingFixesPreviousCanonicalSha256": "714afd908a1433c3f1ba77d73322d7d9b6978e45e22d5c045ceb712fe70222cb",
+      "remainingFixesReason": "Reviewed Vite 7.3.7 and Router 7.18.5 security migration; React and native SDK unchanged. Historical and stage5 hashes retained. UI markup retains exact old hash after removing only Router Link data-discover metadata."
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/components/layout/AppErrorBoundary.jsx",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/components/layout/AppErrorBoundary.jsx",
+      "sha256": "f4a5aa6f794cd1ba2f20a5e5bc7f4a34369bf6e83b12d18577f314e889aca159",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "f4a5aa6f794cd1ba2f20a5e5bc7f4a34369bf6e83b12d18577f314e889aca159",
+      "historicalSha256": "0b92e88a58b3634dcef36af0d773afc75ffb3ee9eb6b9a4490e85fe550a9a67e",
+      "historicalCanonicalSha256": "0b92e88a58b3634dcef36af0d773afc75ffb3ee9eb6b9a4490e85fe550a9a67e"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/index.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/index.css",
+      "sha256": "f715f88112f352a5791d7eabd1628733901c515d27eab209c36acc0d3e110369",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "f715f88112f352a5791d7eabd1628733901c515d27eab209c36acc0d3e110369",
+      "historicalSha256": "f715f88112f352a5791d7eabd1628733901c515d27eab209c36acc0d3e110369",
+      "historicalCanonicalSha256": "f715f88112f352a5791d7eabd1628733901c515d27eab209c36acc0d3e110369"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/styles/theme.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/styles/theme.css",
+      "sha256": "87a5f31fcc0a9f4866e5e233c0b7f82f9b164cc30fa161b6ece8448d0037241a",
+      "disposition": "ADAPTED_COMMITTED_SCROLLBAR_STYLE",
+      "canonicalSha256": "87a5f31fcc0a9f4866e5e233c0b7f82f9b164cc30fa161b6ece8448d0037241a",
+      "originalCanonicalSha256": "e2844f3eaebd620dcaa10165bb4c5470268864924128d86092cc95139b9b5e0f",
+      "changeTask": "GLOW-013",
+      "sourceCommit": "699cacade2289c83c49d5a9ae12c09e6827ef53a",
+      "reason": "Reviewed committed scrollbar-hiding styles; 20 mocked browser cases retain layout and keyboard scrolling. Historical baseline preserved.",
+      "historicalSha256": "7c87acff527a2e50db966d556648b4abf2d77fd31705286d406a34e0d1829cb6",
+      "historicalCanonicalSha256": "7c87acff527a2e50db966d556648b4abf2d77fd31705286d406a34e0d1829cb6"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/styles/public-home.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/styles/public-home.css",
+      "sha256": "a92f7a56ea3fcf5550a6d5760f3558e87e004b11614ec69ce9d7cc4b702b0ff5",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "a0b38a96f625e805284526cab9d2e1b38eca397ab5ac1502afe86760a7b32d0b",
+      "historicalSha256": "a92f7a56ea3fcf5550a6d5760f3558e87e004b11614ec69ce9d7cc4b702b0ff5",
+      "historicalCanonicalSha256": "a0b38a96f625e805284526cab9d2e1b38eca397ab5ac1502afe86760a7b32d0b"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/styles/business-landing.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/styles/business-landing.css",
+      "sha256": "d9f74258d01fa3ad752deaaa7611a40b21d992d78fe00f98a46ad8849d756c4e",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "d9f74258d01fa3ad752deaaa7611a40b21d992d78fe00f98a46ad8849d756c4e",
+      "historicalSha256": "d9f74258d01fa3ad752deaaa7611a40b21d992d78fe00f98a46ad8849d756c4e",
+      "historicalCanonicalSha256": "d9f74258d01fa3ad752deaaa7611a40b21d992d78fe00f98a46ad8849d756c4e"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/styles/polish.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/styles/polish.css",
+      "sha256": "e9182c73641d75780520b80731b97f0c357c9243feebccd408e59b38809b8cd9",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "e9182c73641d75780520b80731b97f0c357c9243feebccd408e59b38809b8cd9",
+      "historicalSha256": "e9182c73641d75780520b80731b97f0c357c9243feebccd408e59b38809b8cd9",
+      "historicalCanonicalSha256": "e9182c73641d75780520b80731b97f0c357c9243feebccd408e59b38809b8cd9"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/styles/mobile-booking.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/styles/mobile-booking.css",
+      "sha256": "725cbeaf46470d6134ad61c655357220b4ee397fedf6a8ed1890d82948677e5b",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "725cbeaf46470d6134ad61c655357220b4ee397fedf6a8ed1890d82948677e5b",
+      "historicalSha256": "725cbeaf46470d6134ad61c655357220b4ee397fedf6a8ed1890d82948677e5b",
+      "historicalCanonicalSha256": "725cbeaf46470d6134ad61c655357220b4ee397fedf6a8ed1890d82948677e5b"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/styles/mobile-public.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/styles/mobile-public.css",
+      "sha256": "fa34d1476749ef567b771b90bc7b8dbebb782db2a5852728533235486fbefbb9",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "fa34d1476749ef567b771b90bc7b8dbebb782db2a5852728533235486fbefbb9",
+      "historicalSha256": "fa34d1476749ef567b771b90bc7b8dbebb782db2a5852728533235486fbefbb9",
+      "historicalCanonicalSha256": "fa34d1476749ef567b771b90bc7b8dbebb782db2a5852728533235486fbefbb9"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/tokens.css",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/tokens.css",
+      "sha256": "ec7cd40cb68b156d2496f8d9ce648a15c352418a8c99ce83fd7a56e0a9afae50",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "ec7cd40cb68b156d2496f8d9ce648a15c352418a8c99ce83fd7a56e0a9afae50",
+      "historicalSha256": "ec7cd40cb68b156d2496f8d9ce648a15c352418a8c99ce83fd7a56e0a9afae50",
+      "historicalCanonicalSha256": "ec7cd40cb68b156d2496f8d9ce648a15c352418a8c99ce83fd7a56e0a9afae50"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/favicon.svg",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/favicon.svg",
+      "sha256": "7b35b93aab91ab14cd66873c52a67bfde143a5f832bf601bc5bfa461053fcf11",
+      "disposition": "PRESERVED_EXACT",
+      "canonicalSha256": "7b35b93aab91ab14cd66873c52a67bfde143a5f832bf601bc5bfa461053fcf11",
+      "historicalSha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "historicalCanonicalSha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/home/beautybook-home-hero-1024.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/home/beautybook-home-hero-1024.webp",
+      "sha256": "d2c0b41d6a9d803e482273dd49ff10e8d31e465ebbd636e08b4776a281c40cf0",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "d2c0b41d6a9d803e482273dd49ff10e8d31e465ebbd636e08b4776a281c40cf0",
+      "canonicalSha256": "7d96e609275a12f48a0dffe4bf1b7344c47b197ff0418c57c4fd62650bdd83ee"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-login-editorial-360.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-login-editorial-360.webp",
+      "sha256": "ec31d7cd2ade63678c7adaa241beea27714fe8fd1b8fb516589537e27cbfedc4",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "ec31d7cd2ade63678c7adaa241beea27714fe8fd1b8fb516589537e27cbfedc4",
+      "canonicalSha256": "adc8d4e36c95d1f115599df90046133f8be4c56a7a052cc665030d02e8a39876"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-login-editorial-720.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-login-editorial-720.webp",
+      "sha256": "f273f7a48b457645b0dec9ed99b09eaba85f05d965716ff2f0ae17c1351a7365",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "f273f7a48b457645b0dec9ed99b09eaba85f05d965716ff2f0ae17c1351a7365",
+      "canonicalSha256": "e1794363ad786a72af14fff828442b1282c7377e887f5d32c393f5ec7b871c03"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-login-editorial-1080.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-login-editorial-1080.webp",
+      "sha256": "59c7ad969f181e6c7dfef6597686fa16f4398fba720e65e6b451ae7ce473b00b",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "59c7ad969f181e6c7dfef6597686fa16f4398fba720e65e6b451ae7ce473b00b",
+      "canonicalSha256": "35a0a44d16c7e0441240663945ffee10e8c682132abdb573e572655c6fd2eff1"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-register-editorial-360.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-register-editorial-360.webp",
+      "sha256": "55b8e2e8eeeb320fca44983c8310de902e5cca5bb1bfa1a94489b28c87506905",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "55b8e2e8eeeb320fca44983c8310de902e5cca5bb1bfa1a94489b28c87506905",
+      "canonicalSha256": "951d5102fa66fda6d60573f317b36a85124ba04611f9350f8f8e10ef157cac63"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-register-editorial-720.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-register-editorial-720.webp",
+      "sha256": "db7716f0da289b4ae53a747ad66b05e46c16618655c1cae9d7d0161eb25740e2",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "db7716f0da289b4ae53a747ad66b05e46c16618655c1cae9d7d0161eb25740e2",
+      "canonicalSha256": "37b2a1eaae3f44422c885827c587fd52c90e4669ab28aeb67bc1c5b48cfd4fd2"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-register-editorial-1080.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-register-editorial-1080.webp",
+      "sha256": "23cbde3dccebbce41a81f10002e5b7eecf277c19ab4725380bcfe1eec34112a8",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "23cbde3dccebbce41a81f10002e5b7eecf277c19ab4725380bcfe1eec34112a8",
+      "canonicalSha256": "f64b8355eed5b4c612ece5d1d854a2f61dc516468792e9da4bad0ab008cdb6ca"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-recovery-editorial-360.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-recovery-editorial-360.webp",
+      "sha256": "722b4fa288b0b05c29eac299eb5cc76854b94965cd7de0c9ff0642ca42a61271",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "722b4fa288b0b05c29eac299eb5cc76854b94965cd7de0c9ff0642ca42a61271",
+      "canonicalSha256": "bbf8d7db186e0ccc582567b18a7fb1032b792d4fcdce4ff3bf49956728f92105"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-recovery-editorial-720.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-recovery-editorial-720.webp",
+      "sha256": "a2a1b9591169660d0ee5ce77901fd9f7890384acb9bc26877131cdbee3ff3dfb",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "a2a1b9591169660d0ee5ce77901fd9f7890384acb9bc26877131cdbee3ff3dfb",
+      "canonicalSha256": "c6842f297399604a28f9b48dbfda14d5c05c725c884156b4bb679b94a58bd1a0"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-recovery-editorial-1080.webp",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/public/images/beautybook/auth/auth-recovery-editorial-1080.webp",
+      "sha256": "d86139475ac870395b7d1a87cece165d03f9e63d1a2a8d7cd401cc0ae6a41b88",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "d86139475ac870395b7d1a87cece165d03f9e63d1a2a8d7cd401cc0ae6a41b88",
+      "canonicalSha256": "13b91091b572c854eb6ba45fe1be594d18639d8cc5a2748f44cd369e648d6b76"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/components/public/HomeMedia.jsx",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/components/public/HomeMedia.jsx",
+      "sha256": "43873b9366cd04e7411918139ee59599c8b07ced70494b5c97b41953ff8066d2",
+      "canonicalSha256": "43873b9366cd04e7411918139ee59599c8b07ced70494b5c97b41953ff8066d2",
+      "disposition": "ADAPTED_CACHE_LIFECYCLE_FIX",
+      "originalSha256": "d3b3c73eef703759c59a9a8f4cbae34eb330b4de17f17cca398c97ecfec957d6",
+      "originalCanonicalSha256": "1b3e9a64f61052fb24c181ec34f481a46c52f0c74a34aa311116a9d33f6b16ef",
+      "changeTask": "P05-T109",
+      "reason": "Actual Chrome reproduced decoded cached images remaining at opacity 0. Bind load/fallback state to the current source and ignore old callbacks; original markup, classes, styles and assets retained.; reviewed thumbnail fallback and conditional cache lifecycle (AUDIT-004).",
+      "historicalSha256": "031f2f7c5be9cfde595a750d5f204b8bc1c2dc6af85c618fb736bea4f877e495",
+      "historicalCanonicalSha256": "014dd651c85adc907148f50f35ff4c2dcbff68d91cab75f60ad65e06fac71f13",
+      "beforeRemoveImageLabelsSha256": "876205bb619e875c6574442a1474575c7572d6582ea1ec673cf1a68322a9618e",
+      "beforeRemoveImageLabelsCanonicalSha256": "3df685d398b26ae9063779cab9be831de03fe72948ac805c57741c93f0899a0f",
+      "imageLabelChangeReason": "User requested removal of visible illustration badges on system images. Image loading, fallback, alt text and cache lifecycle unchanged."
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/components/ui/index.jsx",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/components/ui/index.jsx",
+      "sha256": "b84a5280241539fa56ce3dc252c139b17cffcf2a639134a2bc46499975831be6",
+      "canonicalSha256": "de6adcdeb574b844b5bfce491b5cd7f76f30865a4416b70d9069a73914a4a4e5",
+      "previousReviewedCanonicalSha256": "7d159e4db17e3cfc095e0b3110a403665d2db863d695f3450403ae5fd1941fad",
+      "latestReview": {
+        "task": "GLOW-013",
+        "sourceCommit": "699cacade2289c83c49d5a9ae12c09e6827ef53a",
+        "reason": "Reviewed DatePicker/DateTimePicker forwarding, focus preventScroll and StableSurface DOM semantics; behavior tests and mocked browser review passed."
+      },
+      "disposition": "ADAPTED_SELECT_PORTAL",
+      "originalSha256": "b1b7a09885bcb98196c5a2faa05c17fbc28358f2921ab650852102a40c4a82bb",
+      "originalCanonicalSha256": "218a42152887517b06ab02f238efdc2a79a7941ec3c6e29ed395aee99c3c3218",
+      "changeTask": "SW-001",
+      "reason": "Shared Select portal escapes calendar stacking, stays owned by its dialog, and handles Escape and keyboard focus without changing existing BB visual tokens.",
+      "historicalSha256": "a7a7f2befffbc5c5f429de4d4638a3f58c00d8c82103a4c72edcde4e8f70435a",
+      "historicalCanonicalSha256": "4fac5971a1870280d84a13ba24e6bb21f5b4127646328daa6394617cbd16eef7"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/utils/nameSearch.js",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/utils/nameSearch.js",
+      "sha256": "16ee44d6f333962038ff666a562d0deeead4c335fb78316cf041e8d2a7c1f6ff",
+      "canonicalSha256": "a824ebac708ba7106944e7d8e30a253cd6ef0791b4a1a2863413750e20e7ddaa",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "16ee44d6f333962038ff666a562d0deeead4c335fb78316cf041e8d2a7c1f6ff",
+      "historicalCanonicalSha256": "a824ebac708ba7106944e7d8e30a253cd6ef0791b4a1a2863413750e20e7ddaa"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/src/main.jsx",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/src/main.jsx",
+      "sha256": "5a54b5b2812e525de41853d6a64fef244de085c976348f7a2285d3e202ea55fb",
+      "canonicalSha256": "fae6a6b9cb8de8bedae01dcf2bd3eaeb938078a8c3d4757dbbc0e4e6de1674c0",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "9d6c35fcc235ebdfaafbe1c63bd11b6688fe303c5888e639cf68fb86e173661b",
+      "historicalCanonicalSha256": "9d6c35fcc235ebdfaafbe1c63bd11b6688fe303c5888e639cf68fb86e173661b"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/index.html",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/index.html",
+      "sha256": "7f3ab28064158d435b25e7f7b7579cb903add13c4f7c2cf61e57d3425ab85126",
+      "canonicalSha256": "7f3ab28064158d435b25e7f7b7579cb903add13c4f7c2cf61e57d3425ab85126",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "68d25c22e345142a1a7fa6314ca96606fcbb9ee15b56e1c8226642377a4cccb2",
+      "historicalCanonicalSha256": "68d25c22e345142a1a7fa6314ca96606fcbb9ee15b56e1c8226642377a4cccb2"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/tailwind.config.js",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/tailwind.config.js",
+      "sha256": "34d130190ae975ad80a87e92077ea20159f1a2ee99ff68a592b8eaeff0ef6c14",
+      "canonicalSha256": "34d130190ae975ad80a87e92077ea20159f1a2ee99ff68a592b8eaeff0ef6c14",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "34d130190ae975ad80a87e92077ea20159f1a2ee99ff68a592b8eaeff0ef6c14",
+      "historicalCanonicalSha256": "34d130190ae975ad80a87e92077ea20159f1a2ee99ff68a592b8eaeff0ef6c14"
+    },
+    {
+      "path": "beauty-booking-web-main/beauty-booking-web-main/postcss.config.js",
+      "oldPath": "C:/Users/Admin/Downloads/beauty-booking-api-main/beauty-booking-web-main/beauty-booking-web-main/postcss.config.js",
+      "sha256": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27",
+      "canonicalSha256": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27",
+      "disposition": "PRESERVED_EXACT",
+      "historicalSha256": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27",
+      "historicalCanonicalSha256": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27"
+    }
+  ],
+  "modes": [
+    {
+      "mode": "login",
+      "sha256": "efa404e1c8164c34a7169f21cc031c16fd23fbf98a2c8df76cb415709eeee064",
+      "beforeAuthEditorialSha256": "dab3de4d622db78490a4970083bd249bbbd17243b92a40444614fa985edf1294",
+      "changeReason": "User requested new login/register visual composition; auth main markup unchanged byte-for-byte. Recovery and prior historical evidence preserved."
+    },
+    {
+      "mode": "register",
+      "sha256": "8722889518fa545eea0192f1549beda4dea107b2106b089c4837d6104a1d7d43",
+      "beforeAuthEditorialSha256": "a18a0551e2eb5f9a5f0f1929fc27e393ad405306c3ecf2905fc97b39a3361c6f",
+      "changeReason": "User requested new login/register visual composition; auth main markup unchanged byte-for-byte. Recovery and prior historical evidence preserved."
+    },
+    {
+      "mode": "recovery",
+      "sha256": "90cfedf77fb1b9e28f0414554a78acfd69baa04fcc70e14ff421d2303bd7a77f"
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+# VLSP 2018 Hotel taxonomy - fragment bank for train-only augmentation (AI-authored).
+# "@<ENTITY#ATTRIBUTE><+|-|~>" (several cells allowed on one header). Lines: [*] text
+# Conventions follow the VLSP train examples: "tạm ổn / bình thường / tương đối / cũng được" -> neutral;
+# a bare stated price -> PRICES neutral; within one aspect, mixed evidence -> neutral.
+# FACILITIES = pool, gym, spa, bar, elevator, parking, wifi, shuttle, beach area, kids club.
+# ROOM_AMENITIES = things inside the room (bed, bathroom, shower, AC, TV, minibar, kettle, towels, linens).
+
+@FACILITIES#CLEANLINESS-
+[*] Hồ bơi nước đục, đáy còn nhiều lá cây
+[*] Phòng gym bụi bặm, máy tập dính mồ hôi không ai lau
+[*] Bãi biển riêng của resort đầy rác sau mỗi buổi chiều
+[*] Khu xông hơi có mùi ẩm mốc
+[*] Ghế nằm quanh hồ bơi bẩn, khăn trải lại không được thay
+[*] Thang máy có mùi thuốc lá khó chịu
+[*] Nhà vệ sinh chung ở sảnh khá dơ
+[*] Khu vui chơi trẻ em bụi bẩn, đồ chơi bám đầy cát
+[*] Hồ bơi có mùi clo nồng, nước lại không trong
+[*] Xe đưa đón bên trong bẩn, ghế ngồi có vết ố
+@FACILITIES#CLEANLINESS~
+[*] Hồ bơi sạch ở mức tạm chấp nhận được
+[*] Vệ sinh khu hồ bơi bình thường
+[*] Khu gym vệ sinh tương đối
+[*] Bãi biển thì cũng tạm sạch, không có gì đặc biệt
+[*] Phòng xông hơi vệ sinh cũng được
+[*] Sảnh và hành lang vệ sinh ở mức trung bình
+@FACILITIES#CLEANLINESS+
+[*] Hồ bơi nước trong vắt, được vệ sinh hằng ngày
+[*] Bãi biển riêng sạch sẽ, sáng nào cũng có người dọn
+[*] Phòng gym sạch, khăn lau để sẵn
+
+@FACILITIES#COMFORT-
+[*] Hồ bơi quá đông, chẳng có chỗ mà bơi
+[*] Thang máy chỉ có một cái, giờ cao điểm chờ rất mệt
+[*] Xe đưa đón ra biển ít chuyến, đi lại bất tiện
+[*] Ghế nằm ở hồ bơi cứng và nóng, nằm không thoải mái
+[*] Khu vui chơi trẻ em đóng cửa nên bọn nhỏ chẳng có gì chơi
+[*] Bãi đậu xe xa sảnh, mang hành lý đi bộ khá mệt
+[*] Phòng gym nóng bức, không có điều hòa
+[*] Spa ồn ào, không thư giãn được
+@FACILITIES#COMFORT~
+[*] Hồ bơi dùng cũng tạm ổn
+[*] Xe đưa đón tương đối tiện, nhưng phải đặt trước
+[*] Khu gym dùng được, không có gì nổi bật
+[*] Tiện ích giải trí ở mức bình thường
+[*] Khu vui chơi của trẻ em tạm được
+@FACILITIES#COMFORT+
+[*] Hồ bơi vô cực ngâm mình ngắm hoàng hôn rất thư thái
+[*] Có xe điện đưa đón khắp khuôn viên, đi lại rất tiện
+
+@FACILITIES#GENERAL-
+[*] Tiện nghi chung của khách sạn còn nghèo nàn
+[*] Khách sạn không có hồ bơi cũng không có phòng gym
+[*] Tiện ích quá ít so với một khách sạn 4 sao
+[*] Cơ sở vật chất xuống cấp, nhiều thứ không sử dụng được
+[*] Thiếu chỗ giữ xe cho khách đi ô tô
+[*] Các tiện ích chung chưa đầy đủ như quảng cáo
+[*] Không có thang máy, tầng 5 phải leo bộ
+[*] Tiện nghi khách sạn chưa tốt lắm
+@FACILITIES#GENERAL~
+[*] Tiện nghi khách sạn tạm ổn
+[*] Tiện ích chung ở mức bình thường
+[*] Cơ sở vật chất tương đối, đủ dùng
+[*] Các tiện ích cũng được, không quá đặc sắc
+[*] Tiện nghi chung thì tạm, đủ cho nhu cầu cơ bản
+[*] Trang thiết bị khu chung ở mức trung bình
+@FACILITIES#GENERAL+
+[*] Tiện ích đầy đủ, có cả hồ bơi, gym lẫn spa
+[*] Cơ sở vật chất hiện đại, đầy đủ
+
+@FACILITIES#MISCELLANEOUS+
+[*] Hồ bơi luôn có nhân viên cứu hộ trông, rất an toàn cho trẻ nhỏ
+[*] Bể bơi mở cửa đến 10 giờ tối, đi chơi về vẫn bơi được
+[*] Khu vui chơi trẻ em có người trông, bố mẹ yên tâm
+[*] Bãi biển riêng an toàn, có cờ báo khu vực tắm
+[*] Phòng gym mở 24/24
+[*] Hồ bơi có khu riêng cho trẻ em, an toàn
+[*] Bãi xe có bảo vệ trông suốt đêm
+[*] Khu tắm biển có phao cứu sinh và nhân viên cứu hộ
+[*] Spa nhận đặt lịch muộn, rất linh hoạt cho khách
+[*] Khu nướng BBQ ngoài trời mở cửa đến khuya
+@FACILITIES#MISCELLANEOUS-
+[*] Bể bơi đóng cửa quá sớm, 6 giờ chiều đã không cho xuống
+[*] Hồ bơi không có cứu hộ, trẻ con bơi rất nguy hiểm
+[*] Phòng gym chỉ mở vài tiếng buổi sáng
+[*] Khu vui chơi không có người trông, mấy đứa nhỏ chạy lung tung rất lo
+[*] Bãi biển không có biển báo, sóng lớn mà không ai cảnh báo
+[*] Hồ bơi đang sửa chữa mà khách sạn không báo trước
+[*] Spa yêu cầu đặt trước một ngày, đến hỏi thì hết lịch
+[*] Khu xông hơi chỉ dành cho nam, nữ không được dùng
+[*] Khu vui chơi đóng cửa vào cuối tuần mà không thông báo
+[*] Hồ bơi bắt buộc đội mũ bơi mà không có chỗ bán
+@FACILITIES#MISCELLANEOUS~
+[*] Hồ bơi mở cửa từ 6 giờ sáng đến 6 giờ chiều
+[*] Phòng gym mở theo khung giờ cố định
+[*] Khu xông hơi phải đặt lịch trước ở lễ tân
+[*] Bãi biển có quy định giờ tắm riêng
+[*] Hồ bơi có nội quy dán ở cổng
+
+@FACILITIES#PRICES+
+[*] Xe đưa đón sân bay miễn phí
+[*] Cho mượn xe đạp miễn phí để dạo quanh khu phố cổ
+[*] Giá dịch vụ spa trong khách sạn khá mềm
+[*] Gửi xe máy miễn phí
+[*] Dịch vụ giặt ủi giá rất rẻ
+[*] Giá thuê xe máy ở khách sạn hợp lý
+[*] Vé vào khu vui chơi đã bao gồm trong giá phòng
+[*] Phòng gym và hồ bơi miễn phí cho khách lưu trú
+[*] Massage ở spa của khách sạn giá phải chăng
+[*] Xe điện ra bãi biển miễn phí suốt cả ngày
+@FACILITIES#PRICES-
+[*] Gửi xe máy cũng bị thu phí theo đêm
+[*] Dịch vụ giặt ủi đắt gấp ba bên ngoài
+[*] Xe đưa đón sân bay tính phí cao
+[*] Muốn dùng phòng xông hơi phải trả thêm tiền
+[*] Giá spa trong resort quá đắt
+[*] Thuê ghế nằm ngoài bãi biển cũng mất phí
+[*] Phí gửi ô tô qua đêm cao bất ngờ
+[*] Vào hồ bơi phải mua vé dù đang ở khách sạn
+[*] Thuê xe đạp tính tiền theo giờ, khá mắc
+[*] Phí dịch vụ đưa đón không báo trước, lúc trả phòng mới tính
+@FACILITIES#PRICES~
+[*] Thuê xe máy ở khách sạn 120k một ngày
+[*] Gửi ô tô 50k một đêm
+[*] Giặt ủi tính theo ký, khoảng 30k
+[*] Xe đưa đón sân bay 200k một chiều
+[*] Vé spa 60 phút khoảng 400k
+[*] Giá dịch vụ đi kèm ở mức bình thường
+
+@FACILITIES#QUALITY~
+[*] Wifi dùng tạm được, lúc mạnh lúc yếu
+[*] Thang máy chạy bình thường
+[*] Chất lượng phòng gym ở mức trung bình
+[*] Internet tương đối ổn định
+[*] Máy móc ở phòng tập cũ nhưng vẫn dùng được
+[*] Wifi ở sảnh bình thường
+@FACILITIES#QUALITY-
+[*] Wifi yếu, gần như không vào được mạng
+[*] Thang máy hay bị kẹt
+[*] Máy chạy bộ trong phòng gym hỏng gần hết
+@FACILITIES#QUALITY+
+[*] Wifi mạnh, phủ sóng khắp khách sạn
+[*] Máy tập trong phòng gym đời mới, chạy êm
+
+@FACILITIES#DESIGN&FEATURES~
+[*] Hồ bơi kích thước vừa phải
+[*] Bãi đậu xe nhỏ nhưng đủ cho vài chiếc ô tô
+[*] Thiết kế khu hồ bơi bình thường
+@FACILITIES#DESIGN&FEATURES+
+[*] Hồ bơi rộng, thiết kế đẹp
+[*] Sân vườn quanh hồ bơi bố trí rất đẹp
+@FACILITIES#DESIGN&FEATURES-
+[*] Hồ bơi nhỏ xíu
+[*] Bãi đậu xe chật, ra vào khó khăn
+
+@FOOD&DRINKS#MISCELLANEOUS+
+[*] Ăn sáng kéo dài tới 10 giờ 30, ngủ dậy muộn vẫn kịp
+[*] Khách sạn chuẩn bị đồ ăn sáng mang theo vì mình phải đi sớm
+[*] Món ăn được bổ sung liên tục, không bao giờ để trống khay
+[*] Đồ ăn được che đậy cẩn thận, rất vệ sinh
+[*] Có phục vụ ăn tại phòng đến khuya
+[*] Nhà hàng có ghi chú thành phần gây dị ứng cho từng món
+[*] Bữa sáng phục vụ ngay cả khi khách sạn vắng khách
+[*] Bữa sáng được dọn sẵn từ 5 giờ cho khách đi tour sớm
+[*] Gọi bữa sáng lên phòng được mang tới rất nhanh
+[*] Ăn sáng có thể đổi sang ăn trưa nếu khách đi tour sớm
+@FOOD&DRINKS#MISCELLANEOUS-
+[*] Ăn sáng chỉ phục vụ tới 9 giờ, dậy muộn chút là hết
+[*] Đồ ăn sáng phải đợi gần 30 phút mới được mang ra
+[*] Khay buffet hết món mà không ai bổ sung
+[*] Khi ít khách thì không làm buffet, chỉ cho chọn một món
+[*] Ruồi bay quanh khu buffet, cảm giác không vệ sinh
+[*] Không có phục vụ đồ ăn tại phòng
+[*] Bữa sáng gói mang đi chỉ có ổ bánh mì nguội
+[*] Gọi món ở nhà hàng khách sạn ra rất lâu
+[*] Muốn ăn chay phải báo trước một ngày, sáng ra vẫn quên
+[*] Đồ uống ở quầy bar phục vụ chậm, gọi hai lần mới có
+@FOOD&DRINKS#MISCELLANEOUS~
+[*] Ăn sáng từ 6 giờ đến 9 giờ 30
+[*] Bữa sáng phục vụ ở tầng thượng
+[*] Nhà hàng khách sạn mở đến 10 giờ tối
+[*] Ăn sáng theo hình thức gọi món khi khách sạn vắng
+[*] Đồ ăn tại phòng phải gọi qua lễ tân
+
+@FOOD&DRINKS#PRICES+
+[*] Đồ ăn ở nhà hàng khách sạn giá rẻ bất ngờ
+[*] Bữa sáng đã bao gồm trong giá phòng
+[*] Giá đồ uống ở quầy bar hợp lý
+[*] Hải sản ở nhà hàng resort giá phải chăng
+[*] Đồ ăn ngon mà giá bình dân
+[*] Nước uống ở hồ bơi giá mềm hơn mình tưởng
+[*] Buffet tối giá hợp lý so với số món
+@FOOD&DRINKS#PRICES~
+[*] Một tô phở ở nhà hàng khách sạn khoảng 70k
+[*] Buffet tối giá 350k một người
+[*] Đồ uống ở bar từ 50k trở lên
+[*] Giá đồ ăn ở khách sạn tương đương bên ngoài
+[*] Ăn sáng cho người thứ ba tính thêm 100k
+[*] Giá đồ ăn trong resort ở mức bình thường
+@FOOD&DRINKS#PRICES-
+[*] Đồ ăn trong resort đắt cắt cổ
+[*] Một ly nước cam ở bar giá gấp ba ngoài phố
+
+@FOOD&DRINKS#QUALITY+
+[*] Bữa sáng ngon, món nào cũng nóng hổi
+[*] Hải sản tươi, chế biến vừa miệng
+[*] Cà phê sáng đậm đà, thơm
+@FOOD&DRINKS#QUALITY-
+[*] Đồ ăn sáng nguội ngắt, nhạt nhẽo
+[*] Cơm khô, thịt dai, không ăn nổi
+@FOOD&DRINKS#QUALITY~
+[*] Đồ ăn sáng cũng bình thường
+[*] Món ăn tạm được, không có gì đặc sắc
+@FOOD&DRINKS#STYLE&OPTIONS+
+[*] Buffet sáng nhiều món, cả Âu lẫn Á
+[*] Thực đơn đa dạng, có cả món chay
+@FOOD&DRINKS#STYLE&OPTIONS-
+[*] Ăn sáng ít món, ngày nào cũng y như nhau
+[*] Thực đơn nghèo nàn, chỉ có vài món
+@FOOD&DRINKS#STYLE&OPTIONS~
+[*] Thực đơn ăn sáng ở mức cơ bản
+[*] Số món buffet tương đối
+
+@HOTEL#CLEANLINESS-
+[*] Khách sạn không sạch, hành lang đầy bụi
+[*] Muỗi nhiều kinh khủng, tối nào cũng bị đốt
+[*] Khuôn viên có rác vứt bừa bãi
+[*] Sảnh khách sạn có mùi hôi cống
+[*] Khu vực chung lau dọn qua loa, góc nào cũng có mạng nhện
+[*] Cầu thang bẩn, tàn thuốc vứt khắp nơi
+[*] Gián bò cả ở sảnh và hành lang
+[*] Vệ sinh khách sạn kém, không xứng với số sao
+@HOTEL#CLEANLINESS~
+[*] Vệ sinh khách sạn tạm ổn
+[*] Khách sạn sạch ở mức bình thường
+[*] Vệ sinh chung tương đối
+[*] Độ sạch sẽ cũng được, không quá xuất sắc
+[*] Khuôn viên vệ sinh ở mức trung bình
+@HOTEL#CLEANLINESS+
+[*] Khách sạn sạch sẽ, thơm tho
+[*] Khuôn viên được dọn dẹp sạch bong
+
+@HOTEL#COMFORT~
+[*] Nói chung ở khách sạn cũng tạm thoải mái
+[*] Cảm giác nghỉ ngơi ở đây bình thường
+[*] Ở tương đối dễ chịu, không có gì đặc biệt
+[*] Không gian nghỉ dưỡng tạm ổn
+[*] Mức độ thoải mái ở đây cũng được
+@HOTEL#COMFORT+
+[*] Không gian yên tĩnh, nghỉ ngơi rất thoải mái
+[*] Ở đây thư giãn tuyệt đối
+@HOTEL#COMFORT-
+[*] Ở khách sạn này không thoải mái chút nào
+
+@HOTEL#DESIGN&FEATURES+
+[*] Khách sạn mới, kiến trúc đẹp
+[*] Khuôn viên rộng, nhiều cây xanh
+[*] Sảnh thiết kế sang trọng
+@HOTEL#DESIGN&FEATURES-
+[*] Khách sạn cũ kỹ, cần sửa sang lại
+[*] Khách sạn nhỏ, lối vào hẹp
+@HOTEL#DESIGN&FEATURES~
+[*] Kiến trúc khách sạn bình thường
+[*] Khách sạn không mới nhưng cũng không quá cũ
+
+@HOTEL#GENERAL+
+[*] Nói chung đây là một khách sạn tốt
+[*] Kỳ nghỉ ở đây rất tuyệt
+[*] Khách sạn đáng để quay lại
+@HOTEL#GENERAL-
+[*] Đây là khách sạn tệ nhất mình từng ở
+[*] Sẽ không quay lại khách sạn này
+@HOTEL#GENERAL~
+[*] Nhìn chung mọi thứ bình thường
+[*] Khách sạn ở mức tạm được
+
+@HOTEL#MISCELLANEOUS+
+[*] An ninh tốt, có bảo vệ trực 24/24
+[*] Khách sạn cho phép mang thú cưng
+[*] Có phòng nghỉ riêng cho tài xế, rất chu đáo
+[*] Khách sạn có chỗ gửi hành lý sau khi trả phòng
+[*] Cho nhận phòng sớm khi phòng đã sẵn sàng
+[*] Khách sạn có chính sách hủy phòng linh hoạt
+[*] Giờ giấc tự do, không giới hạn giờ về
+[*] Khách sạn có khu vực hút thuốc riêng
+[*] Khách sạn hạn chế đồ nhựa dùng một lần, rất thân thiện với môi trường
+[*] Buổi tối có đêm nhạc acoustic cho khách, không khí vui vẻ
+[*] An ninh nghiêm ngặt, người lạ không vào được khu phòng nghỉ
+@HOTEL#MISCELLANEOUS-
+[*] Khách sạn gần công trường, ồn từ sáng tới tối
+[*] Quán karaoke bên cạnh hát tới nửa đêm
+[*] An ninh kém, để quên đồ ở sảnh là mất
+[*] Đóng cửa lúc 11 giờ đêm, về muộn phải gọi bảo vệ
+[*] Không có chỗ ăn nghỉ cho tài xế
+@HOTEL#MISCELLANEOUS~
+[*] Khách sạn đóng cổng lúc 12 giờ đêm
+[*] Nhận phòng sau 14 giờ, trả phòng trước 12 giờ
+[*] Khách sạn yêu cầu đặt cọc khi nhận phòng
+[*] Khách sạn không nhận thú cưng
+[*] Khách chủ yếu là khách đoàn và khách nước ngoài
+[*] Ở đây yêu cầu xuất trình giấy tờ tùy thân khi nhận phòng
+
+@HOTEL#PRICES~
+[*] Giá cả khách sạn tương đối
+[*] Với mức giá đó thì khách sạn tạm ổn
+[*] Giá phòng ở mức trung bình của khu vực
+[*] Giá cả khách sạn cũng bình thường
+[*] Ở đây một đêm khoảng 1 triệu 2
+[*] Giá thay đổi theo mùa, cuối tuần cao hơn
+@HOTEL#PRICES+
+[*] Giá cả khách sạn hợp lý
+[*] Khách sạn giá tốt so với chất lượng
+@HOTEL#PRICES-
+[*] Giá quá cao so với những gì nhận được
+[*] Giá đắt hơn hẳn các khách sạn xung quanh
+
+@HOTEL#QUALITY~
+[*] Chất lượng khách sạn tương đối
+[*] Đúng chuẩn 3 sao, không hơn không kém
+[*] Chất lượng dịch vụ ở mức trung bình
+[*] Khách sạn đạt chuẩn ở mức cơ bản
+[*] Chất lượng tạm ổn so với kỳ vọng
+@HOTEL#QUALITY+
+[*] Chất lượng dịch vụ xứng tầm 5 sao
+[*] Khách sạn đẳng cấp, chuyên nghiệp
+@HOTEL#QUALITY-
+[*] Chưa đạt chuẩn khách sạn 4 sao
+
+@LOCATION#GENERAL+
+[*] Vị trí thuận tiện, gần chợ đêm
+[*] Gần biển, đi bộ vài phút là tới
+[*] Nằm ngay trung tâm, đi đâu cũng gần
+@LOCATION#GENERAL-
+[*] Vị trí xa trung tâm, đi đâu cũng phải gọi taxi
+[*] Khách sạn nằm trong hẻm sâu, khó tìm
+@LOCATION#GENERAL~
+[*] Vị trí không gần cũng không xa trung tâm
+[*] Khách sạn nằm trên đường Trần Phú
+
+@ROOMS#CLEANLINESS~
+[*] Phòng sạch ở mức tạm chấp nhận
+[*] Vệ sinh phòng bình thường
+[*] Phòng dọn tương đối, không có gì để phàn nàn nhiều
+[*] Độ sạch của phòng cũng tạm
+[*] Phòng sạch vừa phải
+@ROOMS#CLEANLINESS+
+[*] Phòng sạch sẽ, thơm mùi tinh dầu
+[*] Phòng được dọn mỗi ngày, rất sạch
+@ROOMS#CLEANLINESS-
+[*] Phòng bẩn, sàn nhà dính dính
+[*] Phòng còn tóc của khách trước
+
+@ROOMS#COMFORT~
+[*] Phòng ở tạm thoải mái
+[*] Ngủ trong phòng cũng bình thường
+[*] Phòng cách âm tương đối
+[*] Độ yên tĩnh của phòng ở mức trung bình
+[*] Phòng hơi nóng buổi trưa nhưng tối thì ổn
+@ROOMS#COMFORT+
+[*] Phòng yên tĩnh, ngủ rất ngon
+[*] Phòng thoáng mát, dễ chịu
+@ROOMS#COMFORT-
+[*] Phòng cách âm kém, nghe rõ tiếng phòng bên
+[*] Phòng bí, ngột ngạt
+
+@ROOMS#DESIGN&FEATURES+
+[*] Phòng rộng, view biển đẹp
+[*] Phòng thiết kế hiện đại, có ban công
+[*] Phòng decor xinh xắn
+@ROOMS#DESIGN&FEATURES-
+[*] Phòng nhỏ, không có cửa sổ
+[*] Phòng cũ, tường bong tróc
+[*] Phòng chật, để hai vali là hết chỗ đi lại
+@ROOMS#DESIGN&FEATURES~
+[*] Phòng diện tích vừa phải
+[*] Phòng không rộng lắm nhưng bố trí hợp lý
+
+@ROOMS#GENERAL-
+[*] Phòng không giống như hình đăng trên mạng
+[*] Phòng tệ, không đáng ở
+[*] Phòng ốc không ổn chút nào
+[*] Phòng thất vọng hoàn toàn
+[*] Phòng không xứng với hạng deluxe
+[*] Phòng xuống cấp, nhìn là không muốn ở
+[*] Phòng ở đây là điểm trừ lớn nhất
+[*] Phòng chưa đạt yêu cầu tối thiểu
+@ROOMS#GENERAL+
+[*] Phòng ốc tuyệt vời
+[*] Phòng ổn, ưng ý
+@ROOMS#GENERAL~
+[*] Phòng ốc bình thường
+[*] Phòng tạm ổn
+
+@ROOMS#MISCELLANEOUS+
+[*] Được nâng hạng lên phòng hướng biển miễn phí
+[*] Phòng được bố trí đúng yêu cầu tầng cao, không hút thuốc
+[*] Phòng có khóa từ và chốt an toàn, rất yên tâm
+[*] Phòng nằm cuối hành lang, ít người qua lại
+[*] Phòng có sẵn trái cây chào mừng khi nhận phòng
+[*] Được đổi phòng ngay khi mình yêu cầu
+[*] Phòng cho phép thêm giường phụ cho trẻ nhỏ
+[*] Phòng nối thông rất tiện cho gia đình đông người
+[*] Phòng được trang trí hoa nhân dịp kỷ niệm ngày cưới
+@ROOMS#MISCELLANEOUS-
+[*] Phòng mới sơn lại nên mùi sơn nồng, cay mắt
+[*] Đặt phòng giường đôi nhưng nhận phòng hai giường đơn
+[*] Khóa cửa phòng bị hỏng, ngủ không yên tâm
+[*] Phòng hướng ra giếng trời dù đã đặt loại phòng có cửa sổ
+[*] Phòng được xếp sát thang máy dù mình đã xin phòng ở cuối hành lang
+[*] Bị chuyển sang phòng khác mà không báo trước
+[*] Yêu cầu phòng không hút thuốc nhưng không được đáp ứng
+[*] Phòng tầng trệt, rèm mỏng nên người ngoài nhìn vào được
+[*] Phòng nằm ngay cạnh kho đồ của nhân viên, người ra vào liên tục
+@ROOMS#MISCELLANEOUS~
+[*] Phòng nằm ở tầng 3, gần thang máy
+[*] Phòng hướng ra phía sau khách sạn
+[*] Phòng được xếp theo đoàn
+[*] Phòng không hút thuốc
+[*] Phòng có thể đổi sang loại giường đôi nếu báo trước
+
+@ROOMS#PRICES~
+[*] Phòng deluxe 900k một đêm
+[*] Giá phòng tương đối
+[*] Giá phòng ở mức trung bình
+[*] Với giá phòng đó thì tạm được
+[*] Phòng đôi khoảng 600k cuối tuần
+[*] Giá phòng cũng bình thường
+@ROOMS#PRICES+
+[*] Giá phòng hợp lý
+[*] Phòng rộng mà giá rẻ
+@ROOMS#PRICES-
+[*] Giá phòng quá cao
+[*] Phòng đắt so với chất lượng
+
+@ROOMS#QUALITY~
+[*] Chất lượng phòng tương đối
+[*] Chất lượng phòng không đồng đều
+[*] Phòng đạt chuẩn ở mức trung bình
+[*] Chất lượng phòng cũng tạm
+@ROOMS#QUALITY+
+[*] Chất lượng phòng tốt
+@ROOMS#QUALITY-
+[*] Cửa ban công không đóng được
+[*] Chất lượng phòng kém, nhiều thứ hỏng hóc
+
+@ROOM_AMENITIES#CLEANLINESS+
+[*] Phòng tắm sạch bóng, không một vết ố
+[*] Ga gối trắng tinh, thơm mùi nước xả
+[*] Khăn tắm sạch và được thay mỗi ngày
+[*] Bồn cầu, bồn rửa sạch sẽ
+[*] Chăn ga sạch sẽ, không có mùi
+[*] Toilet sạch, khô ráo
+[*] Ly tách trong phòng được rửa sạch và úp gọn
+[*] Phòng tắm được lau dọn rất kỹ
+[*] Rèm cửa và thảm sạch, không bụi
+[*] Đồ dùng trong phòng tắm sạch sẽ, mới
+@ROOM_AMENITIES#CLEANLINESS~
+[*] Phòng tắm sạch ở mức tạm
+[*] Chăn ga gối vệ sinh bình thường
+[*] Khăn tắm cũng tạm sạch
+[*] Toilet vệ sinh tương đối
+[*] Phòng tắm sạch vừa phải, không có gì để chê nhiều
+@ROOM_AMENITIES#CLEANLINESS-
+[*] Toilet có mùi hôi
+[*] Khăn tắm cũ, có vết ố vàng
+[*] Ga giường còn dính tóc
+
+@ROOM_AMENITIES#COMFORT-
+[*] Giường cứng như gỗ, nằm đau lưng
+[*] Gối quá cao, ngủ dậy mỏi cổ
+[*] Điều hòa kêu to, ngủ không được
+[*] Nệm lún một bên, nằm không thoải mái
+[*] Vòi sen nước lúc nóng lúc lạnh, tắm rất khó chịu
+[*] Ghế sofa trong phòng cứng và nhỏ
+[*] Chăn mỏng, nửa đêm bị lạnh
+[*] Bồn tắm nhỏ, ngâm không thoải mái
+@ROOM_AMENITIES#COMFORT~
+[*] Giường nằm tạm được
+[*] Nệm không êm lắm nhưng cũng ngủ được
+[*] Điều hòa chạy bình thường
+[*] Gối nằm cũng ổn
+[*] Giường ngủ ở mức trung bình
+@ROOM_AMENITIES#COMFORT+
+[*] Giường êm, ngủ một mạch tới sáng
+[*] Nệm dày, chăn ấm
+
+@ROOM_AMENITIES#DESIGN&FEATURES~
+[*] Phòng tắm có vòi sen, không có bồn tắm
+[*] Trong phòng có tivi, tủ lạnh nhỏ và ấm đun nước
+[*] Phòng tắm diện tích vừa phải
+[*] Đồ dùng trong phòng ở mức cơ bản
+@ROOM_AMENITIES#DESIGN&FEATURES-
+[*] Phòng tắm không có vách ngăn, nước văng khắp sàn
+[*] Thiếu ấm đun nước siêu tốc
+[*] Không có tủ quần áo
+@ROOM_AMENITIES#DESIGN&FEATURES+
+[*] Phòng tắm có bồn tắm nhìn ra biển
+[*] Đồ nội thất trong phòng đẹp, sang
+
+@ROOM_AMENITIES#GENERAL-
+[*] Tiện nghi trong phòng thiếu thốn
+[*] Trang thiết bị trong phòng cũ kỹ
+[*] Đồ dùng trong phòng không đầy đủ như mô tả
+[*] Trong phòng thiếu nhiều thứ cơ bản
+[*] Tiện nghi phòng chưa tốt
+@ROOM_AMENITIES#GENERAL~
+[*] Tiện nghi trong phòng tạm đủ
+[*] Đồ dùng trong phòng bình thường
+[*] Trang thiết bị phòng ở mức cơ bản
+[*] Tiện nghi trong phòng cũng được
+[*] Đồ đạc trong phòng tương đối
+@ROOM_AMENITIES#GENERAL+
+[*] Phòng đầy đủ tiện nghi
+[*] Tiện nghi trong phòng hiện đại
+
+@ROOM_AMENITIES#MISCELLANEOUS+
+[*] Trong phòng có sẵn ô dù cho khách mượn
+[*] Đồ dùng cá nhân được bổ sung đầy đủ mỗi ngày
+[*] Trong phòng có sẵn ổ cắm đa năng và bộ sạc
+[*] Phòng có sẵn áo choàng tắm và dép đi trong nhà
+[*] Trong phòng có bộ sơ cứu nhỏ, rất chu đáo
+[*] Có sẵn bàn ủi và cầu là trong phòng
+@ROOM_AMENITIES#MISCELLANEOUS-
+[*] Trong phòng không có ô dù, trời mưa rất bất tiện
+[*] Đồ dùng cá nhân không được bổ sung, phải xuống lễ tân xin
+[*] Không có dép đi trong phòng
+[*] Không có bàn ủi, muốn là quần áo phải đi mượn
+[*] Phòng thiếu móc treo quần áo
+[*] Két sắt trong phòng không có hướng dẫn sử dụng
+@ROOM_AMENITIES#MISCELLANEOUS~
+[*] Đồ dùng cá nhân trong phòng được bổ sung theo yêu cầu
+[*] Áo choàng tắm chỉ có ở phòng hạng cao
+
+@ROOM_AMENITIES#PRICES+
+[*] Đồ uống trong minibar miễn phí
+[*] Nước suối trong phòng được tặng mỗi ngày
+[*] Đồ trong minibar giá rẻ như ngoài cửa hàng
+[*] Giường phụ cho trẻ em không tính thêm tiền
+[*] Minibar giá phải chăng
+@ROOM_AMENITIES#PRICES-
+[*] Đồ trong minibar giá cắt cổ
+[*] Lon nước ngọt trong tủ lạnh tính gấp năm lần bên ngoài
+[*] Thêm giường phụ tính phí quá cao
+[*] Dùng két sắt trong phòng cũng phải trả thêm tiền
+[*] Uống một chai nước trong phòng cũng bị tính tiền mà không báo trước
+@ROOM_AMENITIES#PRICES~
+[*] Đồ uống trong minibar khoảng 30k một lon
+[*] Giường phụ tính thêm 200k một đêm
+[*] Minibar tính tiền theo bảng giá để trên bàn
+
+@ROOM_AMENITIES#QUALITY~
+[*] Điều hòa và tivi hoạt động bình thường
+[*] Nước nóng tạm ổn
+[*] Đồ dùng trong phòng cũ nhưng vẫn dùng được
+[*] Chất lượng trang thiết bị phòng ở mức trung bình
+[*] Áp lực nước vòi sen tương đối
+@ROOM_AMENITIES#QUALITY-
+[*] Vòi sen yếu, nước nhỏ giọt
+[*] Tivi không bắt được kênh nào
+[*] Điều hòa không mát
+@ROOM_AMENITIES#QUALITY+
+[*] Nước nóng mạnh, ổn định
+[*] Điều hòa mát, chạy êm
+
+@SERVICE#GENERAL+
+[*] Nhân viên thân thiện, nhiệt tình
+[*] Lễ tân hỗ trợ chu đáo
+[*] Nhân viên phục vụ chuyên nghiệp
+[*] Nhân viên luôn tươi cười, giúp đỡ tận tình
+@SERVICE#GENERAL-
+[*] Nhân viên thiếu chuyên nghiệp
+[*] Lễ tân thái độ khó chịu
+[*] Gọi lễ tân mãi không ai nghe máy
+@SERVICE#GENERAL~
+[*] Nhân viên phục vụ bình thường
+[*] Thái độ phục vụ tạm được
+
+# ---- multi-cell single clauses ----
+@FACILITIES#PRICES- SERVICE#GENERAL-
+[*] Gửi xe bị thu tiền dù lễ tân nói miễn phí, hỏi lại thì nhân viên cáu
+@FOOD&DRINKS#MISCELLANEOUS- SERVICE#GENERAL-
+[*] Đợi đồ ăn sáng nửa tiếng, nhắc thì nhân viên làm lơ
+@ROOMS#MISCELLANEOUS+ SERVICE#GENERAL+
+[*] Lễ tân chủ động nâng hạng phòng cho tụi mình vì là tuần trăng mật
+@ROOM_AMENITIES#PRICES- ROOM_AMENITIES#DESIGN&FEATURES+
+[*] Minibar có đủ loại nước nhưng giá thì gấp mấy lần bên ngoài
+@HOTEL#MISCELLANEOUS- HOTEL#COMFORT-
+[*] Ngay cạnh quán bar nên đêm nào cũng ồn, nghỉ ngơi không thoải mái
+@FACILITIES#MISCELLANEOUS+ FACILITIES#CLEANLINESS+
+[*] Hồ bơi sạch sẽ, lúc nào cũng có cứu hộ trông
+@ROOM_AMENITIES#CLEANLINESS+ ROOM_AMENITIES#COMFORT+
+[*] Ga gối sạch thơm, nệm êm ái
+@FOOD&DRINKS#PRICES+ FOOD&DRINKS#QUALITY+
+[*] Đồ ăn ở nhà hàng khách sạn vừa ngon vừa rẻ

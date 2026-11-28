@@ -1,0 +1,250 @@
+# Beauty Services ABSA - review viết tay hoàn chỉnh (AI viết, CHƯA có người gán nhãn).
+# Format: <labels> | <text> | <tags>
+#   labels: space-separated cells (SQ+ SA- WT~ PR+ ...) or NONE for "no aspect".
+# Lines starting with "?" go to the review queue (never into train/dev/test):
+#   ? <tentative labels> | <text> | <tags> | <reason>
+
+
+WT- | Chờ có một tiếng rưỡi thôi mà, nhanh ghê luôn 🙂 | sarcasm,emoji
+SQ- | Cắt xong đẹp tới mức về nhà mẹ không nhận ra, phải đội mũ cả tuần | sarcasm
+PR- | Giá "mềm" thật, mềm tới mức ví mình xẹp lép luôn | sarcasm
+SA- | Nhân viên nhiệt tình lắm, nhiệt tình bấm điện thoại suốt cả buổi | sarcasm
+SQ- | Gel bền thật, bền được đúng bốn ngày là bong sạch | sarcasm
+WT- | Hẹn 2 giờ, 3 giờ rưỡi được làm, đúng là tiệm đúng giờ nhất mình từng gặp | sarcasm
+SQ- PR- | Bỏ 800k để có mái tóc màu cam cháy, quá đáng đồng tiền | sarcasm
+SA- | Cảm ơn chị lễ tân đã dạy mình bài học về sự lạnh lùng | sarcasm
+SQ- | Massage xong lưng bầm tím, đúng là "trị liệu" chuyên sâu | sarcasm
+WT- SA- | Ngồi chờ lâu tới mức quen hết các khách trong tiệm, nhân viên thì vẫn coi như mình vô hình | sarcasm
+PR- | Bảng giá ghi 200k, tính tiền 450k, chắc tại mình đọc nhầm số 0 😌 | sarcasm,emoji
+SQ- | Tóc duỗi thẳng thật, thẳng như chổi rơm luôn | sarcasm
+SA- | Thích cái cách bạn nhân viên thở dài mỗi khi mình hỏi thêm một câu | sarcasm
+SQ- SA+ | Chị kỹ thuật viên dễ thương lắm, chỉ tiếc là mặt mình sau khi nặn mụn trông như vừa bị ong đốt | sarcasm
+WT- | Được cái tiệm cho khách nhiều thời gian suy ngẫm cuộc đời trên ghế chờ | sarcasm
+
+# ---------- comparison ----------
+SQ+ | Màu nhuộm ở đây lên chuẩn hơn hẳn tiệm cũ mình hay làm | comparison
+PR- | Giá nhỉnh hơn mấy tiệm quanh đây tầm 50k | comparison
+WT+ | So với chỗ cũ phải chờ cả tiếng thì ở đây gần như vào làm liền | comparison
+SA+ | Nhân viên ở chi nhánh này dễ chịu hơn hẳn chi nhánh quận 1 | comparison
+SQ- | Lần này làm móng xấu hơn hẳn lần trước, chắc do đổi thợ | comparison
+PR+ SQ~ | Rẻ hơn tiệm trong trung tâm thương mại gần một nửa, chất lượng thì tương đương | comparison
+SQ+ PR- | Tay nghề ngang ngửa salon lớn nhưng giá cũng ngang ngửa luôn, không rẻ chút nào | comparison
+WT- | Hôm nay chờ còn lâu hơn tuần trước, gần năm mươi phút | comparison
+SA- | Thái độ lễ tân đi xuống so với hồi tiệm mới mở | comparison
+SQ+ | Uốn ở đây giữ nếp lâu gấp đôi chỗ mình làm năm ngoái | comparison
+PR~ | Giá thì ngang với mấy tiệm nail khác trên con đường này | comparison
+SQ~ | Massage không đỉnh như chỗ mình hay đi ở Đà Nẵng nhưng cũng không tệ | comparison
+SQ+ SA- | Kết quả thì tốt hơn nhiều chỗ, nhưng nhân viên thì lạnh lùng hơn hẳn | comparison
+WT+ PR+ | Vừa không phải chờ như tiệm bên cạnh, vừa rẻ hơn 30k | comparison
+SQ- | Facial ở đây không bằng một góc tiệm cũ, da còn khô hơn trước | comparison
+SA+ SQ~ | Chị chủ tiệm tư vấn kỹ hơn những chỗ khác, còn kết quả thì cũng tương tự | comparison
+
+# ---------- negation ----------
+SA+ | Nhân viên không hề khó chịu dù mình đổi ý tới ba lần | negation
+WT+ | Không phải chờ lấy một phút | negation
+SQ- | Màu không lên được như mẫu, cũng chẳng bền | negation
+PR+ | Không có phụ phí ẩn nào, giá báo sao trả vậy | negation
+SA- | Không ai buồn chào khách lấy một câu | negation
+SQ+ | Không còn bị xơ rối như trước nữa, tóc vào nếp hẳn | negation
+WT- | Có hẹn trước mà vẫn không được làm đúng giờ | negation
+PR- | Không bao giờ báo giá trước, làm xong mới đưa hóa đơn | negation
+SQ+ SA+ | Không chỗ nào để chê, từ tay nghề tới thái độ | negation
+SQ- | Nặn mụn không sạch, không đỡ chút nào | negation
+SA+ | Chưa bao giờ thấy nhân viên tỏ ra mất kiên nhẫn | negation
+WT+ | Không đông như mình lo, tới là có người làm liền | negation
+SQ+ PR+ | Không đắt mà làm cũng không thua tiệm xịn | negation
+SA- WT- | Chờ lâu mà không ai giải thích lý do | negation
+SQ- | Móng không bóng, sơn không đều, nói chung không ổn | negation
+
+# ---------- no diacritics (natural) ----------
+SQ+ SA+ | toc cat dep lam, anh tho cung vui tinh nua | nodiacritics
+WT- | dat lich roi ma van phai cho gan 1 tieng | nodiacritics
+PR+ | gia re, cat co 70k thoi | nodiacritics
+SQ- | son gel bong sau 3 ngay, chan qua | nodiacritics
+SA- | nhan vien thai do lam, hoi gi cung tra loi coc loc | nodiacritics
+SQ+ WT+ | toi la lam luon, mong lam ky dep | nodiacritics
+PR- SQ- | 500k ma nhuom len mau xin, phi tien | nodiacritics
+SA+ | chi chu tiem de thuong, tu van nhiet tinh | nodiacritics
+WT~ PR~ | cho khoang 15p, goi dau duong sinh 120k | nodiacritics
+NONE | tiem nam trong hem nho, gui xe hoi kho | nodiacritics,no_aspect
+SQ- | massage khong dung huyet, lam xong van moi nhu cu | nodiacritics
+SQ+ | lay nhan mun sach, khong de lai tham | nodiacritics
+WT+ SA- | khong phai cho nhung nhan vien mat lanh tanh | nodiacritics
+PR- | gia cao hon hang xom ca tram nghin | nodiacritics
+SQ~ | duoi toc tam on, chua biet giu duoc bao lau | nodiacritics
+SA- PR- | bi ep mua goi lieu trinh 3 trieu, tu choi thi bi noi kho nghe | nodiacritics
+SQ+ PR+ | noi mi dep ma gia hop ly | nodiacritics
+WT- SQ+ | cho lau that nhung mau toc len dep nen thoi bo qua | nodiacritics
+SA~ | nhan vien it noi, lam xong la thoi | nodiacritics
+PR~ | cat toc nam 100k | nodiacritics,price_only
+
+# ---------- teencode / slang ----------
+SQ+ | tóc uốn xinh xỉu, mấy đứa bạn khen quá trời lun | teencode
+WT- | đặt lịch r mà vẫn phải đợi gần 1 tiếng, chán ko chịu đc | teencode
+SA+ | nv dễ thw, tư vấn có tâm vl | teencode
+PR+ | giá hạt dẻ, đi học sinh vẫn chơi đc nha | teencode
+SQ- | móng lem nhem, nhìn ko ra j hết trơn | teencode
+SA- | chị lễ tân thái độ dã man, hỏi j cũng gắt | teencode
+PR- | báo 300k xong tính 520k, ảo thật sự | teencode
+SQ+ SA+ | thợ tay nghề đỉnh chóp, nói chuyện cũng dễ thw nữa | teencode
+WT+ | tới là làm liền ko phải đợi tí nào luôn á | teencode
+SQ- PR- | tốn cả củ mà tóc nát bét, khóc thét | teencode
+SA- WT- | đợi muốn mốc meo mà nv vẫn cứ ngồi lướt đt | teencode
+SQ+ PR+ | gel xịn sò mà giá iu thương lắm luôn | teencode
+SA+ WT- | chờ hơi bị lâu nma các bạn nv cute xỉu nên thôi | teencode
+SQ~ | nối mi ổn áp, ko có j đặc biệt | teencode
+PR~ | combo gội + sấy 80k nha mn | teencode,price_only
+SQ- | da sau peel đỏ rực, rát muốn xỉu | teencode
+SA- | bạn nv cứ chèo kéo mua kem miết, phiền ghê | teencode
+SQ+ WT+ | ko phải chờ, mi nối đẹp xỉu up xỉu down | teencode
+PR- | mắc dã man, ko bao h quay lại | teencode
+SA+ SQ+ | chị KTV dễ thw xỉu, mụn lấy sạch bong | teencode
+
+# ---------- emoji-heavy ----------
+SQ+ | Bộ móng mới xinh quá trời 💅✨✨ | emoji
+WT- | Chờ 50 phút mới tới lượt 😤😤 | emoji
+SA+ | Các bạn nhân viên siêu dễ thương 🥰 | emoji
+PR- | 600k cho một lần gội sấy?? 😳💸 | emoji
+SQ- | Tóc nhuộm lên màu như rỉ sét 😭 | emoji
+SQ+ PR+ | Massage đã đời mà có 250k 😍👍 | emoji
+SA- | Lễ tân mặt lạnh như tiền 🙄 | emoji
+WT+ SQ+ | Vào làm liền, da sáng bừng sau facial 🌟 | emoji
+SQ- SA- | Cắt hỏng còn bị trách ngược 😡 | emoji
+PR~ | Uốn + nhuộm hết 1tr5 nha 💇‍♀️ | emoji,price_only
+
+
+# ---------- service name only (no evaluation -> no aspect) ----------
+NONE | Gội đầu dưỡng sinh + massage cổ vai gáy | service_only,no_aspect
+NONE | Cắt tóc nam, cạo mặt, ráy tai | service_only,no_aspect
+NONE | Sơn gel tay chân, vẽ hoa nhí | service_only,no_aspect
+NONE | Uốn lơi đuôi kết hợp nhuộm nâu tây | service_only,no_aspect
+NONE | Nặn mụn, đắp mặt nạ, điện di vitamin C | service_only,no_aspect
+NONE | Nối mi classic | service_only,no_aspect
+NONE | Combo tẩy da chết body + xông hơi | service_only,no_aspect
+NONE | Phun mày ombre | service_only,no_aspect
+NONE | Duỗi phồng chân tóc | service_only,no_aspect
+NONE | Đắp bột 10 ngón, đính đá 2 ngón | service_only,no_aspect
+NONE | Triệt lông nách buổi 3 | service_only,no_aspect
+NONE | Massage chân thảo dược 60 phút | service_only,no_aspect
+NONE | Hôm nay làm tóc layer với uốn mái bay | service_only,no_aspect
+NONE | Trang điểm cô dâu đi ăn hỏi | service_only,no_aspect
+NONE | Ủ tóc collagen + hấp dầu | service_only,no_aspect
+
+# ---------- price only ----------
+PR~ | Cắt tóc 150k | price_only
+PR~ | Gel tay 180k, gel chân 150k | price_only
+PR~ | Massage body 90 phút giá 450 nghìn | price_only
+PR~ | Uốn 650k, nhuộm 500k | price_only
+PR~ | Lấy nhân mụn 250k/lần | price_only
+PR~ | Nối mi 300.000đ | price_only
+PR~ | Gội dưỡng sinh 120 ngàn | price_only
+PR~ | Combo nhuộm + phục hồi 1.200.000đ | price_only
+PR+ | Cắt tóc 60k, rẻ thật sự | price_only
+PR- | Gội sấy 250k, đắt quá | price_only
+PR~ | Tổng cộng 2tr1 cho cả uốn lẫn nhuộm | price_only
+PR+ | Sơn gel 99k đồng giá, quá hời | price_only
+PR- | Triệt lông 1 buổi 900k, hơi chát | price_only
+PR~ | Phun mày 2.500.000đ bao dặm lại | price_only
+PR~ | Facial cơ bản 350k, cao cấp 600k | price_only
+
+# ---------- wait time vs service duration ----------
+WT+ | Không phải chờ chút nào, còn làm móng mất gần 2 tiếng vì mẫu cầu kỳ | wait_vs_duration
+WT- | Chờ 45 phút mới tới lượt, cắt thì có 15 phút là xong | wait_vs_duration
+WT~ | Đợi khoảng 10 phút, uốn thì mất cả buổi chiều như dự tính | wait_vs_duration
+WT+ SQ+ | Đúng giờ hẹn là làm, nhuộm tẩy kéo dài 4 tiếng nhưng màu lên đẹp xuất sắc | wait_vs_duration
+WT- SQ+ | Phải chờ gần 1 tiếng, massage 90 phút thì rất đã | wait_vs_duration
+WT+ | Vào ghế ngay, phần duỗi thì theo lịch là ba tiếng | wait_vs_duration
+WT- | Làm có nửa tiếng mà chờ mất gần một tiếng rưỡi | wait_vs_duration
+WT~ SQ~ | Chờ tầm 15p, facial 60p, da thì chưa thấy khác gì | wait_vs_duration
+WT+ PR~ | Tới là được làm luôn, gói 120 phút giá 700k | wait_vs_duration
+WT- SA+ | Ngồi chờ 40 phút do khách trước làm lâu, chị lễ tân xin lỗi mình mấy lần | wait_vs_duration
+WT+ | Đặt 9h vào làm đúng 9h, xong lúc 11h | wait_vs_duration
+WT- | Hẹn 3h, 4h mới được ngồi vào ghế, 5h mới xong | wait_vs_duration
+WT~ | Nối mi mất khoảng 90 phút, trước đó ngồi đợi chừng 10 phút | wait_vs_duration
+WT+ SQ- | Không phải đợi ai nhưng làm xong móng bong ngay hôm sau | wait_vs_duration
+WT- SQ- | Chờ mỏi mòn 1 tiếng, làm vội 20 phút, tóc cắt lệch | wait_vs_duration
+
+# ---------- multi-aspect, longer narratives ----------
+SQ+ SA+ WT- PR~ | Mình hẹn 10h nhưng gần 11h mới được làm vì tiệm đông. Bù lại chị thợ tư vấn kỹ, nhuộm màu nâu rêu lên rất đẹp, đúng tông mình thích. Tổng bill 750k gồm cả gội sấy | multi_aspect,long
+SQ- SA- WT+ PR- | Tới là được làm ngay, nhưng đó là điểm cộng duy nhất. Bạn nhân viên vừa làm vừa nhắn tin, sơn gel lem ra da, mình nhắc thì bạn ấy tỏ thái độ. Đã vậy tính tiền còn cộng thêm 50k tiền "tháo gel cũ" không báo trước | multi_aspect,long
+SQ+ SA+ WT+ PR+ | Lần đầu đi lấy nhân mụn mà quá ưng. Đặt lịch online, đến đúng giờ là vào phòng liền. Chị kỹ thuật viên nhẹ nhàng, giải thích từng bước. Mụn lấy sạch, hôm sau da đỡ sưng hẳn. Giá 250k là quá hợp lý | multi_aspect,long
+SQ- WT- PR- | Đặt lịch uốn từ tuần trước mà vẫn phải chờ 40 phút. Uốn xong lọn bung hết sau hai hôm, tóc thì khô như rơm. 900k cho kết quả này thật sự phí tiền | multi_aspect,long
+SA+ SQ~ PR~ | Chị chủ tiệm cực kỳ dễ thương, hỏi han mình suốt. Kiểu cắt thì cũng bình thường, không có gì đặc biệt. Cắt gội 120k | multi_aspect
+SQ+ SA- PR+ | Massage rất đúng huyệt, xong người nhẹ hẳn, giá chỉ 200k cho 60 phút. Có điều lễ tân hơi lạnh lùng, hỏi gì cũng trả lời cụt lủn | multi_aspect
+WT- SA+ SQ+ | Hôm đó tiệm thiếu người nên mình phải đợi gần một tiếng. Bạn lễ tân liên tục hỏi han, mang nước cho mình. Kết quả thì xứng đáng, bộ móng đẹp xuất sắc | multi_aspect,long
+SQ- SA+ WT+ | Không phải chờ, bạn kỹ thuật viên thân thiện, nhưng mi nối được một tuần đã rụng gần nửa | multi_aspect
+PR- SA- SQ~ | Giá cao hơn mặt bằng chung, nhân viên thì cứ mời mua thêm serum. Còn kết quả facial thì tạm, không tệ cũng không xuất sắc | multi_aspect
+SQ+ SA+ WT~ | Mình chờ khoảng 15 phút thì tới lượt. Anh thợ hỏi kỹ mình muốn giữ độ dài bao nhiêu, cắt xong tóc vào form rất đẹp, đi làm ai cũng khen | multi_aspect,long
+SQ+ PR- | Màu nhuộm đẹp thật, lên đúng như mẫu, nhưng 1tr8 cho tóc ngang vai thì đắt quá | multi_aspect
+SA- WT- | Đến đúng giờ hẹn, lễ tân bảo chưa có tên mình rồi để mình ngồi đó 30 phút không ai hỏi han | multi_aspect
+SQ+ SA+ PR+ | Gội đầu dưỡng sinh ở đây đáng thử. Nước ấm vừa, massage cổ vai rất đã, chị làm cho mình nói chuyện dễ chịu. 150k cho 70 phút là rẻ | multi_aspect,long
+SQ- SA- | Nặn mụn đau kinh khủng, mình kêu thì bị bảo "chịu khó chút đi chị", xong về mặt sưng vù | multi_aspect
+WT+ PR~ SQ~ | Tới là làm luôn. Wax chân 300k. Kết quả thì tạm, chưa thấy gì nổi bật | multi_aspect
+SQ+ WT- PR+ SA~ | Tiệm đông nên chờ hơi lâu, khoảng 50 phút. Nhân viên ít nói, làm xong thì thôi. Được cái gel bền gần ba tuần mà giá chỉ 150k, quá ổn | multi_aspect,long
+SQ- PR+ | Giá rẻ thật nhưng tiền nào của nấy, móng bong sau ba ngày | multi_aspect
+SA+ WT+ SQ+ PR- | Mọi thứ đều tốt: không phải chờ, nhân viên tận tình, tóc phục hồi xong mượt hẳn. Chỉ có giá là hơi cao, gần 1 triệu cho một lần | multi_aspect,long
+SA- SQ+ | Phải công nhận tay nghề tốt, tóc uốn rất đẹp. Nhưng thái độ của chị chủ thì khó chịu, nói chuyện như ra lệnh | multi_aspect
+WT- PR- SA- SQ- | Trải nghiệm tệ nhất từng có: chờ 1 tiếng, nhân viên cáu gắt, cắt xong lệch hai bên mà vẫn đòi đủ 250k không bớt đồng nào | multi_aspect
+
+# ---------- genuine neutral ----------
+SQ~ PR~ | Cắt xong tóc cũng ổn, giá như mấy tiệm khác | neutral
+SA~ WT~ | Nhân viên hỏi mình muốn làm gì, chờ khoảng 10 phút thì vào | neutral
+SQ~ | Làm móng kiểu cơ bản, cũng được | neutral
+PR~ WT~ | Gội sấy 100k, chờ tầm 15 phút | neutral
+SQ~ SA~ | Massage tạm ổn, nhân viên không nói chuyện nhiều | neutral
+SA~ | Lễ tân hỏi số điện thoại để tích điểm | neutral
+WT~ | Mình đến lúc 2h chiều, đợi khoảng 20 phút | neutral
+SQ~ PR~ WT~ | Uốn tóc 700k, chờ khoảng 15p, kết quả tạm được | neutral
+SQ~ | Hiệu quả thì chưa rõ, mới đi buổi đầu | neutral
+SA~ PR~ | Nhân viên đưa bảng giá cho mình chọn, gói cơ bản 200k | neutral
+
+# ---------- no aspect at all ----------
+NONE | Tiệm mới khai trương ở đầu đường Lê Lợi | no_aspect
+NONE | Mình đi cùng nhóm bạn đại học, cả bọn tranh thủ chụp ảnh | no_aspect
+NONE | Tiệm có chỗ để xe ô tô, decor kiểu Nhật nhìn rất chill | no_aspect
+NONE | Đi làm tóc trước đám cưới cô bạn thân | no_aspect
+NONE | Không gian hơi nhỏ nhưng sạch sẽ, có máy lạnh | no_aspect
+NONE | Đặt lịch qua Zalo cho tiện | no_aspect
+NONE | Tiệm mở cửa từ 8h sáng đến 9h tối, cả tuần không nghỉ | no_aspect
+NONE | Mình biết tiệm qua một video trên TikTok | no_aspect
+NONE | Lần sau chắc mình thử thêm dịch vụ khác của tiệm | no_aspect
+NONE | Có nuôi mèo nên ai dị ứng lông mèo nhớ để ý | no_aspect
+
+# ---------- light typos ----------
+SQ+ | Tóc cắt đẹp lắmm, vào nếp tự nhiên ghê | typo
+WT- | Chời gần 1 tiếng mới tới lược | typo
+SA+ | Nhân viên tư vẫn nhiệt tình, dể thương | typo
+PR- | Giá hơi mắt so với mặt bằng chung | typo
+SQ- | Gel bông sau có 4 ngày, thất vộng | typo
+SA- | Thái độ nhân vien khá tệ, hỏi gì cũng lơ | typo
+SQ+ PR+ | Massage đả lắm mà giá củng rẻ | typo
+WT+ | Đến là đuợc làm liền, ko phải đơi | typo
+SQ~ | Kết quã tạm ổn thôi | typo
+SA- WT- | Chờ lâu mà nhân viên còn tõ thái độ | typo
+
+# ---------- review queue: conflicting / unresolved under the guideline ----------
+? PR+/PR- | Giá không rẻ nhưng xứng đáng với chất lượng | queue | PRICE has both negative (không rẻ) and positive (xứng đáng) evidence; guideline forbids forcing a single label
+? SQ+/SQ- | Màu nhuộm lên đẹp nhưng chỉ giữ được một tuần | queue | SERVICE_QUALITY positive (result) and negative (durability) in the same review
+? WT+/WT- | Lần đầu chờ cả tiếng, lần này vào làm luôn | queue | two visits with opposite WAIT_TIME polarity
+? SA+/SA- | Chị lễ tân dễ thương, còn anh thợ thì cọc cằn | queue | two staff members with opposite STAFF_ATTITUDE polarity
+? WT- | Chờ hơi lâu nhưng cũng chấp nhận được | queue | mild complaint softened by acceptance; NEG vs NEU unresolved
+? SQ? | Không phải chờ ai cả nhưng làm móng mất tận 3 tiếng | queue | complaint about service duration; not WAIT_TIME by guideline, unclear whether SERVICE_QUALITY
+? SQ? | Dụng cụ có vẻ không được tiệt trùng | queue | tool hygiene not explicitly covered by the four-aspect guideline
+? SQ? SA? | Dịch vụ ở đây tốt | queue | "dịch vụ" may mean the service result or the staff service; aspect unresolved
+? PR+/PR- | Giá cắt rẻ nhưng phụ thu gội sấy hơi cao | queue | PRICE positive and negative for different items
+? SQ+/SQ- | Massage lưng rất đã nhưng phần chân làm qua loa | queue | SERVICE_QUALITY positive and negative for different parts of the service
+? SA? | Nhân viên có trà gừng mời khách | queue | hospitality gesture: STAFF_ATTITUDE positive or shop amenity
+? SQ? | Làm hơi lâu, ngồi mỏi cả lưng | queue | slow execution complaint; not WAIT_TIME, SERVICE_QUALITY unclear
+? WT? | Phải đặt lịch trước ít nhất 3 ngày | queue | booking lead time: WAIT_TIME or policy information
+? SA+/SA- | Nhân viên nhiệt tình quá mức, cứ đứng cạnh giới thiệu sản phẩm suốt | queue | enthusiasm framed as annoyance; STAFF_ATTITUDE polarity unresolved
+? SQ? | Màu tóc lên giống mẫu khoảng 70% | queue | partial match with no explicit evaluation; POS/NEG/NEU unresolved
+? PR? | Giá có tăng so với năm ngoái một chút | queue | price increase stated without explicit evaluation
+? SQ+/SQ- | Tóc uốn đẹp nhưng hơi khô | queue | SERVICE_QUALITY positive result with negative side effect
+? WT+/WT- | Đến đúng giờ nhưng chờ thêm 10 phút vì khách trước | queue | punctual arrival but short extra wait; polarity unresolved
+? SA? | Nhân viên tư vấn hơi nhiều | queue | consultation described as excessive; STAFF_ATTITUDE polarity unresolved
+? SQ? PR? | Đáng đồng tiền | queue | value-for-money statement could be PRICE or overall quality
+? SA+/SA- | Anh thợ ít nói nhưng làm có tâm | queue | "ít nói" (neutral/negative manner) and "có tâm" (positive) unresolved
+? SQ? | Da hơi đỏ sau khi nặn, chị bảo vài hôm sẽ hết | queue | expected side effect reported without clear evaluation
+? PR+/PR- | Giá rẻ nhưng hay tính thêm linh tinh | queue | PRICE positive level and negative surcharges
+? WT? | Tiệm hay delay lịch vào cuối tuần, ngày thường thì ổn | queue | generalisation across days with opposite polarity
+? SQ+/SQ- | Wax sạch thì sạch nhưng da hơi đỏ, chắc tại da mình nhạy cảm | queue | SERVICE_QUALITY positive (clean result) and negative (redness) in the same review

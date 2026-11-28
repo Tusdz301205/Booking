@@ -2,34 +2,37 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { colors, elevation, radius, space, type, fw } from '../../theme';
 import { ArtCover } from '../../ui';
-import { Combo, formatCurrency } from '../../data/catalogModels';
+import type { ComboCardView } from '../../types/comboView';
 
 interface Props {
-  combo: Combo;
+  combo: ComboCardView;
   width?: DimensionValue;
   onPress?: () => void;
+  disabled?: boolean;
 }
 
-/** Package card with real prices only; the discount badge appears only when the API reports one. */
-export default function ComboCard({ combo, width = 240, onPress }: Props) {
-  const discounted = combo.originalPrice > combo.price;
+/** Compare the current package price with its selected members bought separately. */
+export default function ComboCard({ combo, width = 240, onPress, disabled = false }: Props) {
+  const discounted = combo.comparisonPriceLabel !== undefined;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Gói ${combo.title} tại ${combo.shopName}, ${formatCurrency(combo.price)}`}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      accessibilityLabel={`Gói ${combo.title} tại ${combo.shopName}, ${combo.priceLabel}${discounted ? `; tổng giá mua lẻ ${combo.comparisonPriceLabel}` : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, { width }, pressed && styles.pressed]}
     >
       <View>
         <ArtCover name={combo.title} icon="gift-outline" height={76} />
-        {discounted && combo.discountPercent > 0 ? <Text style={styles.badge}>Giảm {combo.discountPercent}%</Text> : null}
+        {discounted && (combo.savingPercent ?? 0) > 0 ? <Text style={styles.badge}>Tiết kiệm {combo.savingPercent}%</Text> : null}
       </View>
       <View style={styles.body}>
       <Text style={styles.title} numberOfLines={2}>{combo.title}</Text>
       <Text style={styles.shop} numberOfLines={1}>{combo.shopName}</Text>
       <View style={styles.priceRow}>
-        <Text style={styles.price}>{formatCurrency(combo.price)}</Text>
-        {discounted ? <Text style={styles.original}>{formatCurrency(combo.originalPrice)}</Text> : null}
+        <Text style={styles.price}>{combo.priceLabel}</Text>
+        {discounted ? <Text style={styles.original}>{combo.comparisonPriceLabel}</Text> : null}
       </View>
       </View>
     </Pressable>

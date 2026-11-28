@@ -1,0 +1,37 @@
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const { harness } = require('./public-resource-harness.cjs');
+const root = path.resolve(__dirname, '../..'), base = 'http://127.0.0.1:3000/api/v1';
+let completed = false, teardown = () => {}, release = () => {};
+process.once('beforeExit', () => { if (!completed) { process.stderr.write('Incomplete P06-T072 live acceptance\n'); process.exitCode = 1; } });
+(async () => {
+  const env = JSON.parse(fs.readFileSync(path.join(root, '.local/mvp48/web-browser-fixture.json'), 'utf8')); assert.ok(env.scope.includes('mvp48_api_preview_20261016a'));
+  const fixture = JSON.parse(fs.readFileSync(path.join(root, '.local/mvp48/public-browser-fixture.json'), 'utf8'));
+  const requests = [], results = [], listeners = new Set(), serviceLinks = []; let holdNext = false, arrived = () => {}, held;
+  const app = { currentState: 'active', isAvailable: true, addEventListener: (_kind, listener) => { listeners.add(listener); return { remove: () => listeners.delete(listener) }; } }, emit = state => { app.currentState = state; for (const listener of [...listeners]) listener(state); };
+  const h = harness({ entry: 'src/components/BranchPromotions.tsx', also: ['src/api/catalogDetail.ts'], base, clock: false, mocks: { 'react-native': { AppState: app, Text: 'Text', View: 'View', StyleSheet: { create: value => value } }, '../ui': Object.fromEntries(['AppButton', 'EmptyState', 'LoadingState', 'Notice'].map(key => [key, key])) }, transport: async (url, init) => {
+    assert.ok(url.startsWith(base + '/')); assert.equal(init.method ?? 'GET', 'GET'); assert.equal(init.credentials, 'omit'); assert.ok(init.signal instanceof AbortSignal); for (const key of ['Authorization', 'Cookie', 'Proxy-Authorization']) assert.equal(init.headers.has(key), false);
+    const u = new URL(url), route = u.pathname.replace('/api/v1', ''), hold = route.startsWith('/promotions/') && holdNext; if (hold) holdNext = false;
+    const response = await fetch(url, init), body = await response.text(); requests.push({ path: route, query: u.search, status: response.status, method: 'GET', bearer: false, actualBufferedBodyHeld: hold }); if (hold) { arrived(); await held; } return new Response(body, { status: response.status, headers: response.headers });
+  } }); teardown = h.dispose;
+  const primary = await h.modules['src/api/catalogDetail.ts'].catalogDetailApi.branch(fixture.branchId, { signal: new AbortController().signal });
+  const props = { primary, enabled: true, onService: id => serviceLinks.push(id) };
+  const all = (tree, type, predicate = () => true) => { const found = []; function walk(node) { if (!node || typeof node !== 'object') return; if (Array.isArray(node)) return node.forEach(walk); if (node.type === type && predicate(node.props)) found.push(node); walk(node.props?.children); } walk(tree); return found; }, link = tree => all(tree, 'AppButton', p => p.label?.startsWith('Dịch vụ: '))[0];
+  const render = () => h.render(props), pause = () => new Promise(resolve => setTimeout(resolve, 5)), pass = scenario => { results.push({ scenario, status: 'PASS' }); process.stdout.write('PASS ' + scenario + '\n'); };
+  const arm = () => { holdNext = true; held = new Promise(resolve => { release = resolve; }); return new Promise(resolve => { arrived = resolve; }); };
+  async function until(predicate) { const end = Date.now() + 20000; while (Date.now() < end) { const tree = render(); h.flush(); if (predicate(tree)) return tree; await pause(); } throw Error('Actual pending Promotion widget condition timed out'); }
+  async function healthy(before) { const tree = await until(t => requests.length >= before + 1 && Boolean(link(t)) && all(t, 'LoadingState').length === 0); assert.equal(requests.length, before + 1); assert.equal(requests.at(-1).status, 200); assert.equal(requests.at(-1).path, '/promotions/branch/' + primary.branch.id); assert.equal(all(tree, 'EmptyState').length, 0); return tree; }
+
+  const beforeStart = requests.length; render(); h.flush(); emit('background'); await pause(); assert.equal(requests.length, beforeStart); assert.equal(render(), null); h.flush(); emit('active'); let tree = await healthy(beforeStart); assert.equal(listeners.size, 1); link(tree).props.onPress(); assert.equal(serviceLinks.at(-1), fixture.services[0].id);
+  pass('Actual original Branch Promotion widget suppresses a queued GET when controlled Native background arrives before dispatch, stays hidden while paused and resumes with one successful real candidate read');
+
+  const old = link(tree), gotPending = arm(); props.primary = { ...primary }; let seen = false; void gotPending.then(() => { seen = true; }); await until(() => seen); await gotPending;
+  const pendingSignal = h.calls.at(-1).init.signal, priorLinks = serviceLinks.length, beforeResume = requests.length; emit('background'); emit('active'); assert.equal(pendingSignal.aborted, true); old.props.onPress(); assert.equal(serviceLinks.length, priorLinks); release(); await pause(); tree = await healthy(beforeResume); old.props.onPress(); assert.equal(serviceLinks.length, priorLinks); link(tree).props.onPress(); assert.equal(serviceLinks.length, priorLinks + 1); assert.equal(h.late, 0);
+  pass('A genuinely buffered pending candidate response is synchronously aborted before React commit; rapid Native resume performs exactly one fresh successful read and the old target action remains revoked');
+
+  const gotUnmount = arm(); props.primary = { ...primary }; let unmountArrived = false; void gotUnmount.then(() => { unmountArrived = true; }); await until(() => unmountArrived); await gotUnmount;
+  const unmountSignal = h.calls.at(-1).init.signal, count = requests.length, capturedNative = [...listeners][0], captured = link(tree), prior = serviceLinks.length; teardown(); assert.equal(unmountSignal.aborted, true); assert.equal(listeners.size, 0); release(); captured.props.onPress(); capturedNative('active'); await pause(); assert.equal(requests.length, count); assert.equal(serviceLinks.length, prior); assert.equal(h.late, 0);
+  pass('Unmount while a real candidate body is held aborts the linked signal, removes Native listener and blocks late publication and stale navigation callbacks');
+  const evidence = { task: 'P06-T072', status: 'PASS', createdAt: new Date().toISOString(), scope: 'Actual original BranchPromotions candidate widget with pending Native guards over dedicated NEW anonymous readonly HTTP/PostgreSQL', results, requests,
+    limits: ['Controlled Native events; this is source/widget/API proof, not device/cache/mountedRoot/fullHUIT acceptance.', 'Obsolete429 before React commit is proven offline; no server throttle was forced or weakened. Real buffered server responses in this runner are successful200.', 'Original070 live regression is recorded separately; clock high-water/expiry/windowed paging/429/deadline cases retain offline coverage.', 'No Backend/schema/migration/OLD/Web/privateCustomer/fixture writes/newdeps/native/push/PR changes.'] };
+  fs.writeFileSync(path.join(root, '.local/mvp48/mobile-promotions-native-http-result.json'), JSON.stringify(evidence, null, 2) + '\n'); completed = true; process.stdout.write(JSON.stringify({ task: evidence.task, status: evidence.status, scenarios: results.length, requests: requests.length }) + '\n');
+})().catch(error => { release(); teardown(); completed = true; process.stderr.write(error.stack + '\n'); process.exitCode = 1; });

@@ -1,0 +1,179 @@
+# Beauty Services ABSA - mệnh đề STAFF_ATTITUDE (thái độ, giao tiếp, tư vấn, cách phục vụ).
+# Định dạng: "@<NHÃN> [<NHÃN> ...]" mở một khối; mỗi dòng "[phạm vi] câu".
+# Mã nhãn: SQ=SERVICE_QUALITY, SA=STAFF_ATTITUDE, WT=WAIT_TIME, PR=PRICE; + tích cực, - tiêu cực, ~ trung tính.
+# Phạm vi: cut, chem, hair (=cut|chem), nail, spa, skin, other, * (mọi dịch vụ).
+# Slot: {svc} {staff} {price} {price2} {wl} {ws} {wm} {late} {time} {dur}
+
+@SA+
+[*] Chưa thấy tiệm nào mà nhân viên chiều khách như ở đây
+[*] Nhân viên không hề tỏ ra khó chịu dù mình hỏi đi hỏi lại
+[*] {staff} nói năng từ tốn, nghe rất dễ chịu
+[*] Thái độ phục vụ tốt hơn hẳn tiệm cũ mình hay đi
+[*] {staff} biết mình hồi hộp nên vừa làm vừa nói chuyện cho đỡ căng thẳng
+[*] Tư vấn rõ ràng, có gì không hợp là {staff} nói thẳng chứ không ép
+[*] Từ bảo vệ tới lễ tân ai cũng lịch sự
+[*] {staff} còn tiễn mình ra tận cửa, dặn đi đường cẩn thận
+[*] Mình đến sát giờ đóng cửa mà nhân viên vẫn vui vẻ phục vụ
+[*] {staff} nhận lỗi ngay và sửa giúp mình rất thiện chí
+[*] Nhân viên tinh ý, thấy mình lạnh là chỉnh máy lạnh liền
+[*] {staff} tôn trọng ý kiến của mình, không áp đặt
+[*] Cách nói chuyện của {staff} rất chân thành
+[*] Nhân viên phục vụ tận tình, hỏi gì cũng giải đáp kỹ càng
+[*] Nhân viên nhắc mình uống nước và nghỉ giữa chừng cho đỡ mỏi
+[*] {staff} hỏi han kỹ càng như người quen lâu năm
+[*] Nhân viên phục vụ ân cần, không để khách phải nhắc
+[*] {staff} rất lễ phép và chu đáo với mẹ mình
+[*] Tư vấn có tâm, không vì muốn bán mà nói quá
+[*] {staff} nhẹ nhàng hướng dẫn mình chăm sóc tại nhà
+[*] Lễ tân nhớ cả sở thích của mình từ lần trước
+[*] {staff} hỏi han nhẹ nhàng, làm mình thấy thoải mái ngay từ đầu
+[*] Nhân viên lễ phép, luôn hỏi ý khách trước khi làm bước tiếp theo
+[*] {staff} không ngại giải thích lại khi mình chưa hiểu
+[*] Lễ tân vui vẻ, nhiệt tình giới thiệu mà không ép
+[*] {staff} biết lắng nghe, mình nói gì cũng ghi nhận
+[*] Nhân viên đối xử với khách lớn tuổi rất chu đáo
+[*] {staff} nhẹ nhàng xin lỗi khi lỡ làm mình giật mình
+[*] Cả tiệm phục vụ tận tâm, ai cũng niềm nở
+[*] {staff} giữ thái độ chuyên nghiệp dù tiệm rất đông
+[*] Nhân viên dặn dò kỹ, còn nhắn lại hướng dẫn qua Zalo
+[*] {staff} góp ý thẳng thắn nhưng lịch sự, không làm mình phật ý
+[*] Lễ tân hỗ trợ mình gửi đồ và chỉ chỗ ngồi rất ân cần
+[*] {staff} tư vấn rất có tâm, chỉ cho mình kiểu nào hợp với mình
+[*] {staff} nói chuyện nhẹ nhàng, hỏi han suốt buổi xem mình có thấy dễ chịu không
+[*] Nhân viên niềm nở từ lúc mình bước vào
+[*] {staff} rất kiên nhẫn dù mình đổi ý mấy lần
+[*] Mấy bạn ở đây dễ thương, phục vụ chu đáo
+[*] {staff} giải thích kỹ từng bước trước khi làm
+[*] Lễ tân chào hỏi lịch sự, rót nước mời mình
+[*] {staff} không hề chèo kéo mua thêm gói này gói kia
+[*] {staff} dặn dò cách chăm sóc sau khi làm rất cẩn thận
+[*] Thái độ phục vụ chuyên nghiệp, lúc nào cũng tươi cười
+[*] {staff} hỏi ý mình trước từng bước rồi mới làm
+[*] {staff} tâm lý lắm, thấy mình mệt nên mở nhạc nhẹ cho nghỉ
+[*] Chị chủ tiệm thân thiện, nhớ cả tên mình dù mới đến lần thứ hai
+[*] {staff} trả lời tin nhắn nhiệt tình khi mình hỏi trước
+[*] Ai cũng nhẹ nhàng, lịch sự, không có cảm giác bị coi thường
+[*] {staff} vui tính, nói chuyện duyên nên cả buổi rất thoải mái
+[*] Nhân viên cư xử lễ phép, dạ thưa đàng hoàng
+[*] {staff} tư vấn thật lòng, bảo mình chưa cần làm thêm liệu trình nào
+[*] {staff} lắng nghe mình kể kỹ mong muốn rồi mới đưa ra gợi ý
+[*] Bạn lễ tân hỗ trợ đổi lịch giúp mình rất nhiệt tình
+[*] Cả tiệm ai cũng thân thiện như người nhà
+[*] {staff} chu đáo, còn chỉnh gối và đắp khăn cho mình
+[*] {staff} không ngại trả lời cả đống câu hỏi của mình
+[*] Thái độ nhân viên làm mình thấy được tôn trọng
+[*] {staff} hỏi thăm lại qua tin nhắn mấy hôm sau, rất có tâm
+[hair] {staff} nhiệt tình chỉ cách tự sấy tạo kiểu ở nhà
+[nail] {staff} kiên nhẫn ngồi chọn màu cùng mình cả buổi
+[skin] {staff} giải thích tình trạng da cho mình rất dễ hiểu
+[spa] {staff} nhẹ nhàng hỏi mình muốn tập trung vùng nào trước
+[other] {staff} trấn an mình suốt vì lần đầu mình làm nên hơi sợ
+
+@SA-
+[*] {staff} chẳng hỏi han gì, cứ thế làm theo ý mình
+[*] Nhân viên thái độ như ban ơn cho khách
+[*] Mình không mua thêm gì là {staff} mặt lạnh tanh luôn
+[*] Thái độ còn tệ hơn cả lần trước mình đến
+[*] {staff} chen ngang lúc mình đang nói, chẳng thèm nghe hết
+[*] Lễ tân mải lướt điện thoại, khách đứng trước quầy cũng không ngẩng lên
+[*] {staff} nói chuyện kiểu dạy đời, nghe rất khó chịu
+[*] Mình xin đổi người làm thì cả tiệm tỏ thái độ ra mặt
+[*] Không ai giải thích gì, hỏi thì bảo cứ làm đi rồi biết
+[*] {staff} ép mình ký vào phiếu làm liệu trình dài hạn
+[*] Nhân viên nói to, cười đùa suốt trong lúc khách đang nghỉ
+[*] Phục vụ thiếu chuyên nghiệp, gọi khách bằng "ê"
+[*] {staff} trả lời qua loa rồi quay đi làm việc khác
+[*] Nhân viên thì thầm bàn tán về khách, mình nghe hết
+[*] {staff} giục mình quyết nhanh vì còn khách khác
+[*] Nhân viên khó chịu ra mặt khi mình hỏi về bảo hành
+[*] {staff} không thèm giải thích, chỉ bảo cứ yên tâm
+[*] Thái độ nhân viên làm mình thấy mình như người làm phiền
+[*] {staff} cáu khi mình xin tạm dừng để nghe điện thoại
+[*] Lễ tân lạnh lùng, không một lời chào
+[*] {staff} trả lời nhát gừng, hỏi thêm thì tỏ vẻ phiền
+[*] Nhân viên không chào, không cười, làm xong cũng không nói câu nào
+[*] {staff} đổ lỗi cho khách khi có chuyện không như ý
+[*] Lễ tân nói chuyện cộc cằn với cả mẹ mình
+[*] {staff} liên tục giục mình nhanh lên vì sắp tới giờ nghỉ
+[*] Nhân viên coi thường khách mặc đồ đơn giản
+[*] {staff} không tôn trọng yêu cầu riêng tư của khách
+[*] Hỏi về quy trình thì bị gạt đi, bảo không cần biết
+[*] Thái độ chảnh chọe, gọi mãi mới thèm quay lại
+[*] {staff} to tiếng với mình chỉ vì mình hỏi lại một câu
+[*] Nhân viên mải tán gẫu, quên luôn dặn dò khách
+[*] {staff} cứ mời mua thêm sản phẩm đến mức mình khó chịu
+[*] {staff} vừa làm vừa nghe điện thoại, chẳng để ý gì đến khách
+[*] Lễ tân trả lời cộc lốc, hỏi gì cũng nhát gừng
+[*] {staff} liên tục chèo kéo mua thêm gói dưỡng, từ chối mãi vẫn nói
+[*] Nhân viên tụm lại nói chuyện riêng rất to ngay cạnh khách
+[*] {staff} tỏ vẻ khó chịu khi mình nhờ chỉnh lại một chút
+[*] Mới bước vào hỏi thăm đã bị nhìn từ đầu tới chân
+[*] {staff} làm mặt nặng mày nhẹ suốt buổi
+[*] Mình góp ý nhẹ nhàng thì bị cãi lại tay đôi
+[*] Nhân viên không chào hỏi, chỉ tay ra ghế bảo ngồi đó
+[*] {staff} nói trống không, rất thiếu tôn trọng khách
+[*] {staff} gạt phăng ý kiến của mình, bảo cứ để em lo
+[*] Thái độ phục vụ hời hợt, như làm cho xong việc
+[*] Bị lễ tân nói kháy chỉ vì đến mà không đặt lịch
+[*] {staff} than mệt và cằn nhằn suốt lúc làm
+[*] Hỏi gì cũng ậm ừ cho qua
+[*] {staff} bỏ đi giữa chừng để tiếp người quen, không nói một câu
+[*] Nhân viên nói xấu khách vừa về ngay trước mặt mình
+[*] {staff} cáu gắt khi mình xin xem lại mẫu
+[*] Thái độ thay đổi hẳn khi mình không mua thêm sản phẩm
+[*] Chủ tiệm quát nhân viên ầm ĩ ngay trước mặt khách
+[*] {staff} vừa làm vừa nhai kẹo cao su, nói chuyện rất bỗ bã
+[*] Nhắn tin hỏi trước thì bị seen không trả lời
+[hair] {staff} chê tóc mình hư tổn để dụ làm thêm phục hồi
+[skin] {staff} chê da mình xấu để ép mua liệu trình
+[nail] {staff} vừa làm móng vừa xem phim trên điện thoại, mình hỏi cũng chẳng buồn trả lời
+[spa] {staff} nói chuyện điện thoại oang oang ngay trong phòng massage
+
+@SA~
+[*] {staff} chủ yếu tập trung làm, thỉnh thoảng hỏi một hai câu
+[*] Nhân viên hướng dẫn mình thay đồ rồi vào phòng
+[*] {staff} hỏi mình có muốn làm thêm gì không
+[*] Thái độ thì cũng bình thường như mọi chỗ
+[*] Lễ tân giới thiệu chương trình thẻ thành viên của tiệm
+[*] Nhân viên nói chuyện xã giao vài câu
+[*] {staff} nói chuyện vừa đủ, không quá thân thiện cũng không lạnh nhạt
+[*] Lễ tân hỏi mình đã đặt lịch chưa rồi ghi tên
+[*] {staff} hỏi mình muốn nghe nhạc gì
+[*] Nhân viên làm việc theo đúng quy trình của tiệm
+[*] {staff} chỉ hỏi vài câu về sở thích rồi làm
+[*] Nhân viên giới thiệu sơ qua các dịch vụ chính
+[*] {staff} hỏi mình có muốn đổi sang loại khác không
+[*] Thái độ phục vụ không có gì nổi bật
+[*] Nhân viên chào khách theo kiểu thông thường
+[*] {staff} trao đổi với mình bằng giọng miền Nam, nghe cũng quen
+[*] Lễ tân đưa thực đơn dịch vụ để mình xem
+[*] {staff} hỏi mình làm nghề gì, nói chuyện qua lại vài câu
+[*] Nhân viên hướng dẫn mình chỗ cất đồ
+[*] {staff} hỏi mình muốn nói chuyện hay muốn nghỉ ngơi
+[*] Nhân viên giới thiệu tên trước khi bắt đầu
+[*] Lễ tân đọc lại các dịch vụ mình đã chọn
+[*] {staff} có trao đổi qua về sản phẩm sẽ dùng
+[*] Nhân viên hướng dẫn mình chọn mẫu trên máy tính bảng
+[*] Phục vụ đúng mực, không quá nhiệt tình
+[*] {staff} chỉ hỏi những câu cần thiết rồi làm
+[*] Lễ tân ghi chú yêu cầu của mình vào sổ
+[*] Nhân viên nói chuyện vừa phải, không thân cũng không xa
+[*] Nhân viên ít nói, làm xong thì thôi
+[*] {staff} có hỏi mình muốn làm kiểu gì rồi bắt đầu luôn
+[*] Thái độ nhân viên bình thường, không có gì đặc biệt
+[*] Lễ tân hướng dẫn mình điền thông tin vào phiếu khách hàng
+[*] {staff} giới thiệu qua mấy mẫu đang được nhiều người chọn
+[*] {staff} có gợi ý thêm gói ủ dưỡng nhưng mình không làm
+[*] {staff} đọc lại yêu cầu của mình một lượt trước khi làm
+[*] Phục vụ ở mức vừa phải, không nhiệt tình lắm nhưng cũng không khó chịu
+[*] Thái độ nhân viên thì tùy người, hôm mình đi gặp bạn bình thường
+[*] {staff} hỏi mình hay dùng sản phẩm gì ở nhà
+[*] Nhân viên chỉ trao đổi vài câu cần thiết
+[*] Lễ tân hỏi tên và số điện thoại để lưu thông tin
+[*] {staff} hỏi mình có bị dị ứng gì không trước khi làm
+[*] Nhân viên phần lớn là các bạn trẻ, nói chuyện kiểu bình thường
+[*] Cách phục vụ cũng như những chỗ khác
+[*] {staff} nói qua về quy trình rồi bắt đầu làm
+[skin] {staff} hỏi mình về loại da và thói quen chăm sóc
+[hair] {staff} hỏi mình muốn giữ độ dài bao nhiêu
+[nail] {staff} đưa bảng màu cho mình tự chọn

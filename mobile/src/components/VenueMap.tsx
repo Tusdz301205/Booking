@@ -4,8 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, space, type } from '../theme';
 
 export interface VenueMapProps {
-  latitude: number;
-  longitude: number;
   title: string;
   description: string;
   onPress: () => void;

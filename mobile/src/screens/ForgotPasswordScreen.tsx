@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { authApi } from '../api/auth';
 import AuthField from '../components/AuthField';
-import AuthResult from '../components/AuthResult';
 import AuthScreenLayout from '../components/AuthScreenLayout';
 import { editorial } from '../components/editorialArt';
 import { space } from '../theme';
 import { AppButton, Notice } from '../ui';
-import type { RootStackParamList } from '../navigation/RootStack';
+import type { AuthStackParamList } from '../navigation/authTypes';
+import { captureApiSession, isApiSessionCurrent } from '../api/client';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'ForgotPassword'>;
+type Props = NativeStackScreenProps<AuthStackParamList, 'ForgotPassword'>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,34 +20,35 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const lifecycle = useRef({ active: true, busy: false }), renderedLease = captureApiSession();
+  useEffect(() => { const life = { active: true, busy: false }; lifecycle.current = life; return () => { life.active = false; }; }, []);
+  const blocked = () => !lifecycle.current.active || lifecycle.current.busy || !isApiSessionCurrent(renderedLease);
+  const validEmail = email.trim().length <= 254 && EMAIL_PATTERN.test(email.trim());
 
   const submit = async () => {
+    if (blocked()) return;
     setSubmitted(true);
     setError(null);
-    if (!EMAIL_PATTERN.test(email.trim())) return;
+    if (!validEmail) return;
+    const life = lifecycle.current, lease = captureApiSession(); life.busy = true;
+    const current = () => lifecycle.current === life && life.active && isApiSessionCurrent(lease);
     setLoading(true);
     try {
-      await authApi.forgotPassword(email.trim().toLowerCase());
-      setSent(true);
+      const normalizedEmail = email.trim().toLowerCase();
+      const result = await authApi.requestRecoveryCode(normalizedEmail, lease);
+      if (current()) { const now = Date.now(); navigation.navigate('ResetPassword', { requestId: result.requestId, email: normalizedEmail, expiresAt: now + result.expiresIn * 1000, resendAt: now + result.resendAfter * 1000 }); }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Không thể gửi yêu cầu. Vui lòng thử lại.');
+      if (current()) setError(reason instanceof Error ? reason.message : 'Không thể gửi yêu cầu. Vui lòng thử lại.');
     } finally {
-      setLoading(false);
+      if (lifecycle.current === life && life.active) { life.busy = false; setLoading(false); }
     }
   };
 
   return (
-    <AuthScreenLayout image={editorial.authRecovery} title="Quên mật khẩu" subtitle="Nhập email đã đăng ký. BeautyBook sẽ gửi liên kết đặt lại mật khẩu nếu tài khoản tồn tại." onBack={() => navigation.goBack()}>
-      {sent ? (
-        <AuthResult icon="mail-open-outline" title="Kiểm tra hộp thư của bạn" message="Yêu cầu đã được tiếp nhận. Liên kết đặt lại mật khẩu có hiệu lực trong 30 phút." actionLabel="Về trang đăng nhập" onAction={() => navigation.navigate('Login')} />
-      ) : (
-        <>
-          <AuthField label="Email" icon="mail-outline" value={email} onChangeText={setEmail} placeholder="email@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={() => void submit()} error={submitted && !EMAIL_PATTERN.test(email.trim()) ? 'Vui lòng nhập email hợp lệ.' : undefined} />
-          {!!error && <Notice tone="error" message={error} style={styles.notice} />}
-          <AppButton label="Gửi liên kết đặt lại" loading={isLoading} onPress={() => void submit()} />
-        </>
-      )}
+    <AuthScreenLayout image={editorial.authRecovery} title="Quên mật khẩu" subtitle="Nhập email đã đăng ký để nhận mã xác nhận gồm 6 chữ số. Mã có hiệu lực trong 10 phút." onBack={() => { if (!blocked()) navigation.canGoBack() ? navigation.goBack() : navigation.replace('Login'); }}>
+      <AuthField label="Email" icon="mail-outline" value={email} editable={!isLoading} maxLength={254} onChangeText={value => { if (!blocked()) setEmail(value); }} placeholder="email@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="send" onSubmitEditing={() => void submit()} error={submitted && !validEmail ? 'Vui lòng nhập email hợp lệ.' : undefined} />
+      {!!error && <Notice tone="error" message={error} style={styles.notice} />}
+      <AppButton label="Gửi mã xác nhận" loading={isLoading} onPress={() => void submit()} />
     </AuthScreenLayout>
   );
 }

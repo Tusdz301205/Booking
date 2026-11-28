@@ -1,0 +1,11 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomInt}=require('node:crypto'),{reviewSetup:setup}=require('./review-fixture.cjs'),{harness}=require('./web-auth-harness.cjs');
+test('Web self-profile adapter persists only current actor fields across all three Web roles, refreshes display name and rejects forged or unsupported input',async()=>{
+ const {app,db,f,customer,call}=await setup();try{
+  const base=await app.getUrl(),receptionist=await f.account('RECEPTIONIST',{businessId:f.business.id,branchId:f.branch.id}),admin=await f.account('PLATFORM_ADMIN'),foreignBefore=await db.user.findUnique({where:{id:customer.user.id}});
+  for(const who of [{user:f.ownerUser,token:f.ownerToken},receptionist,admin]){const context=await(await call('GET','auth/context',undefined,who.token)).json(),h=harness({transport:(url,config)=>{const p=new URL(url);return fetch(base+p.pathname+p.search,config);}});h.setSession({...context,accessToken:who.token});assert.equal((await h.api.usersApi.getMe()).id,who.user.id);const data={fullName:'TEST ONLY updated profile',phone:'+84'+String(randomInt(100000000,999999999)),address:'TEST ONLY synthetic address',dateOfBirth:'2000-02-29'},saved=await h.api.usersApi.updateMe(data);assert.equal(saved.id,who.user.id);assert.equal(saved.fullName,data.fullName);assert.equal(saved.dateOfBirth,data.dateOfBirth);assert.equal(h.store.getState().user.fullName,data.fullName);const read=await h.api.usersApi.getMe();for(const key of Object.keys(data))assert.equal(read[key],data[key]);
+   for(const forged of [{...data,userId:customer.user.id},{...data,role:'PLATFORM_ADMIN'},{...data,gender:'OTHER'},{...data,staffBio:'forged'},{...data,dateOfBirth:'2001-02-29'},{...data,dateOfBirth:'2999-01-01'},{...data,fullName:' '}])await assert.rejects(()=>h.api.usersApi.updateMe(forged),error=>error.status===400);
+   const cleared=await h.api.usersApi.updateMe({phone:null,address:null,dateOfBirth:null});assert.equal(cleared.phone,null);assert.equal(cleared.address,null);assert.equal(cleared.dateOfBirth,null);assert.equal((await db.user.findUnique({where:{id:who.user.id}})).fullName,data.fullName);
+  }
+  const foreignAfter=await db.user.findUnique({where:{id:customer.user.id}});assert.deepEqual(foreignAfter,foreignBefore);
+ }finally{await app.close();}
+});

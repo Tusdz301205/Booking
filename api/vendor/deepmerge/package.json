@@ -1,0 +1,9 @@
+{
+  "name": "deepmerge",
+  "version": "4.3.1-glowme.1",
+  "description": "Local security patch of deepmerge 4.3.1; upstream has no patched release",
+  "main": "index.cjs",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "repository": "https://github.com/TehShrike/deepmerge"
+}

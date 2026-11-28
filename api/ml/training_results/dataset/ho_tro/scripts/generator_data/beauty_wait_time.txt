@@ -1,0 +1,172 @@
+# Beauty Services ABSA - mệnh đề WAIT_TIME (chờ đến lượt, trễ hẹn, đúng giờ).
+# Thời gian làm dịch vụ ({dur}) KHÔNG phải thời gian chờ.
+# Định dạng: "@<NHÃN> [<NHÃN> ...]" mở một khối; mỗi dòng "[phạm vi] câu".
+# Mã nhãn: SQ=SERVICE_QUALITY, SA=STAFF_ATTITUDE, WT=WAIT_TIME, PR=PRICE; + tích cực, - tiêu cực, ~ trung tính.
+# Phạm vi: cut, chem, hair (=cut|chem), nail, spa, skin, other, * (mọi dịch vụ).
+# Slot: {svc} {staff} {price} {price2} {wl} {ws} {wm} {late} {time} {dur}
+
+@WT+
+[*] Hẹn {time}, mình tới là vào làm ngay
+[*] Mất {ws} là đã tới lượt mình
+[*] Tiệm đông khách mà vẫn sắp xếp để mình không phải chờ
+[*] Tới nơi đã có người chuẩn bị sẵn ghế cho mình
+[*] Không phải chờ đợi như lúc đi tiệm khác
+[*] Đặt lịch online, đến đúng giờ là được phục vụ liền
+[*] Giờ hẹn được giữ chính xác, không xê dịch phút nào
+[*] Mình đến không báo trước mà cũng được làm luôn
+[*] Chờ {ws}, nhanh hơn mình nghĩ
+[*] Đến giờ hẹn là có người gọi tên liền, không phải ngồi đợi
+[*] Đúng hẹn tuyệt đối, ai bận rộn như mình rất thích
+[*] Tiệm gọi điện xác nhận lịch nên tới nơi không phải chờ
+[*] Thứ bảy mà vẫn không phải chờ, quá bất ngờ
+[*] Không phải đợi lâu, tới lượt rất nhanh
+[*] Mình tới trước giờ hẹn một chút đã được mời vào làm
+[*] Tiệm canh giờ rất chuẩn, hết khách trước là tới mình liền
+[*] Không có cảnh khách ngồi chờ dài như nhiều tiệm khác
+[*] Vừa bước vào là có người tiếp nhận và làm ngay
+[*] Giữ đúng lịch hẹn, không bắt khách đợi
+[*] Đi tối thứ sáu mà cũng không phải chờ
+[*] Lịch hẹn được sắp xếp khoa học nên không ai phải đợi lâu
+[*] Mình chỉ chờ {ws}, rất nhanh
+[*] Đến đúng {time}, ngồi xuống là bắt đầu luôn
+[*] Không phải ngồi chờ, có lịch là có người làm
+[*] Được phục vụ ngay dù không đặt lịch trước
+[*] Từ lúc vào tới lúc bắt đầu làm chỉ mất {ws}
+[*] Lần nào hẹn cũng đúng giờ, chưa phải chờ bao giờ
+[*] Gọi trước mười phút, tới nơi là có ghế trống chờ sẵn
+[*] Tiệm báo trước nên mình đến đúng lúc, không phải đợi
+[*] Mình vừa ngồi xuống ghế chờ thì đã được gọi tên
+[*] Tiệm sắp lịch khéo nên khách gần như không phải đợi
+[*] Đến muộn năm phút so với giờ hẹn mà vẫn được làm ngay, không phải xếp lại
+[*] Tới nơi thấy ghế trống sẵn, bắt tay vào làm liền
+[*] Giờ cao điểm mà vẫn không phải chờ lâu, rất bất ngờ
+[*] Không mất thời gian ngồi đợi như mình lo
+[*] Mình chỉ kịp cất túi là đến lượt
+[*] Hẹn qua điện thoại, tới đúng giờ là có người làm liền
+[*] Tiệm đúng hẹn từng phút, khách không phải sốt ruột
+[*] Mình hay đi buổi sáng nên lần nào cũng được làm ngay
+[*] Có thêm thợ phụ nên khách không phải chờ đến lượt
+[*] Tiệm báo giờ trống chính xác nên đến là làm luôn
+[*] Đợi chưa hết một ly nước đã tới lượt mình
+[*] Lịch hẹn được giữ đúng dù tiệm khá đông
+[*] Vào làm sớm hơn cả giờ hẹn vì thợ rảnh tay
+[*] Đến là được làm luôn, không phải chờ phút nào
+[*] Đặt lịch {time} thì đúng {time} đã có người ra đón
+[*] Đi giờ trưa vắng khách nên được phục vụ ngay
+[*] Chỉ ngồi đợi {ws} là tới lượt
+[*] Tiệm làm đúng hẹn, không để khách phải chờ
+[*] Book qua app nên tới nơi là vào ghế liền
+[*] Cuối tuần đông mà mình chỉ phải chờ {ws}
+[*] Đúng giờ hẹn là bắt đầu, rất đúng giờ
+[*] Lần nào tới cũng không phải xếp hàng
+[*] Vừa gửi xe xong đã có bạn ra mời vào làm
+[*] Có lịch hẹn nên không phải chờ đợi gì
+[*] Tới sớm hơn giờ hẹn mười phút mà vẫn được làm sớm luôn
+[*] Không phải ngồi chờ lâu như mấy tiệm khác
+[*] Thời gian chờ gần như bằng không
+[*] Có chờ một chút nhưng không đáng kể
+[*] Không phải chờ, riêng phần {svc} mất {dur}
+[*] Vào ghế ngay khi tới, cả buổi {svc} kéo dài {dur}
+
+@WT-
+[*] Đợi gần hết buổi trưa mới tới lượt
+[*] Đặt lịch online xong tới nơi lại bảo chưa có tên, chờ thêm {wl}
+[*] Chờ đợi mệt mỏi, cả buổi chỉ ngồi nhìn đồng hồ
+[*] Trễ giờ hẹn mà không ai thông báo hay xin lỗi
+[*] Hẹn sáng mà gần trưa mới được làm
+[*] Thời gian chờ còn lâu hơn mình dự tính rất nhiều
+[*] Đông quá nên mình phải chờ {wl}
+[*] Mình tới đúng giờ mà phải đợi khách quen của thợ làm trước
+[*] Chờ tới lượt thôi đã mất {wl}
+[*] Chờ lâu đến mức uống hết hai ly nước vẫn chưa tới lượt
+[*] Ngồi chờ {wl} mà không ai đoái hoài
+[*] Gọi điện báo sẽ tới đúng giờ, vậy mà vẫn phải chờ {wl}
+[*] Tới lượt còn bị chen ngang, chờ thêm {wl} nữa
+[*] Không đặt lịch thì xác định chờ cả buổi
+[*] Tới nơi mới biết lịch bị nhầm, đứng chờ {wl}
+[*] Chờ mòn mỏi, hỏi mấy lần đều bảo sắp tới rồi
+[*] Mình đặt {time} mà {late} sau vẫn còn ngồi ghế chờ
+[*] Phải đợi thợ chính làm xong cho khách quen mới tới mình
+[*] Tiệm nhận quá nhiều khách một lúc, ai cũng phải chờ
+[*] Ngồi đợi tới mức buồn ngủ vẫn chưa được gọi
+[*] Đến từ sớm mà gần trưa mới tới lượt
+[*] Lần nào đi cũng phải chờ {wl}
+[*] Tiệm hẹn giờ cho có, khách tới vẫn phải xếp hàng
+[*] Cầm số thứ tự mà chờ {wl} vẫn chưa tới
+[*] Bị trễ hẹn {late} vì thợ đi muộn
+[cut] Mình phải đợi {wl} chỉ để được gội trước khi cắt
+[*] Tiệm báo mười phút nữa, cuối cùng chờ {wl}
+[*] Giờ hẹn bị lùi liên tục, mất cả buổi chiều chỉ để chờ
+[*] Chờ quá lâu nên mình phải gọi điện hủy cuộc hẹn tiếp theo
+[*] Hẹn rồi mà tới nơi còn hai khách xếp trước, chờ dài
+[*] Tiệm nhận khách vãng lai chen vào giờ hẹn của mình
+[*] Chờ đến mức điện thoại hết pin mà vẫn chưa được làm
+[*] Mình phải hỏi đến lần thứ ba mới được sắp xếp vào ghế
+[*] Đặt lịch trước một tuần vẫn bị chờ như khách không hẹn
+[*] Chờ {wl} trong khi thợ còn đứng nói chuyện điện thoại
+[*] Lịch hẹn bị quên, tới nơi lại phải ngồi chờ thêm
+[*] Cả buổi chiều chỉ để đợi tới lượt
+[*] Tiệm hứa năm phút, rốt cuộc gần hết buổi
+[*] Ngồi đợi lâu quá nên trễ cả cuộc hẹn sau đó
+[*] Chờ tới lượt mà như chờ xe buýt giờ tan tầm
+[*] Mình tới sớm hơn giờ hẹn mà vẫn phải chờ quá giờ hẹn {late}
+[*] Ai quen thì được làm trước, khách mới thì ngồi chờ
+[*] Hôm nào đi cũng chờ, chưa lần nào được làm đúng giờ
+[*] Trễ hẹn {late} mà không có lấy một tin nhắn báo trước
+[*] Đặt lịch trước hai ngày mà tới nơi vẫn phải ngồi chờ {wl}
+[*] Chờ {wl} mới tới lượt, ngồi tới mỏi lưng
+[*] Hẹn {time} mà trễ hẳn {late} mới được làm
+[*] Khách đến sau lại được làm trước, mình ngồi chờ dài cổ
+[*] Bị trễ hẹn {late}, không ai báo trước câu nào
+[*] Ngồi đợi {wl} vì tiệm chỉ có hai người làm
+[*] Đến đúng giờ đặt nhưng phải đợi khách trước xong, mất thêm {wl}
+[*] Cuối tuần chờ lâu khủng khiếp
+[*] Tới lượt rồi còn bị bắt chờ thêm vì thợ đi ăn trưa
+[hair] Riêng xếp hàng chờ gội cũng mất {wl}
+[*] Lịch hẹn chẳng có tác dụng gì, tới nơi vẫn phải chờ
+[*] Chờ mãi chưa tới lượt, mình suýt bỏ về
+[*] Bị dời lịch hẹn liên tục, tới nơi lại phải chờ thêm {wl}
+[*] Thời gian chờ quá lâu so với lịch đã hẹn
+[*] Chờ {wl} mới tới lượt, còn làm thì mất {dur}
+[*] Phải chờ {wl} mới được gọi tên, còn {svc} thì mất {dur}
+
+@WT~
+[*] Chờ {wm}, trong lúc đó mình lướt điện thoại
+[*] Tiệm có khu ghế chờ cho khách đến trước giờ hẹn
+[*] Hôm mình đi chờ {wm}, nghe nói cuối tuần thì lâu hơn
+[*] Đến lúc {time}, đợi {wm} thì vào làm
+[*] Thời gian chờ thì như mọi nơi
+[*] Mình tới thì phải chờ một khách trước làm xong
+[*] Hôm đó chờ {wm} vì đang có khách
+[*] Lúc mình đến thì thợ đang làm dở cho người khác nên đợi một lúc
+[*] Chờ {wm} thì bắt đầu
+[*] Tiệm có xếp thứ tự theo giờ đến
+[*] Mình đợi {wm}, ngồi uống nước xem tạp chí
+[*] Ngày thường thì chờ ít, mình đi hôm qua đợi {wm}
+[*] Đợi một chút để thợ chuẩn bị dụng cụ
+[*] Tiệm có hai người làm nên khách sau thường chờ một lúc
+[*] Hẹn {time}, vào làm sau {wm}
+[*] Thời gian chờ ở mức bình thường
+[*] Đến nơi được báo là phải đợi {wm}
+[*] Mình đến đúng giờ và chờ thêm {wm} cho khách trước xong
+[*] Có lúc phải chờ, có lúc không, tùy giờ đi
+[*] Vào làm sau {wm}, cả quá trình kéo dài {dur}
+[*] Thời gian chờ ở đây cũng như mấy tiệm quanh khu
+[*] Tới giờ hẹn thì vào làm sau ít phút
+[*] Chờ một khoảng ngắn để thợ dọn ghế
+[*] Hôm thứ bảy mình chờ {wm}, ngày thường chắc nhanh hơn
+[*] Tiệm làm theo thứ tự ai đến trước làm trước
+[*] Đợi {wm} thì có người ra gọi
+[*] Mình chờ một lúc vì tiệm đang có khách làm dở
+[*] Có lịch hẹn thì chờ ít, không hẹn thì tùy lúc
+[*] Đến nơi được xếp số thứ tự, đợi {wm}
+[*] Khoảng thời gian chờ vừa đủ để mình xem mẫu
+[*] Mình ngồi chờ {wm} thì tới lượt
+[*] Tiệm làm theo lịch hẹn, khách vãng lai thì xếp theo thứ tự
+[*] Hôm đó đợi {wm}, cũng như mọi tiệm khác
+[*] Lúc tới có hai khách đang chờ trước mình
+[*] Thời gian chờ tùy hôm, mình đi chiều thứ ba đợi {wm}
+[*] Chờ một lát thì được gọi vào
+[*] Mình tới hơi sớm nên ngồi đợi {wm} cho đúng giờ hẹn
+[*] Vào làm sau {wm}, cả buổi {svc} mất {dur}
+[*] Đi giờ cao điểm thì chắc phải chờ, mình đi giờ hành chính chờ {wm}

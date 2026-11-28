@@ -1,0 +1,10 @@
+{
+  "name": "beautybook-mvp48-controls",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Execution controls only; BeautyBook application is not implemented yet",
+  "scripts": {
+    "mvp48:check": "node tools/mvp48/verify-controls.mjs",
+    "mvp48:test-controls": "node --test tools/mvp48/verify-controls.test.mjs"
+  }
+}

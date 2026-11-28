@@ -1,0 +1,246 @@
+{
+  "mobile/AGENTS.md": {
+    "sha256": "9c7b965cfd72ed80c69e22e0f65e972bea8654952aa1d45fe0e7db9c50351827",
+    "canonicalSha256": "9c7b965cfd72ed80c69e22e0f65e972bea8654952aa1d45fe0e7db9c50351827",
+    "historicalSha256": "9c7b965cfd72ed80c69e22e0f65e972bea8654952aa1d45fe0e7db9c50351827"
+  },
+  "mobile/tsconfig.json": {
+    "sha256": "d6a6c010d57c79409786e6e25460f17425be6630eefbb7747fe76ebbff0f7aa3",
+    "canonicalSha256": "d6a6c010d57c79409786e6e25460f17425be6630eefbb7747fe76ebbff0f7aa3",
+    "historicalSha256": "712583ff9cdb4b4e4f9b000a4a56d68db8dc1921cbfbc36d490a3a9f2be3dd72"
+  },
+  "mobile/app.json": {
+    "sha256": "e9f9e751249395125c2c721585b4e0a6d6029840bd2e767069c4a9010de5ff48",
+    "canonicalSha256": "e9f9e751249395125c2c721585b4e0a6d6029840bd2e767069c4a9010de5ff48",
+    "historicalSha256": "51c9384c4b4b82fe0cdd5d43bdce0d858fb73cc0a83d22b56a51f6e554bb1ffa"
+  },
+  "mobile/assets/icon.png": {
+    "sha256": "119462bb78eb240a65c869fc067ee599639b3cb5a41953f25c07b17d2a8c7e0f",
+    "canonicalSha256": "530d1d865bdbac841561a2f9c047cddaced9cdfa081c28ab68b54b52f4f56212",
+    "historicalSha256": "119462bb78eb240a65c869fc067ee599639b3cb5a41953f25c07b17d2a8c7e0f"
+  },
+  "mobile/assets/android-icon-foreground.png": {
+    "sha256": "9e3d0315a33c6799de601dd34cd8bf8cc3a8d16f3bf75592baec2ceb7240b391",
+    "canonicalSha256": "59d7b614c82b9827d039d2c46823346a383912b69ee0a8c3103633691f18075f",
+    "historicalSha256": "9e3d0315a33c6799de601dd34cd8bf8cc3a8d16f3bf75592baec2ceb7240b391"
+  },
+  "mobile/assets/android-icon-background.png": {
+    "sha256": "fb139c2dee362ebf2070e23b96da6fc0d43f8492de38b8af1fd7223e19b5861d",
+    "canonicalSha256": "0503e743844cf80945ce9796e5d4e727db860444c8b1462ca881a4b953984360",
+    "historicalSha256": "fb139c2dee362ebf2070e23b96da6fc0d43f8492de38b8af1fd7223e19b5861d"
+  },
+  "mobile/assets/android-icon-monochrome.png": {
+    "sha256": "6371fc2c12e33ad2215a86c281db3d682a81bebe7c957a842c13b8bf00cceb83",
+    "canonicalSha256": "723d317f448ed09da6af589a0a412d7593eed1a5aec33599a937ce1c20380d3f",
+    "historicalSha256": "6371fc2c12e33ad2215a86c281db3d682a81bebe7c957a842c13b8bf00cceb83"
+  },
+  "mobile/assets/favicon.png": {
+    "sha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba",
+    "canonicalSha256": "ff3ac4302228e3727590b2819511f66d8ae617eed0976693ed6586f1f5670e27",
+    "historicalSha256": "a4e030697a7571b3e95d31860e4da55d2f98e5e861e2b55e414f45a8556828ba"
+  },
+  "mobile/src/theme/index.ts": {
+    "sha256": "32a24e9bfc8b0e39ec2a1be9c79f54e621fdffe4569455afeaf2de66e3c1b803",
+    "canonicalSha256": "32a24e9bfc8b0e39ec2a1be9c79f54e621fdffe4569455afeaf2de66e3c1b803",
+    "historicalSha256": "3a82d60488aa6460c92f82ac31768d3623cd931f5bfa8cefd681509e349aa5db"
+  },
+  "mobile/src/ui/AppButton.tsx": {
+    "sha256": "6b1f1a9f4700abb634f55f79b92c3ab21c5a70ae770f9975f61c91c7676dc3f6",
+    "canonicalSha256": "6b1f1a9f4700abb634f55f79b92c3ab21c5a70ae770f9975f61c91c7676dc3f6",
+    "historicalSha256": "87e8bd83e1aa2cdf0ef71048a8808546a9bfa1d1b8c53cf1fa7e18a29fc0ce6e"
+  },
+  "mobile/src/ui/TextField.tsx": {
+    "sha256": "5b7663bd116a9b17d739b9a990b4c629c0c772e7e3eabd32aba20bbfd35b27cf",
+    "canonicalSha256": "5b7663bd116a9b17d739b9a990b4c629c0c772e7e3eabd32aba20bbfd35b27cf",
+    "historicalSha256": "5b7663bd116a9b17d739b9a990b4c629c0c772e7e3eabd32aba20bbfd35b27cf"
+  },
+  "mobile/src/ui/IconButton.tsx": {
+    "sha256": "97d77af6b22a1922c8cfd0b6e3a6aae0e5621b91db7288a12c5435d8a4052ce8",
+    "canonicalSha256": "97d77af6b22a1922c8cfd0b6e3a6aae0e5621b91db7288a12c5435d8a4052ce8",
+    "historicalSha256": "96e0591440a8b73c3157d6c33f9e461f11bf3d0d035055139ec7e66a46181d8c"
+  },
+  "mobile/src/ui/Notice.tsx": {
+    "sha256": "1ebae659aa8bae6bd389e5ff09862f4593c554bfdeab5d48d0a9a2b47efc70e8",
+    "canonicalSha256": "1ebae659aa8bae6bd389e5ff09862f4593c554bfdeab5d48d0a9a2b47efc70e8",
+    "historicalSha256": "1ebae659aa8bae6bd389e5ff09862f4593c554bfdeab5d48d0a9a2b47efc70e8"
+  },
+  "mobile/src/components/AuthResult.tsx": {
+    "sha256": "749a5d23d3185090d0bc8674ca1830a5699e12f5b79ff5199095b286280b38bf",
+    "canonicalSha256": "749a5d23d3185090d0bc8674ca1830a5699e12f5b79ff5199095b286280b38bf",
+    "historicalSha256": "749a5d23d3185090d0bc8674ca1830a5699e12f5b79ff5199095b286280b38bf"
+  },
+  "mobile/src/components/AuthField.tsx": {
+    "sha256": "b6d694e9e4a12213dab5bb075549866290a1ae961efb2035e26d845a15f8366b",
+    "canonicalSha256": "b6d694e9e4a12213dab5bb075549866290a1ae961efb2035e26d845a15f8366b",
+    "historicalSha256": "b6d694e9e4a12213dab5bb075549866290a1ae961efb2035e26d845a15f8366b"
+  },
+  "mobile/src/components/AuthScreenLayout.tsx": {
+    "sha256": "3639e8049d8d3cf82a9b884504fcd699780923b26b1e461266b85cee2168e992",
+    "canonicalSha256": "3639e8049d8d3cf82a9b884504fcd699780923b26b1e461266b85cee2168e992",
+    "historicalSha256": "609ff6fb09a8da230049ce30c61c84e75b5405ea25f8ca95b8ba9f0fc7a60354"
+  },
+  "mobile/src/components/editorialArt.ts": {
+    "sha256": "be3392fd83b9c79ec73cf64f47eea152bf516ca8be9ccd47097cd25da3ad34dc",
+    "canonicalSha256": "be3392fd83b9c79ec73cf64f47eea152bf516ca8be9ccd47097cd25da3ad34dc",
+    "historicalSha256": "be3392fd83b9c79ec73cf64f47eea152bf516ca8be9ccd47097cd25da3ad34dc"
+  },
+  "mobile/assets/editorial/home-hero.webp": {
+    "sha256": "61d564c09bd7332151602d0f40fcd323d590386cef00d1d0aa81b28d4de8980c",
+    "canonicalSha256": "4b919e96d5d47127d1f48abe0ef1655bfbb9f021c573a2d4910e232be39b299a",
+    "historicalSha256": "61d564c09bd7332151602d0f40fcd323d590386cef00d1d0aa81b28d4de8980c"
+  },
+  "mobile/assets/editorial/invitation.webp": {
+    "sha256": "7854af6f7ef05e3d84ecc73c31334a1b0a132b84eedba95b8cba2ed351ebd8d0",
+    "canonicalSha256": "7f9807b037dfde28f7eac405f65a98a607eb24d130f6a21dbdcd43f46b92b423",
+    "historicalSha256": "7854af6f7ef05e3d84ecc73c31334a1b0a132b84eedba95b8cba2ed351ebd8d0"
+  },
+  "mobile/assets/editorial/planning.webp": {
+    "sha256": "6f7198c82f90366beaa8a82d5b6d72244485ce50b449ac2cdc52c9ed42b2cb99",
+    "canonicalSha256": "9c1832d8e3accfb2e54745f07c4377adcafd55fa910c04a736dcfb4ef192c885",
+    "historicalSha256": "6f7198c82f90366beaa8a82d5b6d72244485ce50b449ac2cdc52c9ed42b2cb99"
+  },
+  "mobile/assets/editorial/auth-login.webp": {
+    "sha256": "f273f7a48b457645b0dec9ed99b09eaba85f05d965716ff2f0ae17c1351a7365",
+    "canonicalSha256": "e1794363ad786a72af14fff828442b1282c7377e887f5d32c393f5ec7b871c03",
+    "historicalSha256": "f273f7a48b457645b0dec9ed99b09eaba85f05d965716ff2f0ae17c1351a7365"
+  },
+  "mobile/assets/editorial/auth-register.webp": {
+    "sha256": "db7716f0da289b4ae53a747ad66b05e46c16618655c1cae9d7d0161eb25740e2",
+    "canonicalSha256": "37b2a1eaae3f44422c885827c587fd52c90e4669ab28aeb67bc1c5b48cfd4fd2",
+    "historicalSha256": "db7716f0da289b4ae53a747ad66b05e46c16618655c1cae9d7d0161eb25740e2"
+  },
+  "mobile/assets/editorial/auth-recovery.webp": {
+    "sha256": "a2a1b9591169660d0ee5ce77901fd9f7890384acb9bc26877131cdbee3ff3dfb",
+    "canonicalSha256": "c6842f297399604a28f9b48dbfda14d5c05c725c884156b4bb679b94a58bd1a0",
+    "historicalSha256": "a2a1b9591169660d0ee5ce77901fd9f7890384acb9bc26877131cdbee3ff3dfb"
+  },
+  "mobile/assets/editorial/manifest.md": {
+    "sha256": "711eb73bda94d80a41d225a3ede2eb484227968203a08ab93bff0f57309829d0",
+    "canonicalSha256": "711eb73bda94d80a41d225a3ede2eb484227968203a08ab93bff0f57309829d0",
+    "historicalSha256": "711eb73bda94d80a41d225a3ede2eb484227968203a08ab93bff0f57309829d0"
+  },
+  "mobile/src/ui/SheetModal.tsx": {
+    "sha256": "25eafc4665bcbc61c7b769249a52231b6c3dd470e588a9569b96ac412ad86c07",
+    "canonicalSha256": "25eafc4665bcbc61c7b769249a52231b6c3dd470e588a9569b96ac412ad86c07",
+    "historicalSha256": "25eafc4665bcbc61c7b769249a52231b6c3dd470e588a9569b96ac412ad86c07"
+  },
+  "mobile/src/ui/Chip.tsx": {
+    "sha256": "0a9a2f5851a3be4e1e77610354237d9f34bf084b3273447cda0b1b9c8ec2f8d7",
+    "canonicalSha256": "0a9a2f5851a3be4e1e77610354237d9f34bf084b3273447cda0b1b9c8ec2f8d7",
+    "historicalSha256": "0a9a2f5851a3be4e1e77610354237d9f34bf084b3273447cda0b1b9c8ec2f8d7"
+  },
+  "mobile/src/ui/Segmented.tsx": {
+    "sha256": "459bd3f4fe2e9ed75c8789a8f115275a887bd68661d3f1a60e070873cadd139d",
+    "canonicalSha256": "459bd3f4fe2e9ed75c8789a8f115275a887bd68661d3f1a60e070873cadd139d",
+    "historicalSha256": "459bd3f4fe2e9ed75c8789a8f115275a887bd68661d3f1a60e070873cadd139d"
+  },
+  "mobile/src/ui/ArtCover.tsx": {
+    "sha256": "5c2086b942459e6beb051db90fbe61f3bb9ac8218e63d2fe2d07e1c55f275799",
+    "canonicalSha256": "5c2086b942459e6beb051db90fbe61f3bb9ac8218e63d2fe2d07e1c55f275799",
+    "historicalSha256": "5c2086b942459e6beb051db90fbe61f3bb9ac8218e63d2fe2d07e1c55f275799"
+  },
+  "mobile/src/ui/Bits.tsx": {
+    "sha256": "6bb66037ee164e52282d45600dec666108a2422f00f991c5e76bc14a9b0f32a0",
+    "canonicalSha256": "6bb66037ee164e52282d45600dec666108a2422f00f991c5e76bc14a9b0f32a0",
+    "historicalSha256": "6bb66037ee164e52282d45600dec666108a2422f00f991c5e76bc14a9b0f32a0"
+  },
+  "mobile/src/ui/States.tsx": {
+    "sha256": "7f7ad0d97f70b9cc6ea2e772f878cc14d84131cb86cba5cb343ecef7bdda190b",
+    "canonicalSha256": "7f7ad0d97f70b9cc6ea2e772f878cc14d84131cb86cba5cb343ecef7bdda190b",
+    "historicalSha256": "7f7ad0d97f70b9cc6ea2e772f878cc14d84131cb86cba5cb343ecef7bdda190b"
+  },
+  "mobile/src/components/categoryArt.ts": {
+    "sha256": "cbce39622d90ff33d3ae412305758f05f9e230741090e5bb8dc2c699b362d8ab",
+    "canonicalSha256": "cbce39622d90ff33d3ae412305758f05f9e230741090e5bb8dc2c699b362d8ab",
+    "historicalSha256": "cbce39622d90ff33d3ae412305758f05f9e230741090e5bb8dc2c699b362d8ab"
+  },
+  "mobile/assets/illustrations/hair.webp": {
+    "sha256": "7c79612cbf2eee4cb060bcb5c7943a71845dfdabfaa9a133f57ae37be40045bb",
+    "canonicalSha256": "aad13284952e666eac38ab8bb67da739cd27a79c9cc6b77205da0745d38e1749",
+    "historicalSha256": "7c79612cbf2eee4cb060bcb5c7943a71845dfdabfaa9a133f57ae37be40045bb"
+  },
+  "mobile/assets/illustrations/hair-men.jpg": {
+    "sha256": "0d82e3a16f466f30956e15f0a086d215d9bd13bb258a33744779151e9df8b6ea",
+    "canonicalSha256": "ce7816506d3700aa86b47fec85d45377d7d58cd5bcb0766860730f00871b7b26",
+    "historicalSha256": "0d82e3a16f466f30956e15f0a086d215d9bd13bb258a33744779151e9df8b6ea"
+  },
+  "mobile/assets/illustrations/hair-removal.jpg": {
+    "sha256": "b5d1883d0443f637d3452ac5c458815a00bc66ca17dc367e6949f09aa0c8bc6e",
+    "canonicalSha256": "942ccb469d173a2e01d9da72e65d3639c5d7db3a8197c73b00011d9a427cf86b",
+    "historicalSha256": "b5d1883d0443f637d3452ac5c458815a00bc66ca17dc367e6949f09aa0c8bc6e"
+  },
+  "mobile/assets/illustrations/nails.webp": {
+    "sha256": "83a9bcc78ac41149e14a56a015c27ce5a806334087db0088199adfa8c8ae498e",
+    "canonicalSha256": "c7bcd5852c77b2d1243f315f4bfa617c3be0b48e35809b401427d41908a30366",
+    "historicalSha256": "83a9bcc78ac41149e14a56a015c27ce5a806334087db0088199adfa8c8ae498e"
+  },
+  "mobile/assets/illustrations/gel-polish.jpg": {
+    "sha256": "b3755326990fc6e2523beabb84680abe699c86bd516cef45e513c0e122979b82",
+    "canonicalSha256": "a34eed5e1b6b42432f333bf2a1c851e627dfc76fc479a6dea67e419703c6e47d",
+    "historicalSha256": "b3755326990fc6e2523beabb84680abe699c86bd516cef45e513c0e122979b82"
+  },
+  "mobile/assets/illustrations/skin.webp": {
+    "sha256": "29e24b779abec15c0819509a981944db1e596b4346e1fab51f9d239a2967d78a",
+    "canonicalSha256": "6b5e91492d97f645eda4eb45d5b36d73885749d06520abbadaef90d8914d52b4",
+    "historicalSha256": "29e24b779abec15c0819509a981944db1e596b4346e1fab51f9d239a2967d78a"
+  },
+  "mobile/assets/illustrations/spa.webp": {
+    "sha256": "12a379b9e96c93af188523fc328a087dfc7e1ca4ba452ab2af033ba2fa6651a4",
+    "canonicalSha256": "7c4a310ebc3c47005e2e589fedbf91d7f8c72cd16755598f7db1e8583191167f",
+    "historicalSha256": "12a379b9e96c93af188523fc328a087dfc7e1ca4ba452ab2af033ba2fa6651a4"
+  },
+  "mobile/assets/illustrations/manifest.md": {
+    "sha256": "534c4edf42a40f3aab62d4b8de2751f8686151b39dcbba3e17a06d1abd9936c9",
+    "canonicalSha256": "534c4edf42a40f3aab62d4b8de2751f8686151b39dcbba3e17a06d1abd9936c9",
+    "historicalSha256": "534c4edf42a40f3aab62d4b8de2751f8686151b39dcbba3e17a06d1abd9936c9"
+  },
+  "mobile/src/ui/BrandGradient.tsx": {
+    "sha256": "f93cc36f84a4f3496e760bf683a690a930c4bb697d5cbab6f8426332a5f80e38",
+    "canonicalSha256": "d40e7f50a1c67c8c33c122557b2cec3bc802ac21a743b0357a05a1e6b75ab771",
+    "historicalSha256": "fede4bb5da166ec50a59b3f971ffa98b977bb40f5b521099842439dde413e30e"
+  },
+  "mobile/src/ui/SectionHeader.tsx": {
+    "sha256": "8f75f88dd48d22d6491f0d19c6a2eeecbf66bea0c7ac3b948514869382222ce6",
+    "canonicalSha256": "07b5547ccebd244ea9cd3678d77e29c7fb2edef53e2a9663a5c1d0c4ada13f9e",
+    "historicalSha256": "07b5547ccebd244ea9cd3678d77e29c7fb2edef53e2a9663a5c1d0c4ada13f9e"
+  },
+  "mobile/src/ui/StatusBarShade.tsx": {
+    "sha256": "0f935fdd5acfd5403a258283ec13d10eee3a7ed92680c68e8793b70f3a337a48",
+    "canonicalSha256": "86d054dffdacd10345d289ddf6f07dcf2a03026f2c532de17adad994b1123239",
+    "historicalSha256": "86d054dffdacd10345d289ddf6f07dcf2a03026f2c532de17adad994b1123239"
+  },
+  "mobile/src/ui/StatusPill.tsx": {
+    "sha256": "102164f2c96a286efdbfaeec7dbd7ce9be885b28e6949d261b0ef628e70c4663",
+    "canonicalSha256": "5b43ac79f5e4f0b001fb5cf17330a15e44d0fd0defe337933a85411a4814ba86",
+    "historicalSha256": "5b43ac79f5e4f0b001fb5cf17330a15e44d0fd0defe337933a85411a4814ba86"
+  },
+  "mobile/src/ui/ScreenHeader.tsx": {
+    "sha256": "1142f00ef2a5f7f4cba6f910479789894117d5f6e10d89221b4e84b7844f927b",
+    "canonicalSha256": "63038f307682193e2357b341c88c905b9478c601ddc25cac91bc1f03a8204256",
+    "historicalSha256": "63038f307682193e2357b341c88c905b9478c601ddc25cac91bc1f03a8204256"
+  },
+  "mobile/src/components/discoveryStyles.ts": {
+    "sha256": "9f23f70703244c1d47d1969a8b96c0877a71f16e577c9d2bdf1e2953b379a94a",
+    "canonicalSha256": "5731197da540bfa9114d694cf0a42c6cfafbb7598904186cccbe6191f47e49e4"
+  },
+  "mobile/src/screens/LoginScreen.tsx": {
+    "sha256": "b86d856ebfac6a3758a7b7a26ade106d0bcd349412919f2fcc92ad92aa6dbbbc",
+    "canonicalSha256": "65e245a4c1d4160d9444e0fabe47e510410085f7ac6cfbd7a5d02dffe6388035",
+    "historicalSha256": "65e245a4c1d4160d9444e0fabe47e510410085f7ac6cfbd7a5d02dffe6388035"
+  },
+  "mobile/src/screens/RegisterScreen.tsx": {
+    "sha256": "a470055dd3ca99cd528c9a8e5cfb147343bcaf9804cdc81cfdd8816ee6b74216",
+    "canonicalSha256": "88241568235a6e27fbfa6af649a7395cf318a9119a4d5864e114338415ddd6a7",
+    "historicalSha256": "da995ae2ae24ceb850671f4ee30bafe1dd91097b433a4b2aab5bb87448f9d179"
+  },
+  "mobile/src/screens/ForgotPasswordScreen.tsx": {
+    "sha256": "d3dac469f5f0f2871d625a0472a8dd5026c91bf0e9acadca0adb44ade8f91053",
+    "canonicalSha256": "f222ad651142ba527c02e3d1a25dc23ac41fc8ceb93694fba392eef9b4fa15c8",
+    "historicalSha256": "702c4bd039604c01fc9fa84e95a8be27d19ffefaa575adab1abde5e6c3544300"
+  },
+  "mobile/src/screens/ResetPasswordScreen.tsx": {
+    "sha256": "982cd650858e1e0429a9cc1f3e38b4f6c3ef3cbda61b7791ae85722134976745",
+    "canonicalSha256": "32ec7a63a2f065f6785d8886e4cfc1afd370770537aa16d7a1efc299eee3baf4",
+    "historicalSha256": "a1f8c6bf72b8030c2b0e7f1551850a84596caa9aca4fb06241e9a3f854f62eba"
+  }
+}

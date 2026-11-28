@@ -1,0 +1,6 @@
+﻿const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),{mobilePath}=require('../workspace.cjs');
+function config(dev,origin){const module={exports:{}},code=ts.transpileModule(fs.readFileSync(mobilePath('src/config/api.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;vm.runInNewContext(code,{module,exports:module.exports,URL,require:()=>({Platform:{OS:'android'}}),process:{env:{EXPO_PUBLIC_API_URL:origin}},__DEV__:dev});return module.exports}
+test('release API requires HTTPS; credentials and URL suffixes cannot redirect auth traffic',()=>{
+ for(const origin of [undefined,'http://192.0.2.1/api/v1','https://user:password@example.invalid/api/v1','https://example.invalid/api/v1?redirect=bad','https://example.invalid/api/v1#bad','https://example.invalid/elsewhere'])assert.throws(()=>config(false,origin));
+ assert.equal(config(false,'https://example.invalid/api/v1/').API_BASE_URL,'https://example.invalid/api/v1');assert.equal(config(true,undefined).API_BASE_URL,'http://10.0.2.2:3000/api/v1');assert.equal(config(true,'http://192.0.2.1:3000/api/v1').API_BASE_URL,'http://192.0.2.1:3000/api/v1');
+});

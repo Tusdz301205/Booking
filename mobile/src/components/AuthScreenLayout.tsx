@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fw, layout, radius, space, type } from '../theme';
 import { IconButton } from '../ui';
+import BrandLogo from './BrandLogo';
 import { editorial } from './editorialArt';
 
 interface Props {
@@ -21,11 +22,11 @@ export default function AuthScreenLayout({ title, subtitle, children, onBack, im
     <View style={styles.screen}>
       <View style={styles.hero}>
         <Image source={image} accessible={false} style={styles.heroImage} resizeMode="cover" />
-        <LinearGradient pointerEvents="none" colors={['rgba(58,20,70,0.72)', 'rgba(58,20,70,0.95)']} style={styles.heroVeil} />
+        <LinearGradient pointerEvents="none" colors={['rgba(48,41,31,0.72)', 'rgba(48,41,31,0.95)']} style={styles.heroVeil} />
         <SafeAreaView edges={['top']}>
           <View style={styles.heroRow}>
             <IconButton icon="chevron-back" label="Quay lại" variant="scrim" onPress={onBack} />
-            <Text style={styles.wordmark}>BeautyBook</Text>
+            <BrandLogo style={brandLayout.center} />
             <View style={styles.spacer} />
           </View>
           <View style={styles.heroText}>
@@ -43,6 +44,7 @@ export default function AuthScreenLayout({ title, subtitle, children, onBack, im
   );
 }
 
+const brandLayout = StyleSheet.create({ center: { flex: 1, justifyContent: 'center' } });
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.secondary },
   hero: { paddingBottom: space.xxxl + space.md, overflow: 'hidden' },

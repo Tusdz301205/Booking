@@ -1,0 +1,19 @@
+import React, {useRef, useState} from 'react';
+import {Button, Dialog, Field, Textarea} from '../ui';
+
+export const CHANGE_LABELS = {PENDING: 'Chờ xử lý', APPROVED: 'Đã duyệt', REJECTED: 'Đã từ chối', EXPIRED: 'Hết hạn'};
+export function canReviewChange(request, action) {
+  return ['APPROVED','REJECTED'].includes(action) && request?.status === 'PENDING' && request.pendingEffective === true && !(action === 'REJECTED' && request.rejectionBlockedByViolation);
+}
+export function changeReviewPayload(action, expectedVersion, expectedBookingVersion, note) {
+  if (!['APPROVED','REJECTED'].includes(action) || ![expectedVersion,expectedBookingVersion].every(value => Number.isInteger(value) && value >= 0 && value <= 2147483646)) throw new Error('Yêu cầu hoặc phiên bản lịch hẹn chưa hợp lệ.');
+  const reviewNote = note.normalize('NFC').trim();
+  if (reviewNote.length > 1000 || action === 'REJECTED' && !reviewNote) throw new Error('Nhập ghi chú phản hồi hợp lệ, tối đa 1000 ký tự; từ chối cần lý do.');
+  return {expectedVersion, expectedBookingVersion, ...(reviewNote ? {reviewNote} : {})};
+}
+export default function ChangeDecision({action, expectedVersion, expectedBookingVersion, busy, stale, lateReschedule=false, canEdit, error, onClose, onReload, onConfirm}) {
+  const [exceptionAccepted,setExceptionAccepted]=useState(false),[note, setNote] = useState(''), [validation, setValidation] = useState(''), pending = useRef(busy);pending.current = busy;
+  const editable = () => !pending.current && !stale && canEdit(), close = () => {if (!pending.current && canEdit()) onClose();};
+  const save = event => {event.preventDefault();if (!editable()) return;try {const body = changeReviewPayload(action,expectedVersion,expectedBookingVersion,note);if(action==='APPROVED'&&lateReschedule){if(!exceptionAccepted||!note.trim())throw new Error('Xác nhận ngoại lệ và nhập lý do đồng ý đổi muộn.');body.approveLateReschedule=true;}setValidation('');void onConfirm(body);} catch (problem) {setValidation(problem.message);}};
+  return <Dialog open onClose={close} title={action === 'APPROVED' ? 'Duyệt yêu cầu thay đổi' : 'Từ chối yêu cầu thay đổi'} description={action === 'APPROVED' ? 'Hệ thống kiểm tra lại điều kiện và cập nhật chính lịch hẹn này. Không tạo lịch mới.' : 'Lịch hẹn hiện tại được giữ nguyên. Ghi chú phản hồi được gửi cho khách hàng.'} footer={<><Button variant="secondary" disabled={busy} onClick={close}>Quay lại</Button><Button type="submit" form="change-decision-form" variant={action === 'REJECTED' ? 'danger' : 'primary'} disabled={busy || stale} loading={busy}>Xác nhận xử lý yêu cầu</Button></>}><form id="change-decision-form" onSubmit={save} className="space-y-4">{lateReschedule&&action==='APPROVED'&&<label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={exceptionAccepted} disabled={busy||stale} onChange={e=>{if(editable())setExceptionAccepted(e.target.checked);}}/>Tôi đồng ý ngoại lệ đổi muộn, giữ nguyên cọc cho giờ hẹn mới. Hệ thống sẽ kiểm tra lại giờ trống.</label>}<Field label="Ghi chú phản hồi" required={action === 'REJECTED'||lateReschedule&&action==='APPROVED'}><Textarea maxLength={1000} required={action === 'REJECTED'||lateReschedule&&action==='APPROVED'} disabled={busy || stale} value={note} onChange={event => {if (editable()) setNote(event.target.value);}}/></Field>{stale && <p role="alert" className="text-sm text-[var(--bb-danger)]">Yêu cầu hoặc lịch hẹn đã thay đổi. Quay lại để xem dữ liệu mới và chọn lại thao tác.</p>}{validation && <p role="alert" className="text-sm text-[var(--bb-danger)]">{validation}</p>}{error && <p role="alert" className="text-sm text-[var(--bb-danger)]">{error}</p>}<Button variant="ghost" disabled={busy} onClick={() => {if (!pending.current && canEdit()) onReload();}}>Tải lại yêu cầu</Button></form></Dialog>;
+}

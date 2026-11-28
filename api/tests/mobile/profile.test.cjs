@@ -1,0 +1,34 @@
+const{test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto'),{setup,profile,session}=require('./profile-fixture.cjs');
+test('own profile GET projects immutable exact current Customer fields and strips sensitive or retired properties',async()=>{
+ const f=setup(),p=f.api.get();assert.ok(f.calls[0].url.endsWith('/users/me/profile'));assert.equal(f.calls[0].init.method,'GET');assert.equal(f.calls[0].init.credentials,'omit');assert.equal(f.calls[0].init.headers.has('Cookie'),false);f.reply(0,{...f.row,passwordHash:'PRIVATE',gender:'FEMALE',customer_profile_user:{private:'PRIVATE'},roles:['PLATFORM_ADMIN']});const got=await p;assert.deepEqual(JSON.parse(JSON.stringify(got)),f.row);assert.equal(Object.isFrozen(got),true);assert.equal(JSON.stringify(got).includes('PRIVATE'),false);
+});
+test('malformed identity/customer/date/boolean/name/contact/updatedAt receipts fail502 without inventing missing values',async()=>{
+ for(const change of[r=>({...r,id:randomUUID()}),r=>({...r,customerId:null}),r=>({...r,dateOfBirth:'2001-02-29'}),r=>({...r,dateOfBirth:'9999-01-01'}),r=>({...r,dateOfBirth:'2000-01-01T00:00:00.000Z'}),r=>({...r,isPhoneVerified:1}),r=>({...r,updatedAt:'2026-02-30T00:00:00.000Z'}),r=>({...r,address:undefined}),r=>({...r,phone:''}),r=>({...r,fullName:'x'}),r=>({...r,fullName:' name '})]){const f=setup(),p=f.api.get();f.reply(0,change(f.row));await assert.rejects(p,e=>e.status===502);}
+});
+test('PATCH captures normalized allowlisted fields and accepts only matching own persisted receipt; null clears are distinct from omitted',async()=>{
+ const f=setup(),input={fullName:'  TEST ONLY Renamed  ',phone:'+84901234567',address:'TEST ONLY private street',dateOfBirth:'2000-02-29',avatarMediaId:randomUUID().toUpperCase()},p=f.api.update(input);input.address='MUTATED';const body=JSON.parse(f.calls[0].init.body);assert.equal(body.fullName,'TEST ONLY Renamed');assert.equal(body.address,'TEST ONLY private street');assert.equal(body.avatarMediaId,body.avatarMediaId.toLowerCase());f.reply(0,{...f.row,...body});assert.equal((await p).address,'TEST ONLY private street');
+ const q=f.api.update({phone:null,address:null,dateOfBirth:null,avatarMediaId:null,fullName:undefined});assert.deepEqual(JSON.parse(f.calls[1].init.body),{phone:null,address:null,dateOfBirth:null,avatarMediaId:null});f.reply(1,f.row);assert.equal((await q).dateOfBirth,null);
+});
+test('forged authority/retired gender/email/verification fields and invalid patch inputs fail400 before request',async()=>{
+ const f=setup();for(const input of[null,[],{}, {phone:undefined},{gender:'FEMALE'},{email:'other@example.invalid'},{customerId:randomUUID()},{userId:randomUUID()},{role:'PLATFORM_ADMIN'},{isPhoneVerified:true},{expectedVersion:1},{fullName:null},{fullName:'😀'},{fullName:'x'.repeat(121)},{phone:''},{phone:'123a45678'},{address:5},{address:'x'.repeat(501)},{dateOfBirth:'2024-02-30'},{dateOfBirth:'0000-01-01'},{dateOfBirth:'9999-01-01'},{avatarMediaId:'../private'}])await assert.rejects(f.api.update(input),e=>e.status===400);assert.equal(f.calls.length,0);
+});
+test('Unicode input limits match persisted profile validation and empty address/zero-padded leap date stay exact',async()=>{
+ const f=setup(),body={fullName:'😀'.repeat(120),address:'☀️'.repeat(500),dateOfBirth:'0004-02-29'},p=f.api.update(body);f.reply(0,{...f.row,...body});assert.equal((await p).fullName,body.fullName);const q=f.api.update({address:''});f.reply(1,{...f.row,address:''});assert.equal((await q).address,'');
+});
+test('mismatched successful PATCH response is unknown failure, no automatic replay or local profile publication',async()=>{
+ for(const input of[{fullName:'TEST ONLY Expected'},{address:'TEST ONLY Expected'},{phone:'0123456789'},{dateOfBirth:'2000-01-01'},{avatarMediaId:randomUUID()}]){const f=setup(),p=f.api.update(input);f.reply(0,f.row);await assert.rejects(p,e=>e.status===502);assert.equal(f.calls.length,1);}
+});
+test('committed PATCH ACK loss stays error until explicit GET proves persisted state without write replay',async()=>{
+ const f=setup(),p=f.api.update({address:'TEST ONLY Persisted'});f.calls[0].reject(Error('TEST ONLY lost committed ACK'));await assert.rejects(p,e=>e.status===0);assert.equal(f.calls.length,1);const q=f.api.get();f.reply(1,{...f.row,address:'TEST ONLY Persisted'});assert.equal((await q).address,'TEST ONLY Persisted');assert.equal(f.calls.filter(c=>c.init.method==='PATCH').length,1);
+});
+test('Guest/expired grant/stale lease/pre-abort cannot dispatch private profile reads or writes',async()=>{
+ const guest=setup({guest:true});await assert.rejects(guest.api.get(),e=>e.status===403);await assert.rejects(guest.api.update({address:'x'}),e=>e.status===403);assert.equal(guest.calls.length,0);
+ const owner=session();owner.scopes=[{role:'CUSTOMER',businessId:null,branchId:null,expiresAt:new Date(Date.now()+2000).toISOString()}];const expired=setup({owner});expired.advance(3000);await assert.rejects(expired.api.get(),e=>e.status===403);assert.equal(expired.calls.length,0);
+ const f=setup(),lease=f.client.captureApiSession(),c=new AbortController();c.abort();await assert.rejects(f.api.get(undefined,{signal:c.signal}),e=>e.status===0);await assert.rejects(f.api.update({address:'x'},undefined,{signal:c.signal}),e=>e.status===0);f.client.replaceApiSession(session());await assert.rejects(f.api.get(lease),e=>e.name==='SessionChangedError');assert.equal(f.calls.length,0);
+});
+test('all profile success/errors are fenced on Signal abort or account switch, and mutable caller lease cannot transfer request authority',async()=>{
+ for(const method of['get','update'])for(const mode of['success-abort','error-abort','success-switch','error-switch']){const f=setup(),c=new AbortController(),lease={...f.client.captureApiSession()},p=method==='get'?f.api.get(lease,{signal:c.signal}):f.api.update({address:'TEST ONLY'},lease,{signal:c.signal}),observed=p.then(value=>({value}),error=>({error}));if(mode.endsWith('abort'))c.abort();else{f.client.replaceApiSession(session());Object.assign(lease,f.client.captureApiSession());}f.reply(0,mode.startsWith('success')?{...f.row,address:'TEST ONLY'}:{message:'old429'},mode.startsWith('success')?200:429,{'Retry-After':'60'});const{error}=await observed;assert.ok(error);if(mode.endsWith('abort'))assert.equal(error.status,0);else assert.equal(error.name,'SessionChangedError');}
+});
+test('server403/404/409/429/503 remains explicit with RetryAfter and safe error text; malformed receipt is never empty profile',async()=>{
+ for(const status of[403,404,409,429,503]){const f=setup(),p=f.api.update({phone:'0123456789'});f.reply(0,{message:status===503?'PRIVATE SQL':'TEST ONLY current failure'},status,{'Retry-After':'2'});await assert.rejects(p,e=>e.status===status&&(status!==429||e.retryAfterMs===2000)&&(status!==503||!e.message.includes('PRIVATE')));assert.equal(f.calls.length,1);}
+});

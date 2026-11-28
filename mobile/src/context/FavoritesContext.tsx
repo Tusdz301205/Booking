@@ -1,93 +1,59 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
-import { savedServicesApi, type SavedService } from '../api/savedServices';
+import React, { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { captureApiSession, getApiSession, isApiSessionCurrent, SessionChangedError } from '../api/client';
+import type { SessionLease } from '../api/client';
+import type { FavoriteState, FavoritesSnapshot } from '../types/favorites';
+import { ApiError } from '../utils/requestError';
+import { catalogId } from '../utils/catalogContract';
+import { customerFavorites } from './customerFavorites';
 import { useAuth } from './AuthContext';
-import { navigationRef } from '../navigation/navigationRef';
 
-interface FavoritesContextValue {
-  favorites: Record<string, boolean>;
-  savedItems: SavedService[];
-  isLoading: boolean;
-  error: string | null;
-  isFavorite: (id: string) => boolean;
-  toggleFavorite: (id: string) => Promise<void>;
-  reload: () => Promise<void>;
+const EMPTY_ENTRIES: Readonly<Record<string, FavoriteState>> = Object.freeze({});
+let providers = 0;
+function retainFavorites() {
+  if (++providers === 1) customerFavorites.start();
+  let released = false;
+  return () => { if (!released) { released = true; if (--providers === 0) customerFavorites.stop(); } };
 }
-
+export function customerFavoriteActions(lease: SessionLease) {
+  const owner = Object.freeze({ generation: lease.generation, userId: lease.userId, sessionId: lease.sessionId });
+  const assertOwner = () => { if (!isApiSessionCurrent(owner)) throw new SessionChangedError(); };
+  return Object.freeze({
+    watchFavorites: (ids: readonly string[]) => { if (!isApiSessionCurrent(owner)) return () => {}; return customerFavorites.watch(ids, owner); },
+    toggleFavorite: (id: string) => { try { assertOwner(); return customerFavorites.toggle(id, owner); } catch (reason) { return Promise.reject(reason); } },
+    retryFavorite: async (id: string) => {
+      id = catalogId(id, 400);
+      assertOwner(); await customerFavorites.retry([id], owner); assertOwner();
+      const entry = customerFavorites.getSnapshot().entries[id];
+      if (entry?.phase === 'ERROR' && entry.error) throw new ApiError(entry.error.message, entry.error.status, undefined,
+        entry.error.retryAt === null ? undefined : Math.max(0, entry.error.retryAt - Date.now()));
+    },
+    refreshFavorites: async (ids: readonly string[]) => { assertOwner(); await customerFavorites.refresh(ids, owner); assertOwner(); },
+  });
+}
+type FavoritesContextValue = ReturnType<typeof customerFavoriteActions> & Readonly<{
+  phase: FavoritesSnapshot['phase']; authPhase: ReturnType<typeof useAuth>['phase']; lease: SessionLease; epoch: number;
+  isGuest: boolean; canObserve: boolean;
+  getFavorite: (id: string) => FavoriteState | undefined;
+  isFavorite: (id: string) => boolean | undefined;
+}>;
 const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefined);
-
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
-  const { user, isRestoring } = useAuth();
-  const userId = user?.id ?? null;
-  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
-  const [savedItems, setSavedItems] = useState<SavedService[]>([]);
-  const [dataOwnerId, setDataOwnerId] = useState<string | null>(null);
-  const [isLoading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const currentUserIdRef = useRef(userId);
-  const requestRef = useRef(0);
-  currentUserIdRef.current = userId;
-  const visibleFavorites = dataOwnerId === userId ? favorites : {};
-  const visibleSavedItems = dataOwnerId === userId ? savedItems : [];
-
-  const reload = useCallback(async () => {
-    const requestId = ++requestRef.current;
-    if (!userId || isRestoring) {
-      setFavorites({});
-      setSavedItems([]);
-      setDataOwnerId(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const items = await savedServicesApi.list();
-      if (currentUserIdRef.current !== userId || requestRef.current !== requestId) return;
-      setSavedItems(items);
-      setFavorites(Object.fromEntries(items.map((item) => [item.branchServiceOfferingId, true])));
-      setDataOwnerId(userId);
-      setError(null);
-    } catch (reason) {
-      if (currentUserIdRef.current === userId && requestRef.current === requestId) {
-        setError(reason instanceof Error ? reason.message : 'Không tải được dịch vụ đã lưu');
-      }
-    } finally {
-      if (currentUserIdRef.current === userId && requestRef.current === requestId) setLoading(false);
-    }
-  }, [userId, isRestoring]);
-
-  useEffect(() => {
-    if (!isRestoring) void reload();
-  }, [isRestoring, reload]);
-
-  const toggleFavorite = useCallback(async (id: string) => {
-    if (!userId) {
-      if (navigationRef.isReady()) navigationRef.navigate('Login', { returnTo: 'previous' });
-      return;
-    }
-    try {
-      if (visibleFavorites[id]) await savedServicesApi.remove(id);
-      else await savedServicesApi.save(id);
-      await reload();
-    } catch (reason) {
-      Alert.alert('Không thể cập nhật dịch vụ đã lưu', reason instanceof Error ? reason.message : 'Vui lòng thử lại.');
-    }
-  }, [visibleFavorites, userId, reload]);
-
-  const value = useMemo<FavoritesContextValue>(() => ({
-    favorites: visibleFavorites, savedItems: visibleSavedItems, isLoading, error,
-    isFavorite: (id) => !!visibleFavorites[id],
-    toggleFavorite, reload,
-  }), [visibleFavorites, visibleSavedItems, isLoading, error, toggleFavorite, reload]);
-
+  const auth = useAuth(), raw = useSyncExternalStore(customerFavorites.subscribe, customerFavorites.getSnapshot, customerFavorites.getSnapshot), current = captureApiSession();
+  const owner = useMemo(() => current, [current.generation, current.userId, current.sessionId]);
+  const actions = useMemo(() => customerFavoriteActions(owner), [owner]);
+  useEffect(retainFavorites, []);
+  const nativeCustomer = getApiSession() !== null, isGuest = auth.phase === 'GUEST' && !nativeCustomer;
+  const canObserve = auth.phase === 'AUTHENTICATED' && nativeCustomer;
+  const visible = canObserve && raw.phase === 'ACTIVE' && isApiSessionCurrent(raw.lease);
+  const entries = visible ? raw.entries : EMPTY_ENTRIES;
+  const phase = visible ? 'ACTIVE' : isGuest ? 'GUEST' : 'IDLE';
+  const value = useMemo<FavoritesContextValue>(() => Object.freeze({ phase, authPhase: auth.phase, lease: owner, epoch: raw.epoch, isGuest, canObserve, ...actions,
+    getFavorite: id => entries[id.toLowerCase()], isFavorite: id => { const entry = entries[id.toLowerCase()]; return (entry?.phase === 'READY' || entry?.phase === 'MUTATING') && typeof entry.saved === 'boolean' ? entry.saved : undefined; } }),
+  [phase, auth.phase, owner, raw.epoch, isGuest, canObserve, actions, entries]);
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }
-
-export function useFavorites() {
+export function useFavorites(): FavoritesContextValue {
   const context = useContext(FavoritesContext);
-  if (!context) {
-    throw new Error('useFavorites must be used within a FavoritesProvider');
-  }
+  if (!context) throw new Error('useFavorites must be used within a FavoritesProvider');
   return context;
 }

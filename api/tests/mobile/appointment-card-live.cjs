@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), { randomUUID } = require('node:crypto');
+const { load } = require('./source-harness.cjs');
+const root = path.resolve(__dirname, '../..'), base = 'http://127.0.0.1:3000/api/v1'; let complete = false, cleanup = async () => {}, release = () => {};
+process.once('beforeExit', () => { if (!complete) { process.stderr.write('Incomplete P06-T092 purchased AppointmentCard live acceptance\n'); process.exitCode = 1; } });
+function all(node, match) { if (!node || typeof node !== 'object') return []; if (Array.isArray(node)) return node.flatMap(item => all(item, match)); return [...(match(node) ? [node] : []), ...all(node.props?.children, match)]; }
+(async () => {
+  const env = JSON.parse(fs.readFileSync(path.join(root, '.local/mvp48/web-browser-fixture.json'), 'utf8')); assert.ok(env.scope.includes('mvp48_api_preview_20261016a'));
+  const f = JSON.parse(fs.readFileSync(path.join(root, '.local/mvp48/public-browser-fixture.json'), 'utf8')), requests = [], results = [], plans = [], bookings = [], sessions = [];
+  let client, holdNext = false, held, arrived;
+  const h = load('src/components/AppointmentCard.tsx', { also: ['src/api/client.ts', 'src/api/auth.ts', 'src/api/recurringCreate.ts', 'src/api/bookingHistory.ts', 'src/mappers/appointments.ts'], mocks: {
+    '../config/api': { API_BASE_URL: base }, 'expo-crypto': { randomUUID }, 'react-native': { Pressable: 'Pressable', Text: 'Text', View: 'View', StyleSheet: { create: value => value } }, '@expo/vector-icons': { Ionicons: 'Ionicons' }, '../ui': { AppButton: 'AppButton', StatusPill: 'StatusPill' },
+  }, globals: { Error, fetch: async (url, init) => {
+    assert.ok(url.startsWith(base + '/')); const parsed = new URL(url), route = parsed.pathname.replace('/api/v1', ''), method = init.method ?? 'GET', owner = client.getApiSession(), buffered = holdNext && route === '/bookings/mine'; if (buffered) holdNext = false;
+    assert.equal(init.credentials, 'omit'); assert.equal(init.headers.has('Cookie'), false);
+    const response = await fetch(url, init), body = await response.text(); requests.push({ path: route, query: parsed.search, method, status: response.status, bearer: init.headers.has('Authorization'), actualBufferedBodyHeld: buffered });
+    if (route === '/recurring' && method === 'POST' && response.status === 201) { const receipt = JSON.parse(body); plans.push({ id: receipt.id, owner }); for (const item of receipt.occurrences) bookings.push({ id: item.bookingId, owner }); }
+    if (buffered) { arrived(); await held; } return new Response(body, { status: response.status, headers: response.headers });
+  } } });
+  client = h.modules['src/api/client.ts']; const auth = h.modules['src/api/auth.ts'].authApi, create = h.modules['src/api/recurringCreate.ts'].recurringCreateApi, api = h.modules['src/api/bookingHistory.ts'].bookingHistoryApi, map = h.modules['src/mappers/appointments.ts'].mapPurchasedAppointment, card = h.entry.default;
+  const pass = scenario => { results.push({ scenario, status: 'PASS' }); process.stdout.write('PASS ' + scenario + '\n'); };
+  const own = owner => { if (client.getApiSession() !== owner) client.replaceApiSession(owner); };
+  const request = (route, method = 'GET', body) => client.apiRequest(route, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, 'customer.booking');
+  const account = async tag => {
+    const email = 'test-card-' + tag + '-' + randomUUID() + '@example.invalid', password = 'TEST ONLY ' + randomUUID(); await auth.register('TEST ONLY Purchased Card ' + tag, email, password); const credentials = await auth.login(email, password); sessions.push(credentials.tokens); const session = await auth.loadContext(credentials); own(session); return { email, password, session };
+  };
+  cleanup = async () => {
+    release(); const failures = [];
+    for (const plan of plans) { try { own(plan.owner); await request('/recurring/' + plan.id, 'DELETE', {}); } catch (error) { failures.push(error); } }
+    for (const booking of bookings) { try { own(booking.owner); const row = await request('/bookings/' + booking.id); if (['PENDING', 'CONFIRMED'].includes(row.status)) await request('/bookings/' + booking.id + '/cancel', 'POST', { expectedVersion: row.version, reason: 'TEST ONLY purchased Card cleanup' }); else if (row.status !== 'CANCELLED') throw Error('Unexpected Card cleanup state'); } catch (error) { failures.push(error); } }
+    for (const tokens of sessions) { try { await auth.logout(tokens); } catch (error) { failures.push(error); } }
+    client.clearApiSession(); if (failures.length) throw new AggregateError(failures, 'Purchased Card cleanup failed');
+  };
+  await assert.rejects(api.list(), error => error.status === 403); assert.equal(requests.length, 0);
+  const a = await account('A'), day = new Date(Date.now() + 15 * 86400000 + 7 * 3600000).toISOString().slice(0, 10), receipt = await create.submit(create.prepare({ branchId: f.branchId, selections: [{ serviceId: f.services[0].id, variantId: f.variants[0].id, quantity: 2 }, { comboId: f.combo.id, quantity: 1 }], staffMode: 'SAME_STAFF', staffId: f.staff[0].id, frequency: 'WEEKLY', startDate: day, preferredTime: '15:15', occurrenceCount: 2, contact: { name: 'TEST ONLY Purchased Card Contact', phone: '0000000000' } }));
+  const before = requests.length, first = await api.list({ limit: 1 }), second = await api.list({ limit: 1, page: 2 }); assert.equal(requests.length, before + 2); assert.equal(first.total, 2); assert.equal(second.total, 2); assert.equal(first.items[0].id, receipt.occurrences[0].bookingId); assert.equal(second.items[0].id, receipt.occurrences[1].bookingId);
+  const purchased = [], names = items => Array.from(items, item => [item.id, item.serviceId, item.variantId, item.comboId, item.selectionOrder, item.unitOrdinal, item.serviceNameSnapshot, item.variantNameSnapshot, item.comboNameSnapshot, item.staffId, item.staff.name]); let callbackCount = 0;
+  for (const row of [first.items[0], second.items[0]]) {
+    assert.equal(row.items.length, 4); assert.equal(Object.isFrozen(row.items), true); assert.equal('contact' in row, false); assert.ok(row.items.every(item => !('priceFinalSnapshot' in item)));
+    const detail = await api.detail(row.id); assert.equal(detail.totalEstimatedAmount, '312.44'); assert.equal(detail.items.length, 4); assert.deepEqual(names(row.items), names(detail.items)); purchased.push(detail);
+    const item = map(row), tree = card({ item, onPress: () => callbackCount++ }), text = all(tree, node => node.type === 'Text').map(node => node.props.children), button = all(tree, node => node.type === 'Pressable')[0];
+    assert.equal(item.status, detail.status); assert.equal(item.price, '312.44'); assert.equal(item.time, '15:15'); assert.ok(text.includes('312,44 đ')); assert.ok(text.includes(row.branch.name)); assert.ok(text.includes(row.items[0].staff.name));
+    for (const unit of detail.items) for (const name of [unit.serviceNameSnapshot, unit.variantNameSnapshot, unit.comboNameSnapshot].filter(value => value !== null)) { assert.ok(item.comboTitle.includes(name)); assert.ok(button.props.accessibilityLabel.includes(name)); }
+    assert.equal(all(tree, node => node.type === 'StatusPill')[0].props.label, detail.status === 'PENDING' ? 'Chờ cơ sở xác nhận' : 'Đã xác nhận'); button.props.onPress();
+  }
+  assert.equal(callbackCount, 2);
+  pass('Current private Mobile list reads2 bounded pages in2GETs with full immutable4unit display/Staff and exact312.44; both actual details agree on all purchased identity-name/Staff tuples and original Card renders names, HCMC15:15, price/status and accessible callbacks');
+  holdNext = true; held = new Promise(resolve => { release = resolve; }); const gotBody = new Promise(resolve => { arrived = resolve; }), pending = api.list(); await gotBody; client.clearApiSession(); const credentials = await auth.login(a.email, a.password); sessions.push(credentials.tokens); const renewed = await auth.loadContext(credentials); own(renewed); release(); await assert.rejects(pending, error => error.name === 'SessionChangedError');
+  const refreshed = await api.list(); assert.equal(refreshed.total, 2); assert.equal(map(refreshed.items[0]).id, purchased[0].id);
+  const b = await account('B'); assert.equal((await api.list()).total, 0); await assert.rejects(api.detail(purchased[0].id), error => error.status === 404);
+  pass('Genuinely buffered purchased-name/Staff list200 cannot cross real same-Customer reauthentication; fresh list remains usable for Card, second Customer history0 and foreign detail404');
+  own(renewed); const cancelledPlan = await request('/recurring/' + receipt.id, 'DELETE', { expectedStatus: 'ACTIVE' }); assert.equal(cancelledPlan.generatedBookingsUnchanged, true);
+  for (const row of purchased) await request('/bookings/' + row.id + '/cancel', 'POST', { expectedVersion: row.version, reason: 'TEST ONLY purchased Card fixture cleanup' });
+  const terminal = await api.list({ tab: 'cancelled' }); assert.equal(terminal.total, 2);
+  for (const row of terminal.items) { const original = purchased.find(item => item.id === row.id); assert.ok(original); assert.deepEqual(names(row.items), names(original.items)); const item = map(row), tree = card({ item, onPress() {} }); assert.equal(item.status, 'CANCELLED'); assert.equal(item.price, '312.44'); assert.equal(all(tree, node => node.type === 'StatusPill')[0].props.label, 'Đã hủy'); }
+  assert.equal((await api.list()).total, 0); own(b.session); assert.equal((await api.list({ tab: 'all' })).total, 0); for (const tokens of sessions) await auth.logout(tokens); client.clearApiSession(); cleanup = async () => {};
+  pass('Both terminal Cards retain all purchased labels/current Staff/312.44 while actual server status reads Đã hủy; plan and2BookingsCANCELLED/upcoming0/Bhistory0 and all3actualsessions logout, audit retained');
+  const evidence = { task: 'P06-T092', status: 'PASS', createdAt: new Date().toISOString(), scope: 'Actual private Mobile purchased display DTO/mapper/original AppointmentCard source over dedicated NEW authenticated HTTP/PostgreSQL', observed: { createdPlans: plans.length, createdBookings: bookings.length, verifiedPurchasedBookings: purchased.length, purchasedUnitsPerBooking: 4, estimatedAmountPerBooking: '312.44', boundedPageGets: 2, cardCallbacks: callbackCount, actualBufferedBodies: requests.filter(row => row.actualBufferedBodyHeld).length, finalOwnUpcomingTotal: 0, finalOwnCancelledTotal: terminal.total, sessionsLoggedOut: sessions.length }, results, requests,
+    limits: ['Actual DTO/API/mapper/original Card source data contract; React Native host primitives controlled, no native screenshot/device/full screen/navigation acceptance.', 'Original complete card StyleSheet and layout proved offline; original history/detail/calendar/plan controls/current mutation integration and Root/native/fullHUIT remain required under008 and later gates.', '100unit/zero-maxDecimal/UTC-HCMCcalendar/expired-status/malformed name-Staff cases covered offline; actual live current four-unit purchases and terminal cancellation used without catalogue/policy mutations.', 'Two TEST ONLY Customers/one plan/two generated Bookings created; plan+bothBookingsCANCELLED/all3sessionslogout, account/purchase/audit history retained.', 'No Backend/schema/migration/OLD/Web/FE-redesign/native/push/PR/dependency changes. Create fixture crypto port uses Node CSPRNG, not native evidence.'] };
+  fs.writeFileSync(path.join(root, '.local/mvp48/mobile-appointment-card-http-result.json'), JSON.stringify(evidence, null, 2) + '\n'); complete = true; process.stdout.write(JSON.stringify({ task: evidence.task, scenarios: results.length, requests: requests.length, observed: evidence.observed }) + '\n');
+})().catch(async error => { release(); try { await cleanup(); } catch (failure) { process.stderr.write('Synthetic cleanup failure: ' + failure.message + '\n'); } complete = true; process.stderr.write(error.stack + '\n'); process.exitCode = 1; });

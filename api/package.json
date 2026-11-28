@@ -1,0 +1,94 @@
+{
+  "name": "beautybook-mvp48-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12 || >=24.0"
+  },
+  "scripts": {
+    "build": "nest build",
+    "build:demo": "tsc -p tsconfig.json --outDir .local/demo-api --incremental false --noEmitOnError",
+    "start:demo": "npm run build:demo && node --env-file=.env .local/demo-api/main.js",
+    "ai:install": "powershell -NoProfile -ExecutionPolicy Bypass -File ml/install.ps1",
+    "ai:start": "node --env-file=.env tools/absa/start-service.cjs",
+    "ai:check": "node --env-file=.env tools/absa/status.cjs",
+    "ai:check-build": "node tools/absa/check-build.cjs",
+    "ai:backfill": "node --env-file=.env tools/absa/backfill.cjs",
+    "ai:download-model": "node tools/absa/download-model.cjs",
+    "media:warm": "node --env-file=.env tools/media/warm-images.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "seed": "prisma db seed",
+    "seed:check": "node --experimental-strip-types prisma/seed.ts --check",
+    "seed:verify": "prisma db seed -- --verify",
+    "seed:convert": "node --experimental-strip-types prisma/seed/convert.ts",
+    "seed:test": "node --experimental-strip-types --test tests/seed/*.test.ts",
+    "seed:typecheck": "tsc -p prisma/seed/tsconfig.json --noEmit",
+    "sepay:check": "node --env-file=.env tools/sepay/check-config.mjs",
+    "sepay:relay": "node tools/sepay/webhook-relay.mjs",
+    "start": "nest start --env-file .env",
+    "start:dev": "nest start --watch --env-file .env",
+    "start:dev:ai": "node --env-file=.env tools/absa/start-together.cjs",
+    "start:debug": "nest start --debug --watch --env-file .env",
+    "start:prod": "node dist/main.js",
+    "test": "node tools/testing/run.cjs --suite backend",
+    "test:web": "node tools/testing/run.cjs --suite web",
+    "test:mobile": "node tools/testing/run.cjs --suite mobile",
+    "mvp48:check": "node tools/mvp48/verify-controls.mjs",
+    "mvp48:test-controls": "node --test tools/mvp48/verify-controls.test.mjs",
+    "test:db": "node tools/testing/run.cjs --suite db",
+    "test:harness": "node tools/testing/run.cjs --suite harness",
+    "test:controls": "node tools/testing/run.cjs --suite controls",
+    "test:ci": "node tools/testing/ci.cjs",
+    "push:check": "node --env-file=.env tools/fcm/check-config.mjs",
+    "demo:check": "node tools/demo/check-readiness.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1155.0",
+    "@nestjs/common": "11.2.8",
+    "@nestjs/core": "11.2.8",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/platform-express": "11.2.8",
+    "@nestjs/throttler": "6.5.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "google-auth-library": "^11.3.1",
+    "helmet": "8.3.0",
+    "nodemailer": "10.1.4",
+    "pdf-lib": "1.17.1",
+    "pg": "8.22.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.1",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.24",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "8.0.1",
+    "chokidar": "4.0.3",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@nestjs/platform-express": {
+      "multer": "2.5.0"
+    },
+    "express": {
+      "body-parser": "2.4.0"
+    },
+    "@nestjs/cli": {
+      "webpack": "5.112.2",
+      "glob": "14.0.4"
+    },
+    "@angular-devkit/core": {
+      "chokidar": "4.0.3"
+    },
+    "deepmerge": "file:vendor/deepmerge"
+  },
+  "prisma": {
+    "seed": "node --experimental-strip-types prisma/seed.ts"
+  }
+}

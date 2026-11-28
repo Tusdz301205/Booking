@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
@@ -7,24 +7,37 @@ import { colors, elevation, space, type } from '../theme';
 
 export type TabConfig = Record<string, { label: string; icon: keyof typeof Ionicons.glyphMap; activeIcon: keyof typeof Ionicons.glyphMap }>;
 
-/** One tab bar for Customer, Staff and Owner: icon + label, pill indicator, grows with font scale. */
+/** Original Customer tab presentation with current navigation/event ownership. */
 export default function BrandTabBar({ state, navigation, insets, config, hiddenRoutes = [] }: BottomTabBarProps & { config: TabConfig; hiddenRoutes?: string[] }) {
   const { fontScale } = useWindowDimensions();
+  const native = useRef({ epoch: 0 }), [epoch, setEpoch] = useState(0);
+  useEffect(() => { let alive = true;
+    const subscription = AppState.isAvailable === false ? undefined : AppState.addEventListener('change', () => {
+      if (alive) { native.current.epoch++; setEpoch(native.current.epoch); }
+    });
+    return () => { alive = false; subscription?.remove(); };
+  }, []);
+  const binding = useMemo(() => ({ active: false }), [state, navigation, config, hiddenRoutes, epoch]);
+  const latest = useRef(binding); latest.current = binding;
+  useEffect(() => { binding.active = true; return () => { binding.active = false; }; }, [binding]);
+  const current = () => binding.active && latest.current === binding && native.current.epoch === epoch
+    && AppState.currentState === 'active' && navigation.isFocused() && navigation.getState() === state;
   const focused = state.routes[state.index];
-  const nested = getFocusedRouteNameFromRoute(focused);
-  if (nested && hiddenRoutes.includes(nested)) return null;
+  const nested = focused ? getFocusedRouteNameFromRoute(focused) : undefined;
+  if (!focused || state.routes.some(route => !Object.hasOwn(config, route.name)) || nested && hiddenRoutes.includes(nested)) return null;
   return (
     <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.sm), minHeight: Math.max(64, Math.ceil(30 + 36 * fontScale + insets.bottom)) }]}>
       {state.routes.map((route, index) => {
         const active = state.index === index;
-        const item = config[route.name] ?? { label: route.name, icon: 'ellipse-outline', activeIcon: 'ellipse' };
+        const item = config[route.name];
         const onPress = () => {
+          if (!current()) return;
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!active && !event.defaultPrevented) navigation.navigate(route.name);
+          if (!active && !event.defaultPrevented && current()) navigation.navigate(route.name);
         };
         return (
           <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected: active }} onPress={onPress} style={styles.tab}>
-            {/* Keyed so Android rebuilds the rounded background when the tab changes (it kept square corners otherwise). */}
+            {/* Keep the original Android rounded indicator rebuild. */}
             <View key={active ? 'on' : 'off'} style={[styles.indicator, active && styles.indicatorActive]}>
               <Ionicons accessible={false} name={active ? item.activeIcon : item.icon} size={21} color={active ? colors.onPrimary : colors.secondaryText} />
             </View>
